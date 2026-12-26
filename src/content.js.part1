@@ -1,0 +1,240 @@
+(() => {
+  "use strict";
+  if (window.__asmrFilterV23Installed) return;
+  window.__asmrFilterV23Installed = true;
+
+  const VERSION = "2.3.0";
+  const CACHE_KEY = "asmrFilterV23Cache";
+  const STATUS_KEY = "asmrFilterV23Status";
+  const HIDDEN_ATTR = "data-asmrf-v23-hidden";
+  const TTL_MS = 10 * 60 * 1000;
+  const PROGRESS_FILTERS = ["marked", "listening", "listened", "replay", "postponed"];
+  const PAGE_SIZE_CANDIDATES = [100, 50, 20, 10];
+  const WORK_LINK_SELECTOR = 'a[href*="/work/"]';
+  const DEFAULTS = {hideAccountWorks:true, hideSameRj:true, blockPlaylistId:""};
+
+  let settings = {...DEFAULTS};
+  let apiHost = getApiHostForCurrentSite();
+  let blockedIds = new Set();
+  let blockedRjs = new Set();
+  let currentCache = null;
+  let refreshPromise = null;
+  let scanTimer = 0;
+  let observer = null;
+  let stats = {accountWorks:0, ratingsOrAll:0, marked:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, scanned:0, hidden:0};
+  let status = {message:"启动中…", error:"", stats, updatedAt:0};
+
+  const log = (...args) => console.debug(`[ASMR Filter v${VERSION}]`, ...args);
+
+  function getApiHostForCurrentSite() {
+    const host = location.hostname.replace(/^www\./i, '').toLowerCase();
+    if (host === 'asmr.one' || host === 'asmr-100.com' || host === 'asmr-200.com' || host === 'asmr-300.com') return `api.${host}`;
+    return 'api.asmr.one';
+  }
+
+  function getToken() {
+    const candidateKeys = ['jwt-token', 'token', 'access-token', 'accessToken'];
+    for (const key of candidateKeys) {
+      try {
+        let raw = localStorage.getItem(key);
+        if (!raw) continue;
+        if (raw.startsWith('__q_strn|')) raw = raw.slice('__q_strn|'.length);
+        if (raw.startsWith('"') && raw.endsWith('"')) { try { raw = JSON.parse(raw); } catch (_) {} }
+        if (typeof raw === 'string' && raw.split('.').length === 3) return raw;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function fastHash(value) {
+    let h = 2166136261;
+    for (let i=0; i<value.length; i++) { h ^= value.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+
+  function accountKey(token) {
+    try {
+      const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const json = JSON.parse(atob(part.padEnd(Math.ceil(part.length/4)*4, '=')));
+      const id = json.sub ?? json.user_id ?? json.userId ?? json.uid ?? json.id;
+      if (id !== undefined && id !== null) return String(id);
+    } catch (_) {}
+    return fastHash(token);
+  }
+
+  async function apiGet(path) {
+    const token = getToken();
+    if (!token) throw new Error('没有读取到 jwt-token。请先登录 ASMR.one，然后刷新作品页。');
+    const result = await chrome.runtime.sendMessage({type:'ASMRO_FILTER_API_GET', host:apiHost, path, token});
+    if (!result?.ok) throw new Error(result?.error || '后台 API 请求失败');
+    return result.data;
+  }
+
+  function normalizePlaylistId(input) {
+    const raw = String(input || '').trim();
+    if (!raw) return '';
+    try {
+      const url = new URL(raw);
+      const match = url.pathname.match(/\/playlist\/([a-zA-Z0-9-]{12,})/i);
+      if (match) return match[1];
+      const queryId = url.searchParams.get('id');
+      if (queryId && /^[a-zA-Z0-9-]{12,}$/.test(queryId)) return queryId;
+    } catch (_) {}
+    const direct = raw.match(/(?:^|\/)playlist\/([a-zA-Z0-9-]{12,})(?:[/?#]|$)/i);
+    if (direct) return direct[1];
+    return /^[a-zA-Z0-9-]{12,}$/.test(raw) ? raw : '';
+  }
+
+  async function apiPost(path, body) {
+    const token = getToken();
+    if (!token) throw new Error('没有读取到 jwt-token。请先登录 ASMR.one。');
+    const result = await chrome.runtime.sendMessage({type:'ASMRO_FILTER_API_POST', host:apiHost, path, token, body});
+    if (!result?.ok) throw new Error(result?.error || '后台 API 写入失败');
+    return result.data;
+  }
+
+  function unwrap(payload) {
+    let value = payload;
+    for (let i=0; i<5; i++) {
+      if (value?.data && !Array.isArray(value.data) && typeof value.data === 'object') value = value.data;
+      else if (value?.result && typeof value.result === 'object') value = value.result;
+      else break;
+    }
+    return value || {};
+  }
+
+  function getWorks(payload) {
+    const roots = [payload, payload?.data, payload?.result, payload?.data?.result];
+    for (const root of roots) {
+      if (Array.isArray(root)) return root;
+      if (!root || typeof root !== 'object') continue;
+      for (const key of ['works', 'reviews', 'items', 'rows', 'list']) {
+        if (Array.isArray(root[key])) return root[key];
+        if (root[key] && typeof root[key] === 'object') {
+          for (const nestedKey of ['works', 'reviews', 'items', 'rows', 'list']) {
+            if (Array.isArray(root[key][nestedKey])) return root[key][nestedKey];
+          }
+        }
+      }
+    }
+    return [];
+  }
+  function getPagination(payload) {
+    const roots = [payload, payload?.data, payload?.result, payload?.data?.result];
+    for (const root of roots) if (root?.pagination) return root.pagination;
+    if (payload?.works?.pagination) return payload.works.pagination;
+    return {};
+  }
+
+  function numericId(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const text = String(value).trim();
+    return /^\d+$/.test(text) ? String(Number(text)) : null;
+  }
+
+  function normalizeRj(prefix, digits) {
+    const n = Number(digits);
+    if (!Number.isSafeInteger(n) || n <= 0) return null;
+    const width = n < 1000000 ? 6 : n <= 100000000 ? 8 : String(n).length;
+    return `${prefix.toUpperCase()}${String(n).padStart(width, '0')}`;
+  }
+
+  function parseRj(value) {
+    if (value === null || value === undefined) return null;
+    const match = String(value).toUpperCase().match(/(?:^|[^A-Z0-9])(RJ|VJ|BJ)[\s*_ -]?(\d{4,})(?!\d)/);
+    return match ? normalizeRj(match[1], match[2]) : null;
+  }
+
+  function rjNumericId(code) {
+    const match = String(code || '').match(/^(?:RJ|VJ|BJ)(\d+)$/);
+    return match ? numericId(match[1]) : null;
+  }
+
+  function unwrapReviewWork(item) {
+    let value = item;
+    for (let i=0; i<4; i++) {
+      if (value?.work && typeof value.work === 'object') value = value.work;
+      else if (value?.review && typeof value.review === 'object') value = value.review;
+      else break;
+    }
+    return value || {};
+  }
+
+  function getWorkId(item) {
+    const work = unwrapReviewWork(item);
+    const raw = work?.id ?? work?.work_id ?? work?.workId ?? item?.work_id ?? item?.workId;
+    return numericId(raw);
+  }
+
+  function getSourceRj(item) {
+    const work = unwrapReviewWork(item);
+    const raw = work?.source_id ?? work?.sourceId ?? work?.sourceID ??
+      item?.source_id ?? item?.sourceId ?? item?.sourceID;
+    const fromValue = parseRj(raw) || parseRj(work?.source_url ?? work?.sourceUrl ?? item?.source_url ?? item?.sourceUrl);
+    if (fromValue) return fromValue;
+    const type = String(work?.source_type ?? work?.sourceType ?? item?.source_type ?? item?.sourceType ?? '').toUpperCase();
+    if (raw !== null && raw !== undefined && /^\d+$/.test(String(raw)) && ['RJ','VJ','BJ'].includes(type)) {
+      return normalizeRj(type, raw);
+    }
+    return parseRj(work?.title ?? work?.name ?? item?.title ?? item?.name);
+  }
+
+  function reviewProgress(item) {
+    const work = unwrapReviewWork(item);
+    return String(work?.progress ?? item?.progress ?? item?.user_progress ?? '').toLowerCase();
+  }
+
+  function reviewRating(item) {
+    const work = unwrapReviewWork(item);
+    const raw = work?.user_rating ?? work?.userRating ?? item?.user_rating ?? item?.userRating ?? item?.rating;
+    return raw === null || raw === undefined ? 0 : Number(raw) || 0;
+  }
+  async function requestReviewPage(filter, page, pageSize) {
+    const query = new URLSearchParams({order:'id', sort:'asc', page:String(page), pageSize:String(pageSize)});
+    if (filter) query.set('filter', filter);
+    return apiGet(`/api/review?${query.toString()}`);
+  }
+
+  async function fetchAllReviewsForFilter(filter, pageSize) {
+    const all = [];
+    for (let page=1; page<=500; page++) {
+      const payload = await requestReviewPage(filter, page, pageSize);
+      const rows = getWorks(payload);
+      all.push(...rows);
+      const pagination = getPagination(payload);
+      const totalCount = Number(pagination.totalCount ?? pagination.total_count ?? pagination.total ?? 0);
+      const currentPage = Number(pagination.currentPage ?? pagination.current_page ?? page) || page;
+      const actualPageSize = Number(pagination.pageSize ?? pagination.page_size ?? pageSize) || pageSize;
+      const hasPagination = totalCount > 0 && actualPageSize > 0;
+      const totalPages = hasPagination ? Math.ceil(totalCount / actualPageSize) : 0;
+      if (!rows.length || (totalPages && currentPage >= totalPages) || (!totalPages && rows.length < pageSize)) break;
+    }
+    return all;
+  }
+
+  async function fetchFilterWithPageSizeFallback(filter) {
+    let lastError;
+    for (const size of PAGE_SIZE_CANDIDATES) {
+      try { return await fetchAllReviewsForFilter(filter, size); }
+      catch (error) {
+        lastError = error;
+        if (!String(error?.message || error).includes('HTTP 400')) throw error;
+      }
+    }
+    throw lastError || new Error(`无法读取 ${filter || 'all'} 名单`);
+  }
+
+  async function getDefaultMarkPlaylistId() {
+    const payload = unwrap(await apiGet('/api/playlist/get-default-mark-target-playlist'));
+    const nested = payload?.playlist && typeof payload.playlist === 'object' ? payload.playlist : payload;
+    const id = nested?.id ?? nested?.playlistId ?? nested?.playlist_id ?? nested?.uuid;
+    return id === null || id === undefined ? null : String(id);
+  }
+
+  async function fetchDefaultMarkPlaylist() {
+    const playlistId = await getDefaultMarkPlaylistId();
+    if (!playlistId) throw new Error('默认标记文件夹接口没有返回 ID');
+    let lastError;
+    for (const size of [50, 20, 10]) {
+      try {
+        const rows = [];
