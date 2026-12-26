@@ -1,9 +1,14 @@
 name: Build and publish four language packages
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
+    paths:
+      - "build.py"
+      - "src/**"
+      - "locales/**"
+      - ".github/workflows/release.yml"
 
 permissions:
   contents: write
@@ -14,35 +19,32 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-
       - name: Build and validate localized ZIP packages
         run: python build.py
-
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.3.0
-          name: ASMR.one Work Filter v2.3.0
+          tag_name: v2.3.1
+          name: ASMR.one Work Filter v2.3.1
           body: |
-            Four localized Chrome / Edge extension packages.
+            v2.3.1 fixes invalid trailing characters in generated manifest.json files.
 
+            Four localized Chrome / Edge extension packages:
             - Simplified Chinese (zh-CN)
             - English (en)
             - Japanese (ja)
             - Korean (ko)
 
-            See README.md for the full four-language documentation, installation steps, permissions, and privacy notes.
-          files: dist/asmrone-filter-v2.3.0-*.zip
+            ZIP files contain the extension files at the archive root. Extract and load that extracted folder using Chrome/Edge Developer mode.
+          files: dist/asmrone-filter-v2.3.1-*.zip
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: true
