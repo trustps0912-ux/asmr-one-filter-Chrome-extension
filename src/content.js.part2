@@ -52,19 +52,24 @@
         for (const rj of filters[name].rjs || []) rjs.add(parseRj(rj));
       }
     }
-    blockedIds = new Set([...ids].filter(Boolean));
+    automaticBlockedIds = new Set([...ids].filter(Boolean));
+    blockedIds = new Set(automaticBlockedIds);
+    if (settings.enableManualRules && manualRulesLoaded) {
+      for (const id of manualBlockedIds) blockedIds.add(id);
+      for (const id of manualAllowedIds) blockedIds.delete(id);
+    }
     blockedRjs = new Set([...rjs].filter(Boolean));
     stats.rjCount = blockedRjs.size;
+    stats.manualBlockCount = manualBlockedIds.size;
+    stats.manualAllowCount = manualAllowedIds.size;
   }
 
   async function loadCompleteAccountLists() {
     const errors = [];
     const configuredPlaylistId = normalizePlaylistId(settings.blockPlaylistId);
     updatePageLoading(
-      "正在并行读取账号记录",
-      configuredPlaylistId
-        ? "评分、四种收听进度与自定义屏蔽歌单会同时读取；并发请求最多为 4。"
-        : "正在读取评分、Listening、Listened、Replay 和 Postponed；多个请求并行执行。",
+      tr("loadingRecordsTitle"),
+      configuredPlaylistId ? tr("loadingRecordsPlaylist") : tr("loadingRecords"),
       null
     );
 
@@ -127,9 +132,8 @@
       (!configuredPlaylistId || !!playlistInfo);
 
     updatePageLoading(
-      errors.length ? "账号记录读取完成（部分来源异常）" : "全部记录读取完成",
-      '已整理 ' + accountIds.size + ' 部账号记录作品、' + counts.playlistWorks +
-        ' 部屏蔽歌单作品；正在应用所选过滤条件…',
+      errors.length ? tr("loadingPartial") : tr("loadingDone"),
+      tr("loadingApplying"),
       1
     );
     return {filters, counts, errors, complete};

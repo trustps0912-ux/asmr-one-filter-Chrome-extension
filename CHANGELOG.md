@@ -1,14 +1,13 @@
 # Changelog
 
-## v2.4.2 — 2026-12-27
-- Restored the complete v2.4.0 filtering implementation, cache keys, settings migration, message protocol, and RJ card-visibility behavior.
-- Added one display-only exception: Favorites, Marked, and playlist management URLs restore hidden cards and pause filtering.
-- RJ/VJ/BJ source matching affects only the card's hidden display attribute; it does not alter account records or server data.
-- v2.4.1 has been withdrawn and its release/tag deleted.
-
-## v2.4.1 — withdrawn
-- Unusable release withdrawn; do not install. Use v2.4.2.
-
+## v2.5.0 — development
+- One universal package with built-in Chinese, English, Japanese, and Korean; automatic browser-language detection and manual language switching.
+- Account-local one-click block and allow overrides on Favorites, personal progress, Marked, and playlist cards.
+- Personal allow rules override automatic status, playlist, and RJ/VJ/BJ hiding rules; the popup master switch pauses personal overrides without deleting them.
+- Management pages remain visible while per-card controls stay available.
+- Preserves the v2.4.0 filtering, cache, API, settings migration, and playlist-export pipeline.
+- Fixes CSS selector consistency with the v2.4 hidden-card attribute.
+- Adds universal ZIP build, GitHub Release workflow, and optional Chrome Web Store upload automation.
 
 ## v2.3.3 — 2026-12-27
 - Read account review states and a configured blacklist playlist concurrently, with a shared four-request API limit.

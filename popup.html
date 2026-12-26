@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+  <title>ASMR.one Work Filter</title>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="" width="32" height="32">
+      <div><h1 data-i18n="appTitle">ASMR.one Work Filter</h1><span class="version">v2.5.0</span></div>
+    </div>
+    <label class="language-picker">
+      <span class="sr-only" data-i18n="language">Language</span>
+      <select id="languagePreference" aria-label="Language">
+        <option value="auto" data-i18n="languageAuto">Automatic</option>
+        <option value="zh-CN" data-i18n="languageZh">简体中文</option>
+        <option value="en" data-i18n="languageEn">English</option>
+        <option value="ja" data-i18n="languageJa">日本語</option>
+        <option value="ko" data-i18n="languageKo">한국어</option>
+      </select>
+    </label>
+  </header>
+
+  <section>
+    <h2 data-i18n="filtersTitle">Account-history filters</h2>
+    <p data-i18n="filtersHint">Choose the records to hide on normal Works pages.</p>
+    <div class="option-grid">
+      <label><input id="hideRated" type="checkbox"><span data-i18n="hideRated">Rated</span></label>
+      <label><input id="hideListening" type="checkbox"><span data-i18n="hideListening">Listening</span></label>
+      <label><input id="hideListened" type="checkbox"><span data-i18n="hideListened">Listened</span></label>
+      <label><input id="hideReplay" type="checkbox"><span data-i18n="hideReplay">Replay</span></label>
+      <label><input id="hidePostponed" type="checkbox"><span data-i18n="hidePostponed">Postponed</span></label>
+    </div>
+    <label class="switch-row"><input id="hideSameRj" type="checkbox"><span data-i18n="hideSameRj">Also hide matching RJ/VJ/BJ editions</span></label>
+    <p class="note" data-i18n="sameRjHint">Optional. This only changes card visibility.</p>
+  </section>
+
+  <section class="manual-section">
+    <h2 data-i18n="manualTitle">One-click block / unblock</h2>
+    <label class="switch-row prominent"><input id="enableManualRules" type="checkbox"><span data-i18n="enableManualRules">Enable personal overrides</span></label>
+    <p data-i18n="manualHint">Use the button on each work card in Favorites, progress, and playlist pages.</p>
+    <div class="manual-stats">
+      <div><b id="manualBlockedCount">0</b><small data-i18n="manualBlocked">Blocked works</small></div>
+      <div><b id="manualAllowedCount">0</b><small data-i18n="manualAllowed">Allowed exceptions</small></div>
+    </div>
+    <button id="clearManualRules" class="button secondary block" type="button" data-i18n="clearManualRules">Clear all personal rules</button>
+  </section>
+
+  <section>
+    <h2 data-i18n="playlistTitle">Custom blacklist playlist</h2>
+    <label class="switch-row"><input id="hidePlaylistWorks" type="checkbox"><span data-i18n="hidePlaylistWorks">Hide works from this playlist</span></label>
+    <p data-i18n="playlistHint">Optional fallback for Marked works. Enter a playlist URL or ID.</p>
+    <input id="playlistId" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="playlistPlaceholder" placeholder="https://asmr.one/playlist/…">
+    <div class="actions">
+      <button id="savePlaylist" class="button" type="button" data-i18n="savePlaylist">Save and read playlist</button>
+      <button id="exportPlaylist" class="button secondary" type="button" data-i18n="exportPlaylist">Export account records</button>
+    </div>
+    <div id="playlistStatus" class="feedback" aria-live="polite"></div>
+    <p class="note" data-i18n="exportNote">Export is a write operation. Use a dedicated playlist and verify its contents first.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="statusTitle">Status</h2>
+    <div id="message" class="message" data-i18n="statusWaiting">Waiting for the ASMR.one page…</div>
+    <div class="stats">
+      <div><b id="works">—</b><small data-i18n="accountWorks">Account records</small></div>
+      <div><b id="rated">—</b><small data-i18n="ratedWorks">Rated</small></div>
+      <div><b id="playlistWorks">—</b><small data-i18n="playlistWorks">Playlist works</small></div>
+      <div><b id="hidden">—</b><small data-i18n="hiddenWorks">Hidden</small></div>
+    </div>
+    <div id="progress" class="meta"></div>
+    <div id="source" class="meta"></div>
+    <pre id="error" class="error"></pre>
+    <div class="actions">
+      <button id="refresh" class="button" type="button" data-i18n="refresh">Force refresh</button>
+      <button id="scan" class="button secondary" type="button" data-i18n="rescan">Rescan page</button>
+    </div>
+  </section>
+
+  <script src="i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

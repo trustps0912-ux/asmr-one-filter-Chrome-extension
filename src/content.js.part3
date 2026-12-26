@@ -2,6 +2,9 @@
     status.stats = {
       ...stats,
       rjCount:blockedRjs.size,
+      manualBlockCount:manualBlockedIds.size,
+      manualAllowCount:manualAllowedIds.size,
+      manualRulesEnabled:!!settings.enableManualRules,
       cacheAgeMinutes:currentCache ? Math.floor((Date.now()-currentCache.timestamp)/60000) : null,
       apiHost,
       playlistWorks:stats.playlistWorks ?? currentCache?.playlistWorks ?? 0,
@@ -85,42 +88,165 @@
     return codes.size === 1 ? [...codes] : [];
   }
 
-  // Display-only exception for library-management pages; all v2.4.0 filtering
-  // and RJ matching logic below remains unchanged.
-  function isLibraryManagementPage() {
-    const address = location.href.toLowerCase();
-    const path = location.pathname.toLowerCase();
-    return address.includes("favourites") ||
-      address.includes("favorites") ||
-      address.includes("playlists") ||
-      address.includes("marked") ||
-      /\/playlist(?:\/|$)/.test(path);
+  function tr(key) {
+    return globalThis.ASMRFilterI18n?.t(key, uiLanguage) || key;
   }
 
-  function restoreCardsOnManagementPage() {
-    document.querySelectorAll(
-      '[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]'
-    ).forEach(node => {
-      node.removeAttribute(HIDDEN_ATTR);
-      node.removeAttribute("data-asmrf-v23-hidden");
-      node.removeAttribute("data-asmrf-v21-hidden");
-    });
-    stats.scanned = document.querySelectorAll(WORK_LINK_SELECTOR).length;
-    stats.hidden = 0;
-    status.message = "收藏/标记/播放列表页面：已暂停隐藏，显示全部作品";
-    if (finishLoadingAfterScan) {
-      finishLoadingAfterScan = false;
-      finishPageLoading();
+  function currentManualAccount() {
+    const token = getToken();
+    return token ? accountKey(token) : "guest";
+  }
+
+  async function loadManualRules() {
+    manualRulesAccount = currentManualAccount();
+    const stored = await chrome.storage.local.get(MANUAL_RULES_KEY);
+    const saved = stored?.[MANUAL_RULES_KEY];
+    if (saved && saved.account === manualRulesAccount) {
+      manualBlockedIds = new Set((saved.blocked || []).map(numericId).filter(Boolean));
+      manualAllowedIds = new Set((saved.allowed || []).map(numericId).filter(Boolean));
+    } else {
+      manualBlockedIds = new Set();
+      manualAllowedIds = new Set();
     }
+    manualRulesLoaded = true;
+    rebuildBlockedSets();
+  }
+
+  async function saveManualRules() {
+    await chrome.storage.local.set({
+      [MANUAL_RULES_KEY]: {
+        account:manualRulesAccount,
+        blocked:[...manualBlockedIds],
+        allowed:[...manualAllowedIds],
+        updatedAt:Date.now()
+      }
+    });
+    rebuildBlockedSets();
+    queueScan();
     publishStatus();
   }
 
-  function scan() {
-    if (isLibraryManagementPage()) {
-      restoreCardsOnManagementPage();
-      return;
+  function isAutomaticallyBlocked(id, codes = []) {
+    return (!!id && automaticBlockedIds.has(id)) ||
+      (!!settings.hideSameRj && codes.some(code => blockedRjs.has(code)));
+  }
+
+  function manualRuleState(id, codes = []) {
+    if (!settings.enableManualRules || !manualRulesLoaded) return "disabled";
+    if (manualAllowedIds.has(id)) return "allowed";
+    if (manualBlockedIds.has(id)) return "blocked";
+    return isAutomaticallyBlocked(id, codes) ? "blocked" : "visible";
+  }
+
+  function updateManualButton(button, id, codes = []) {
+    if (!button) return;
+    const state = manualRuleState(id, codes);
+    button.dataset.state = state;
+    button.disabled = state === "disabled";
+    button.textContent = state === "allowed" ? tr("restoreAutomatic") :
+      state === "blocked" ? tr("unblockWork") :
+      state === "disabled" ? tr("manualDisabled") : tr("blockWork");
+    button.title = state === "allowed" ? tr("restoreAutomaticHint") :
+      state === "blocked" ? tr("unblockWorkHint") :
+      state === "disabled" ? tr("manualDisabledHint") : tr("blockWorkHint");
+    button.setAttribute("aria-pressed", String(state === "blocked"));
+  }
+
+  function ensureManualButton(cell, route, codes) {
+    const id = route?.id;
+    if (!id || !cell) return;
+    if (getComputedStyle(cell).position === "static" && cell.dataset.asmrfManualPosition !== "1") {
+      cell.style.position = "relative";
+      cell.dataset.asmrfManualPosition = "1";
     }
+    let host = cell.querySelector(':scope > [data-asmrf-manual-host="1"]');
+    let button = host?.shadowRoot?.querySelector("button");
+    if (!host) {
+      host = document.createElement("div");
+      host.setAttribute("data-asmrf-manual-host", "1");
+      host.style.cssText = "all:initial;position:absolute;top:8px;right:8px;z-index:2147483000;pointer-events:auto;";
+      const shadow = host.attachShadow({mode:"open"});
+      const style = document.createElement("style");
+      style.textContent = `
+        :host{all:initial;position:absolute;top:8px;right:8px;z-index:2147483000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:auto}
+        button{appearance:none;border:1px solid rgba(196,181,253,.5);border-radius:999px;padding:7px 11px;background:rgba(28,20,49,.96);color:#f7f2ff;font:650 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap;backdrop-filter:blur(10px)}
+        button[data-state="blocked"]{background:rgba(83,34,63,.96);border-color:rgba(251,113,133,.55)}
+        button[data-state="allowed"]{background:rgba(20,83,64,.96);border-color:rgba(52,211,153,.55)}
+        button:disabled{opacity:.55;cursor:not-allowed}
+        button:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+      `;
+      button = document.createElement("button");
+      button.type = "button";
+      button.addEventListener("click", async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation?.();
+        const workId = host.dataset.workId;
+        const sourceCodes = (host.dataset.sourceCodes || "").split(",").filter(Boolean);
+        button.disabled = true;
+        try {
+          await toggleManualRule(workId, sourceCodes);
+          updateManualButton(button, workId, sourceCodes);
+        } catch (error) {
+          button.title = String(error?.message || error);
+        } finally {
+          updateManualButton(button, workId, sourceCodes);
+        }
+      });
+      shadow.append(style, button);
+      cell.appendChild(host);
+    }
+    host.dataset.workId = id;
+    host.dataset.sourceCodes = (codes || []).join(",");
+    updateManualButton(button, id, codes || []);
+  }
+
+  async function toggleManualRule(id, codes = []) {
+    if (!settings.enableManualRules) throw new Error(tr("manualDisabledHint"));
+    if (!manualRulesLoaded) await loadManualRules();
+    if (manualAllowedIds.has(id)) {
+      manualAllowedIds.delete(id);
+    } else if (manualBlockedIds.has(id)) {
+      manualBlockedIds.delete(id);
+      if (isAutomaticallyBlocked(id, codes)) manualAllowedIds.add(id);
+    } else if (isAutomaticallyBlocked(id, codes)) {
+      manualAllowedIds.add(id);
+    } else {
+      manualBlockedIds.add(id);
+    }
+    await saveManualRules();
+  }
+
+  async function clearManualRules() {
+    manualBlockedIds.clear();
+    manualAllowedIds.clear();
+    await saveManualRules();
+    return {ok:true, status};
+  }
+
+  function isLibraryManagementPage() {
+    const path = location.pathname.toLowerCase();
+    const query = new URLSearchParams(location.search);
+    const filter = String(query.get("filter") || "").toLowerCase();
+    return /\/(?:favourites|favorites|playlists?|reviews?|history|my|user)(?:\/|$)/.test(path) ||
+      ["marked","rated","listening","listened","replay","postponed"].includes(filter) ||
+      /(?:^|[?&#])marked(?:[=&#]|$)/i.test(location.href);
+  }
+
+  function removeManualButtons() {
+    document.querySelectorAll('[data-asmrf-manual-host="1"]').forEach(host => {
+      const cell = host.parentElement;
+      host.remove();
+      if (cell?.dataset.asmrfManualPosition === "1") {
+        cell.style.removeProperty("position");
+        delete cell.dataset.asmrfManualPosition;
+      }
+    });
+  }
+
+  function scan() {
     const anchors = [...document.querySelectorAll(WORK_LINK_SELECTOR)];
+    const libraryPage = isLibraryManagementPage();
     const seen = new Set(), hidden = new Set();
     let scanned=0;
     linkCountCache = new WeakMap();
@@ -132,20 +258,50 @@
         if (!cell || seen.has(cell)) continue;
         seen.add(cell); scanned++;
         const codes = codesFromCard(anchor, route);
+        if (libraryPage) {
+          ensureManualButton(cell, route, codes);
+          continue;
+        }
+        const allowOverride = !!route.id && settings.enableManualRules &&
+          manualRulesLoaded && manualAllowedIds.has(route.id);
         const idMatch = !!route.id && blockedIds.has(route.id);
         const rjMatch = settings.hideSameRj && codes.some(code => blockedRjs.has(code));
-        const shouldHide = idMatch || rjMatch;
+        const shouldHide = !allowOverride && (idMatch || rjMatch);
         if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
         else cell.removeAttribute(HIDDEN_ATTR);
       }
     } finally {
       linkCountCache = null;
     }
+
+    if (libraryPage) {
+      document.querySelectorAll('[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node => {
+        node.removeAttribute(HIDDEN_ATTR);
+        node.removeAttribute('data-asmrf-v23-hidden');
+        node.removeAttribute('data-asmrf-v21-hidden');
+      });
+      stats.scanned=scanned;
+      stats.hidden=0;
+      status.message=tr("statusLibraryPage");
+      publishStatus();
+      if (finishLoadingAfterScan) {
+        finishLoadingAfterScan = false;
+        finishPageLoading();
+      }
+      return;
+    }
+
+    removeManualButtons();
     document.querySelectorAll('[data-asmrf-v23-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
     document.querySelectorAll('[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v21-hidden'));
     document.querySelectorAll('[data-asmrf-v24-hidden="1"]').forEach(node=>{ if(!hidden.has(node)) node.removeAttribute('data-asmrf-v24-hidden'); });
-    stats.scanned=scanned; stats.hidden=hidden.size;
-    status.message='扫描 ' + scanned + ' 张卡片，隐藏 ' + hidden.size + ' 张；已启用 ID 过滤 ' + blockedIds.size + ' 项、RJ 联动 ' + blockedRjs.size + ' 项';
+    stats.scanned=scanned;
+    stats.hidden=hidden.size;
+    status.message=tr("statusScan")
+      .replace("{scanned}", String(scanned))
+      .replace("{hidden}", String(hidden.size))
+      .replace("{ids}", String(blockedIds.size))
+      .replace("{rj}", String(blockedRjs.size));
     publishStatus();
     if (finishLoadingAfterScan) {
       finishLoadingAfterScan = false;
@@ -162,8 +318,8 @@
     if (refreshPromise) return refreshPromise;
     const token = getToken();
     if (!token) {
-      status.message='等待登录 ASMR.one';
-      status.error='没有找到有效的 jwt-token。请在网站登录后刷新作品列表。';
+      status.message=tr("statusNoToken");
+      status.error=tr("statusNoToken");
       publishStatus();
       return;
     }
@@ -172,24 +328,19 @@
 
     refreshPromise = (async()=>{
       status.error='';
-      startPageLoading(
-        "正在加载 ASMR.one 过滤名单",
-        "正在读取账号评分、收听进度和屏蔽播放列表；读取完成后才会统一隐藏作品。请勿重复点击。"
-      );
+      startPageLoading(tr("loadingTitle"), tr("loadingDetail"));
       try {
         const data = await loadCompleteAccountLists();
         const cache = createCache(data, token);
         await chrome.storage.local.set({[CACHE_KEY]:cache});
         finishLoadingAfterScan = true;
         applyCache(cache);
-        status.message = cache.complete
-          ? '更新完成：' + cache.total + ' 条记录；按所选状态过滤'
-          : '部分更新：' + cache.total + ' 条已知记录；部分来源尚未完整';
+        status.message = tr("statusUpdated").replace("{count}", String(cache.total));
         if (data.errors.length) status.error = data.errors.join('\\n');
         if (!cache.complete) status.error = [status.error, '部分记录源未成功读取；已取得的数据仍会依所选条件过滤。'].filter(Boolean).join('\\n');
         updatePageLoading(
-          data.errors.length ? "名单读取完成，正在应用可用结果" : "名单读取完成，正在隐藏匹配作品",
-          '共整理 ' + cache.total + ' 条记录；正在扫描当前页面并隐藏匹配作品。完成后提示会自动消失。',
+          data.errors.length ? tr("loadingPartial") : tr("loadingDone"),
+          tr("loadingApplying"),
           1
         );
         publishStatus();
@@ -198,8 +349,8 @@
         status.message = blockedIds.size ? '网络更新失败，继续使用上次缓存' : '账号名单读取失败';
         finishLoadingAfterScan = true;
         updatePageLoading(
-          "读取未能完整完成",
-          `${blockedIds.size ? "将继续使用上次缓存并应用可用的隐藏结果。" : "本次未能取得完整名单。"}提示将在页面扫描结束后自动消失。`,
+          tr("loadingFailed"),
+          tr("loadingFoot"),
           1
         );
         queueScan();
@@ -225,6 +376,10 @@
     if (message?.type==='asmrf24:status') { sendResponse(status); return false; }
     if (message?.type==='asmrf24:refresh') { refreshNow(true).then(()=>sendResponse(status)); return true; }
     if (message?.type==='asmrf24:scan') { queueScan(); sendResponse({ok:true}); return false; }
+    if (message?.type==='asmrf24:clearManualRules') {
+      clearManualRules().then(result => sendResponse(result)).catch(error => sendResponse({ok:false,error:String(error?.message || error)}));
+      return true;
+    }
     if (message?.type==='asmrf24:setPlaylist') {
       const id = normalizePlaylistId(message.playlistId);
       if (!id) { sendResponse({ok:false, error:'播放列表 URL/ID 格式不正确'}); return false; }
@@ -270,6 +425,9 @@
       settings = {...DEFAULTS,...stored};
     }
     document.querySelectorAll('[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
+    const languagePreference = await chrome.storage.sync.get({uiLanguage:"auto"});
+    uiLanguage = globalThis.ASMRFilterI18n?.resolveLanguage(languagePreference.uiLanguage) || "en";
+    await loadManualRules();
     await loadCacheAndMaybeRefresh();
     observer = new MutationObserver(mutations=>{
       const pageChanged = mutations.some(m =>
@@ -280,16 +438,19 @@
       if (pageChanged) queueScan();
     });
     observer.observe(document.documentElement,{childList:true,subtree:true});
-    // Detect client-side navigation without changing the filtering pipeline.
     let previousAddress = location.href;
     window.setInterval(() => {
       if (location.href !== previousAddress) {
         previousAddress = location.href;
         queueScan();
       }
-    }, 600);
+    }, 700);
     chrome.storage.onChanged.addListener((changes,area)=>{
       if (area!=='sync') return;
+      if (changes.uiLanguage) {
+        uiLanguage = globalThis.ASMRFilterI18n?.resolveLanguage(changes.uiLanguage.newValue) || "en";
+        queueScan();
+      }
       let changed=false, playlistChanged=false;
       for (const key of Object.keys(DEFAULTS)) if (changes[key]) {
         settings[key]=changes[key].newValue; changed=true;

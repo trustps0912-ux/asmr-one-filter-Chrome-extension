@@ -170,17 +170,17 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">VERSION 2.3.3 · CHROME / EDGE</span></div>
+          <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">VERSION 2.5.0 · CHROME / EDGE</span></div>
           <h1><span data-i18n="heroLine1">Keep your library</span><br><span class="gradient" data-i18n="heroLine2">free of repeats.</span></h1>
           <p class="lead" data-i18n="heroDesc">A lightweight ASMR.one extension that hides works with rating or progress records in your account history.</p>
           <div class="actions">
-            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-en.zip" data-i18n="download">Download extension</a>
+            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.5.0-en.zip" data-i18n="download">Download extension</a>
             <a class="btn secondary" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension" data-i18n="source">View source on GitHub</a>
           </div>
           <p class="compat" data-i18n="compat">For Chrome and Microsoft Edge · Manifest V3 · Free and open source</p>
         </div>
         <div class="extension-preview" aria-hidden="true">
-          <div class="extension-header"><strong>ASMR.one Work Filter</strong><span class="extension-version">v2.3.3</span></div>
+          <div class="extension-header"><strong>ASMR.one Work Filter</strong><span class="extension-version">v2.5.0</span></div>
           <div class="ext-section">
             <label class="ext-toggle"><input type="checkbox" checked disabled><span data-i18n="previewAccountLabel">Hide works with account records</span></label>
             <p class="ext-copy" data-i18n="previewAccountDesc">Filter works by their own IDs, using account rating and progress records.</p>
@@ -260,7 +260,7 @@
       "zh-CN": {
         title:"ASMR.one Work Filter — 过滤已听作品",
         navFeatures:"功能", navInstall:"安装", navPrivacy:"隐私",
-        eyebrow:"版本 2.3.3 · CHROME / EDGE",
+        eyebrow:"版本 2.5.0 · CHROME / EDGE",
         heroLine1:"让作品列表", heroLine2:"不再重复。",
         heroDesc:"一款轻量的 ASMR.one 浏览器扩展，根据账号记录隐藏你已经评分或有进度记录的作品。",
         download:"下载扩展", source:"在 GitHub 查看源码",
@@ -274,9 +274,10 @@
         previewScan:"仅重新扫描页面", previewNote:"读取播放列表时，ASMR.one 页面顶部会显示实时进度；全部隐藏完成后自动消失，不占页面布局。歌单和账号记录并行读取。",
         previewTitle:"你的作品列表", previewPill:"过滤已启用", hidden:"已隐藏", matched:"已匹配", visible:"显示中",
         featuresKicker:"功能介绍", featuresTitle:"少一些重复，多一些新发现。",
-        featuresDesc:"根据你自己的 ASMR.one 账号记录过滤作品列表，不会误隐藏无关作品。",
+        featuresDesc:"保留账号记录过滤，并新增按作品单独屏蔽 / 放行；收藏、个人进度和播放列表页可直接操作。",
         features:[
           ["◉","按账号记录过滤","隐藏已评分、已标记，以及 Listening、Listened、Replay、Postponed 等进度状态的作品。"],
+          ["↔","一键屏蔽与放行","在收藏、个人进度和播放列表中的作品卡片上直接屏蔽或放行；个人放行优先于自动规则。"],
           ["▦","列表自动补位","隐藏 Quasar 网格单元，而不只是隐藏卡片内容，让剩余作品自然重排。"],
           ["◷","加载进度可见","读取屏蔽歌单时，页面顶部显示实时进度；完成过滤后提示自动消失，不占页面空间。"],
           ["☷","Marked 备用方案","账号 Marked 数据不完整时，可指定专用屏蔽歌单作为额外过滤来源。"],
@@ -285,7 +286,7 @@
         installKicker:"快速开始", installTitle:"三步即可开始使用。",
         installDesc:"无需提供账号密码，扩展会使用你当前已经登录的 ASMR.one 会话。",
         steps:[
-          ["下载并解压","点击上方下载按钮，下载与你选择的语言对应的 ZIP，并解压到文件夹。"],
+          ["下载统一安装包","只需下载一个通用 ZIP；扩展内置四种语言，并可自动检测或手动切换。"],
           ["开启开发者模式","打开 chrome://extensions/ 或 edge://extensions/，启用开发者模式。"],
           ["加载扩展","点击“加载已解压的扩展程序”，选择解压后直接包含 manifest.json 的文件夹。"]
         ],
@@ -297,7 +298,7 @@
       "en": {
         title:"ASMR.one Work Filter — Hide listened works",
         navFeatures:"Features", navInstall:"Install", navPrivacy:"Privacy",
-        eyebrow:"VERSION 2.3.3 · CHROME / EDGE",
+        eyebrow:"VERSION 2.5.0 · CHROME / EDGE",
         heroLine1:"Keep your library", heroLine2:"free of repeats.",
         heroDesc:"A lightweight ASMR.one extension that hides works with rating or progress records in your account history.",
         download:"Download extension", source:"View source on GitHub",
@@ -311,9 +312,10 @@
         previewScan:"Rescan page only", previewNote:"Live playlist progress appears at the top of ASMR.one and disappears after filtering, without taking up page space. Account records and the playlist load concurrently.",
         previewTitle:"Your works list", previewPill:"Filtering enabled", hidden:"Hidden", matched:"Matched", visible:"Visible",
         featuresKicker:"WHAT IT DOES", featuresTitle:"Less repetition. More discovery.",
-        featuresDesc:"Filter your ASMR.one works list using your own account history, without hiding unrelated works.",
+        featuresDesc:"Keep account-history filtering and add per-work block / allow overrides on Favorites, personal progress, and playlist pages.",
         features:[
           ["◉","Account-history filtering","Hide rated, marked, and progress states such as Listening, Listened, Replay, and Postponed."],
+          ["↔","One-click block and allow","Block or allow an individual work directly from Favorites, personal progress, and playlist cards. Personal allow rules override automatic filters."],
           ["▦","Natural grid reflow","Hide the relevant Quasar grid cell, not just the card contents, so remaining works move up naturally."],
           ["◷","Live loading progress","Show playlist read progress at the top of ASMR.one; the banner disappears after filtering and never shifts page content."],
           ["☷","Marked playlist fallback","Use a dedicated blacklist playlist as an additional source when account Marked data is incomplete."],
@@ -322,7 +324,7 @@
         installKicker:"GET STARTED", installTitle:"Up and running in three steps.",
         installDesc:"No account password is needed. The extension uses your existing ASMR.one sign-in session.",
         steps:[
-          ["Download and extract","Use the download button above, then extract the ZIP package to a folder."],
+          ["Download the universal package","One ZIP contains all four languages. The extension detects your browser language or lets you switch manually."],
           ["Enable Developer mode","Open chrome://extensions/ or edge://extensions/ and turn on Developer mode."],
           ["Load the extension","Choose Load unpacked and select the extracted folder that directly contains manifest.json."]
         ],
@@ -334,7 +336,7 @@
       "ja": {
         title:"ASMR.one Work Filter — 再生済み作品を非表示",
         navFeatures:"機能", navInstall:"インストール", navPrivacy:"プライバシー",
-        eyebrow:"バージョン 2.3.3 · CHROME / EDGE",
+        eyebrow:"バージョン 2.5.0 · CHROME / EDGE",
         heroLine1:"作品一覧から", heroLine2:"重複をなくそう。",
         heroDesc:"アカウントの評価・進捗記録がある作品を ASMR.one の一覧から非表示にする軽量ブラウザー拡張機能です。",
         download:"拡張機能をダウンロード", source:"GitHub でソースを見る",
@@ -348,9 +350,10 @@
         previewScan:"ページのみ再スキャン", previewNote:"プレイリストの読み取り中は ASMR.one の上部に進捗を表示し、フィルター完了後に消えます。ページの余白は増えません。アカウント記録と並行して読み込みます。",
         previewTitle:"作品一覧", previewPill:"フィルター有効", hidden:"非表示", matched:"一致", visible:"表示",
         featuresKicker:"機能", featuresTitle:"重複を減らして、新しい作品を見つけよう。",
-        featuresDesc:"ASMR.one のアカウント履歴を使って作品を絞り込み、関係のない作品はそのまま表示します。",
+        featuresDesc:"アカウント履歴フィルターに加え、お気に入り・個人進捗・プレイリストから作品ごとにブロック / 表示許可を設定できます。",
         features:[
           ["◉","アカウント履歴で絞り込み","評価済み・Marked・Listening・Listened・Replay・Postponed などの進捗状態を非表示にします。"],
+          ["↔","ワンクリックでブロック / 許可","お気に入り・個人進捗・プレイリストの作品カードから個別に操作できます。個人の表示許可は自動フィルターより優先されます。"],
           ["▦","グリッドを自然に再配置","カードの中身だけでなく Quasar のグリッドセルを非表示にし、残りの作品を詰めて表示します。"],
           ["◷","読み込み進捗を表示","プレイリストの読み取り中はページ上部に進捗を表示し、フィルター完了後は余白を残さず消えます。"],
           ["☷","Marked 用プレイリスト","Marked の取得が不完全な場合、専用ブロックリスト用プレイリストを追加のフィルター元にできます。"],
@@ -359,7 +362,7 @@
         installKicker:"はじめに", installTitle:"3 ステップですぐに使えます。",
         installDesc:"アカウントのパスワードは不要です。既存の ASMR.one ログインセッションを利用します。",
         steps:[
-          ["ダウンロードして解凍","上のボタンから ZIP をダウンロードし、フォルダーに解凍します。"],
+          ["共通パッケージをダウンロード","1 つの ZIP に 4 言語を内蔵。ブラウザー言語の自動検出と手動切り替えに対応します。"],
           ["デベロッパーモードを有効化","chrome://extensions/ または edge://extensions/ を開き、デベロッパーモードを有効にします。"],
           ["拡張機能を読み込む","「パッケージ化されていない拡張機能を読み込む」を選び、manifest.json が直下にあるフォルダーを指定します。"]
         ],
@@ -371,7 +374,7 @@
       "ko": {
         title:"ASMR.one Work Filter — 이미 들은 작품 숨기기",
         navFeatures:"기능", navInstall:"설치", navPrivacy:"개인정보",
-        eyebrow:"버전 2.3.3 · CHROME / EDGE",
+        eyebrow:"버전 2.5.0 · CHROME / EDGE",
         heroLine1:"작품 목록에서", heroLine2:"중복을 줄이세요.",
         heroDesc:"계정에 평가 또는 진행 기록이 있는 ASMR.one 작품을 숨기는 가벼운 브라우저 확장 프로그램입니다.",
         download:"확장 프로그램 다운로드", source:"GitHub에서 소스 보기",
@@ -385,9 +388,10 @@
         previewScan:"페이지 다시 스캔만", previewNote:"재생목록을 읽는 동안 ASMR.one 페이지 상단에 진행 상황을 표시하고 필터링이 끝나면 공간을 남기지 않고 사라집니다. 계정 기록과 병렬로 읽습니다.",
         previewTitle:"작품 목록", previewPill:"필터 사용 중", hidden:"숨김", matched:"일치", visible:"표시",
         featuresKicker:"주요 기능", featuresTitle:"반복은 줄이고 새로운 작품을 더 많이 발견하세요.",
-        featuresDesc:"ASMR.one 계정 기록을 기준으로 작품을 필터링하며 관련 없는 작품은 그대로 표시합니다.",
+        featuresDesc:"기존 계정 기록 필터에 더해 즐겨찾기·개인 진행 기록·재생목록에서 작품별 차단 / 허용 규칙을 설정할 수 있습니다.",
         features:[
           ["◉","계정 기록 기반 필터링","평가됨, Marked, Listening, Listened, Replay, Postponed 등의 진행 상태가 있는 작품을 숨깁니다."],
+          ["↔","원클릭 차단 및 허용","즐겨찾기·개인 진행 기록·재생목록의 작품 카드에서 개별 설정할 수 있습니다. 개인 허용 규칙은 자동 필터보다 우선합니다."],
           ["▦","그리드 자동 재배치","카드 내용만 숨기는 대신 Quasar 그리드 셀을 숨겨 남은 작품이 자연스럽게 채워집니다."],
           ["◷","실시간 로딩 진행 안내","재생목록을 읽는 동안 페이지 상단에 진행 상황을 표시하고 필터링이 끝나면 공간을 차지하지 않고 사라집니다."],
           ["☷","Marked 재생목록 대안","계정의 Marked 데이터가 불완전하면 전용 차단 재생목록을 추가 필터 소스로 사용할 수 있습니다."],
@@ -396,7 +400,7 @@
         installKicker:"시작하기", installTitle:"세 단계로 바로 시작하세요.",
         installDesc:"계정 비밀번호가 필요하지 않습니다. 기존 ASMR.one 로그인 세션을 사용합니다.",
         steps:[
-          ["다운로드 및 압축 해제","위의 다운로드 버튼을 눌러 ZIP을 받은 다음 폴더에 압축을 풉니다."],
+          ["통합 패키지 다운로드","하나의 ZIP에 네 가지 언어가 포함되어 있으며 브라우저 언어 자동 감지와 수동 변경을 지원합니다."],
           ["개발자 모드 켜기","chrome://extensions/ 또는 edge://extensions/를 열고 개발자 모드를 활성화합니다."],
           ["확장 프로그램 불러오기","압축해제된 확장 프로그램 로드를 선택하고 manifest.json이 바로 들어 있는 폴더를 지정합니다."]
         ],
@@ -409,10 +413,10 @@
 
     const LANGS = ["zh-CN", "en", "ja", "ko"];
     const FILES = {
-      "zh-CN":"asmrone-filter-v2.3.3-zh-CN.zip",
-      "en":"asmrone-filter-v2.3.3-en.zip",
-      "ja":"asmrone-filter-v2.3.3-ja.zip",
-      "ko":"asmrone-filter-v2.3.3-ko.zip"
+      "zh-CN":"asmrone-filter-v2.5.0-universal.zip",
+      "en":"asmrone-filter-v2.5.0-universal.zip",
+      "ja":"asmrone-filter-v2.5.0-universal.zip",
+      "ko":"asmrone-filter-v2.5.0-universal.zip"
     };
     const RELEASE_BASE = "https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/";
 

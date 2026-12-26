@@ -1,0 +1,211 @@
+(() => {
+  "use strict";
+
+  const MESSAGES = {
+    en: {
+      appTitle:"ASMR.one Work Filter", language:"Language", languageAuto:"Automatic (browser language)",
+      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      filtersTitle:"Account-history filters", filtersHint:"Choose the records that should be hidden on normal Works pages.",
+      hideRated:"Rated · Rated", hideListening:"Listening · In progress", hideListened:"Listened · Finished",
+      hideReplay:"Replay · Replaying", hidePostponed:"Postponed · On hold",
+      hideSameRj:"Also hide matching RJ/VJ/BJ editions", sameRjHint:"Optional. This only changes card visibility.",
+      manualTitle:"One-click block / unblock", enableManualRules:"Enable personal overrides",
+      manualHint:"On Favorites, progress, and playlist pages, use the button on each work card. An allow rule can override automatic filters.",
+      manualBlocked:"Blocked works", manualAllowed:"Allowed exceptions", clearManualRules:"Clear all personal rules",
+      clearConfirm:"Clear all one-click block and allow rules for this account?", clearDone:"Personal rules cleared.",
+      manualDisabled:"Overrides are off", manualDisabledHint:"Enable personal overrides in the extension popup first.",
+      playlistTitle:"Custom blacklist playlist", hidePlaylistWorks:"Hide works from this playlist",
+      playlistHint:"Optional fallback for Marked works. Enter a playlist URL or ID.",
+      playlistPlaceholder:"https://asmr.one/playlist/…", savePlaylist:"Save and read playlist",
+      exportPlaylist:"Export account records", enterPlaylist:"Enter a valid playlist URL or ID first.",
+      exportConfirm:"This writes Rated, Marked, Listening, Listened, Replay, and Postponed records into the selected playlist. Continue?",
+      exportRunning:"Exporting account records…", exportDone:"Export completed.", playlistSaved:"Playlist saved and loaded.",
+      statusTitle:"Status", statusWaiting:"Waiting for the ASMR.one page…", statusNotOnSite:"Open an ASMR.one tab to use page controls.",
+      accountWorks:"Account records", ratedWorks:"Rated", playlistWorks:"Playlist works", hiddenWorks:"Hidden",
+      progressStatus:"Listening · Listened · Replay · Postponed", sourceLabel:"Blacklist playlist: ",
+      refresh:"Force refresh", rescan:"Rescan page", exportNote:"Export is a write operation. Use a dedicated playlist and verify its contents first.",
+      noContentScript:"Refresh the ASMR.one page once, then reopen the extension.",
+      blockWork:"Block this work", unblockWork:"Do not block", restoreAutomatic:"Restore automatic rules",
+      blockWorkHint:"Add this work to your personal block list.", unblockWorkHint:"Always show this work, even when an automatic rule matches.",
+      restoreAutomaticHint:"Remove the personal exception and apply the normal filters again.",
+      statusLibraryPage:"Library management page: filtering is paused; all works are visible.",
+      statusScan:"Scanned {scanned} cards · Hidden {hidden} · ID rules {ids} · RJ rules {rj}",
+      loadingTitle:"Loading your ASMR.one filter lists…",
+      loadingDetail:"Reading account ratings, listening progress, and your custom blacklist playlist.",
+      loadingFoot:"Filtering is applied after the lists finish loading. This notice does not reserve page space.",
+      loadingRecordsTitle:"Reading account records",
+      loadingRecords:"Loading ratings and listening states in parallel.",
+      loadingRecordsPlaylist:"Loading account records and the custom playlist in parallel.",
+      playlistLoadingTitle:"Reading blacklist playlist",
+      playlistProgress:"Loaded {loaded} of {total} works so far.",
+      playlistProgressPage:"Loaded {loaded} works through page {page}.",
+      playlistDone:"Playlist loaded: {count} works.",
+      loadingPartial:"Some account sources could not be loaded",
+      loadingDone:"All filter lists loaded",
+      loadingApplying:"Applying the selected filters…",
+      loadingFailed:"Could not fully load the filter lists",
+      statusNoToken:"No active ASMR.one sign-in was found. Sign in and refresh the page.",
+      statusUpdated:"Updated {count} records. Applying the selected filters."
+    },
+    "zh-CN": {
+      appTitle:"ASMR.one 作品过滤器", language:"界面语言", languageAuto:"自动检测浏览器语言",
+      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      filtersTitle:"账号记录过滤", filtersHint:"选择在普通 Works 作品列表中需要隐藏的记录。",
+      hideRated:"Rated · 已评分", hideListening:"Listening · 正在收听", hideListened:"Listened · 已收听",
+      hideReplay:"Replay · 重听", hidePostponed:"Postponed · 已搁置",
+      hideSameRj:"同时隐藏相同 RJ/VJ/BJ 编号版本", sameRjHint:"可选功能，只影响作品卡片的显示。",
+      manualTitle:"一键屏蔽 / 不屏蔽", enableManualRules:"启用个人屏蔽例外规则",
+      manualHint:"在收藏、个人进度和播放列表页面，可以直接点击每张作品卡片上的按钮。个人不屏蔽规则优先于自动过滤。",
+      manualBlocked:"手动屏蔽", manualAllowed:"手动放行", clearManualRules:"清空全部个人规则",
+      clearConfirm:"确定清空当前账号的所有一键屏蔽和放行规则吗？", clearDone:"个人规则已清空。",
+      manualDisabled:"个人规则已关闭", manualDisabledHint:"请先在扩展弹窗中启用个人屏蔽例外规则。",
+      playlistTitle:"自定义屏蔽歌单", hidePlaylistWorks:"隐藏此歌单中的作品",
+      playlistHint:"Marked 的备用方案。输入 ASMR.one 播放列表链接或 ID。",
+      playlistPlaceholder:"https://asmr.one/playlist/…", savePlaylist:"保存并读取歌单",
+      exportPlaylist:"导出账号记录", enterPlaylist:"请先填写有效的播放列表链接或 ID。",
+      exportConfirm:"此操作会将 Rated、Marked、Listening、Listened、Replay、Postponed 记录写入所选歌单。是否继续？",
+      exportRunning:"正在导出账号记录…", exportDone:"导出完成。", playlistSaved:"歌单已保存并读取。",
+      statusTitle:"运行状态", statusWaiting:"正在等待 ASMR.one 页面…", statusNotOnSite:"请先打开 ASMR.one 网页，才能使用页面操作。",
+      accountWorks:"账号记录", ratedWorks:"已评分", playlistWorks:"歌单作品", hiddenWorks:"已隐藏",
+      progressStatus:"Listening · Listened · Replay · Postponed", sourceLabel:"屏蔽歌单：",
+      refresh:"强制更新名单", rescan:"重新扫描页面", exportNote:"导出属于写入操作。请使用专用歌单，并先确认目标内容。",
+      noContentScript:"请刷新一次 ASMR.one 页面，然后重新打开扩展。",
+      blockWork:"一键屏蔽", unblockWork:"一键不屏蔽", restoreAutomatic:"恢复自动规则",
+      blockWorkHint:"将此作品加入当前账号的个人屏蔽名单。", unblockWorkHint:"始终显示此作品，即使命中自动过滤规则也不隐藏。",
+      restoreAutomaticHint:"取消个人放行例外，重新应用原本的自动过滤条件。",
+      statusLibraryPage:"收藏 / 个人进度 / 播放列表页面：已暂停过滤，完整显示所有作品。",
+      statusScan:"扫描 {scanned} 张卡片 · 隐藏 {hidden} 张 · ID 规则 {ids} 项 · RJ 规则 {rj} 项",
+      loadingTitle:"正在加载 ASMR.one 过滤名单…",
+      loadingDetail:"正在读取账号评分、收听进度和自定义屏蔽歌单。",
+      loadingFoot:"名单读取完成后才会应用过滤。此提示不会占用页面布局空间。",
+      loadingRecordsTitle:"正在读取账号记录",
+      loadingRecords:"正在并行读取评分和收听状态。",
+      loadingRecordsPlaylist:"正在并行读取账号记录与自定义屏蔽歌单。",
+      playlistLoadingTitle:"正在读取屏蔽歌单",
+      playlistProgress:"已读取 {loaded} / {total} 部作品。",
+      playlistProgressPage:"已读取 {loaded} 部作品，已检查第 {page} 页。",
+      playlistDone:"屏蔽歌单读取完成，共 {count} 部作品。",
+      loadingPartial:"部分账号记录来源读取失败",
+      loadingDone:"过滤名单读取完成",
+      loadingApplying:"正在应用所选过滤条件…",
+      loadingFailed:"未能完整读取过滤名单",
+      statusNoToken:"未检测到有效的 ASMR.one 登录状态。请登录后刷新页面。",
+      statusUpdated:"已更新 {count} 条记录，正在应用所选过滤条件。"
+    },
+    ja: {
+      appTitle:"ASMR.one 作品フィルター", language:"表示言語", languageAuto:"ブラウザー言語に自動設定",
+      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      filtersTitle:"アカウント記録フィルター", filtersHint:"通常の Works 一覧で非表示にする記録を選択します。",
+      hideRated:"Rated · 評価済み", hideListening:"Listening · 再生中", hideListened:"Listened · 再生済み",
+      hideReplay:"Replay · リピート", hidePostponed:"Postponed · 保留",
+      hideSameRj:"同じ RJ/VJ/BJ 番号の別エディションも非表示", sameRjHint:"任意設定です。作品カードの表示だけを変更します。",
+      manualTitle:"ワンクリックでブロック / 解除", enableManualRules:"個人ルールを有効にする",
+      manualHint:"お気に入り、個人進捗、プレイリストの各作品カードから直接操作できます。個人の表示許可ルールは自動フィルターより優先されます。",
+      manualBlocked:"手動ブロック", manualAllowed:"表示許可", clearManualRules:"個人ルールをすべて削除",
+      clearConfirm:"このアカウントのワンクリックブロック / 表示許可ルールをすべて削除しますか？", clearDone:"個人ルールを削除しました。",
+      manualDisabled:"個人ルールは無効です", manualDisabledHint:"拡張機能のポップアップで個人ルールを有効にしてください。",
+      playlistTitle:"カスタムブロックリスト", hidePlaylistWorks:"このプレイリストの作品を非表示",
+      playlistHint:"Marked の代替方法です。ASMR.one のプレイリスト URL または ID を入力してください。",
+      playlistPlaceholder:"https://asmr.one/playlist/…", savePlaylist:"保存して読み込む",
+      exportPlaylist:"記録をエクスポート", enterPlaylist:"有効なプレイリスト URL または ID を入力してください。",
+      exportConfirm:"Rated、Marked、Listening、Listened、Replay、Postponed の記録を選択したプレイリストに書き込みます。続行しますか？",
+      exportRunning:"アカウント記録をエクスポート中…", exportDone:"エクスポートが完了しました。", playlistSaved:"プレイリストを保存して読み込みました。",
+      statusTitle:"動作状態", statusWaiting:"ASMR.one のページを待機中…", statusNotOnSite:"ページ操作には ASMR.one のタブを開いてください。",
+      accountWorks:"アカウント記録", ratedWorks:"評価済み", playlistWorks:"リスト内作品", hiddenWorks:"非表示",
+      progressStatus:"Listening · Listened · Replay · Postponed", sourceLabel:"ブロックリスト：",
+      refresh:"リストを強制更新", rescan:"ページを再スキャン", exportNote:"エクスポートは書き込み操作です。専用リストを使い、対象を確認してください。",
+      noContentScript:"ASMR.one のページを一度更新してから、拡張機能を開き直してください。",
+      blockWork:"この作品をブロック", unblockWork:"ブロックしない", restoreAutomatic:"自動ルールに戻す",
+      blockWorkHint:"この作品を個人ブロックリストに追加します。", unblockWorkHint:"自動フィルターに一致しても、この作品を常に表示します。",
+      restoreAutomaticHint:"個人の表示許可を解除し、通常のフィルターを再適用します。",
+      statusLibraryPage:"お気に入り / 個人進捗 / プレイリスト：フィルターを停止し、すべて表示しています。",
+      statusScan:"{scanned} 件をスキャン · {hidden} 件を非表示 · ID {ids} 件 · RJ {rj} 件",
+      loadingTitle:"ASMR.one フィルターリストを読み込み中…",
+      loadingDetail:"評価、再生進捗、カスタムブロックリストを読み込んでいます。",
+      loadingFoot:"リストの読み込み完了後にフィルターを適用します。この通知はページのレイアウトを占有しません。",
+      loadingRecordsTitle:"アカウント記録を読み込み中",
+      loadingRecords:"評価と再生状態を並行して読み込んでいます。",
+      loadingRecordsPlaylist:"アカウント記録とカスタムリストを並行して読み込んでいます。",
+      playlistLoadingTitle:"ブロックリストを読み込み中",
+      playlistProgress:"{total} 件中 {loaded} 件を読み込みました。",
+      playlistProgressPage:"{page} ページまで {loaded} 件を読み込みました。",
+      playlistDone:"プレイリストを読み込みました：{count} 件。",
+      loadingPartial:"一部のアカウント記録を読み込めませんでした",
+      loadingDone:"フィルターリストの読み込み完了",
+      loadingApplying:"選択したフィルターを適用中…",
+      loadingFailed:"フィルターリストを完全に読み込めませんでした",
+      statusNoToken:"ASMR.one のログイン状態を確認できません。ログインしてページを更新してください。",
+      statusUpdated:"{count} 件の記録を更新しました。フィルターを適用しています。"
+    },
+    ko: {
+      appTitle:"ASMR.one 작품 필터", language:"표시 언어", languageAuto:"브라우저 언어 자동 감지",
+      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      filtersTitle:"계정 기록 필터", filtersHint:"일반 Works 목록에서 숨길 기록을 선택하세요.",
+      hideRated:"Rated · 평가 완료", hideListening:"Listening · 재생 중", hideListened:"Listened · 감상 완료",
+      hideReplay:"Replay · 다시 듣기", hidePostponed:"Postponed · 보류",
+      hideSameRj:"같은 RJ/VJ/BJ 번호의 다른 에디션도 숨기기", sameRjHint:"선택 기능이며 작품 카드 표시만 변경합니다.",
+      manualTitle:"한 번에 차단 / 차단 해제", enableManualRules:"개인 규칙 사용",
+      manualHint:"즐겨찾기, 개인 진행 기록, 재생목록의 각 작품 카드에서 바로 설정할 수 있습니다. 개인 표시 허용 규칙은 자동 필터보다 우선합니다.",
+      manualBlocked:"수동 차단", manualAllowed:"표시 허용", clearManualRules:"개인 규칙 모두 지우기",
+      clearConfirm:"이 계정의 원클릭 차단 및 표시 허용 규칙을 모두 지울까요?", clearDone:"개인 규칙을 지웠습니다.",
+      manualDisabled:"개인 규칙이 꺼져 있습니다", manualDisabledHint:"확장 프로그램 팝업에서 개인 규칙을 먼저 켜세요.",
+      playlistTitle:"사용자 지정 차단 재생목록", hidePlaylistWorks:"이 재생목록의 작품 숨기기",
+      playlistHint:"Marked 대안입니다. ASMR.one 재생목록 URL 또는 ID를 입력하세요.",
+      playlistPlaceholder:"https://asmr.one/playlist/…", savePlaylist:"저장 후 재생목록 읽기",
+      exportPlaylist:"계정 기록 내보내기", enterPlaylist:"올바른 재생목록 URL 또는 ID를 입력하세요.",
+      exportConfirm:"Rated, Marked, Listening, Listened, Replay, Postponed 기록을 선택한 재생목록에 씁니다. 계속할까요?",
+      exportRunning:"계정 기록 내보내는 중…", exportDone:"내보내기가 완료되었습니다.", playlistSaved:"재생목록을 저장하고 읽었습니다.",
+      statusTitle:"작동 상태", statusWaiting:"ASMR.one 페이지 대기 중…", statusNotOnSite:"페이지 기능을 사용하려면 ASMR.one 탭을 여세요.",
+      accountWorks:"계정 기록", ratedWorks:"평가", playlistWorks:"재생목록 작품", hiddenWorks:"숨김",
+      progressStatus:"Listening · Listened · Replay · Postponed", sourceLabel:"차단 재생목록: ",
+      refresh:"목록 강제 새로고침", rescan:"페이지 다시 스캔", exportNote:"내보내기는 쓰기 작업입니다. 전용 재생목록을 사용하고 대상을 먼저 확인하세요.",
+      noContentScript:"ASMR.one 페이지를 한 번 새로고침한 뒤 확장 프로그램을 다시 여세요.",
+      blockWork:"이 작품 차단", unblockWork:"차단하지 않기", restoreAutomatic:"자동 규칙 복원",
+      blockWorkHint:"이 작품을 개인 차단 목록에 추가합니다.", unblockWorkHint:"자동 필터와 일치해도 이 작품은 항상 표시합니다.",
+      restoreAutomaticHint:"개인 표시 허용 예외를 제거하고 일반 필터를 다시 적용합니다.",
+      statusLibraryPage:"즐겨찾기 / 개인 진행 기록 / 재생목록: 필터를 중지하고 모든 작품을 표시합니다.",
+      statusScan:"카드 {scanned}개 검사 · {hidden}개 숨김 · ID 규칙 {ids}개 · RJ 규칙 {rj}개",
+      loadingTitle:"ASMR.one 필터 목록을 읽는 중…",
+      loadingDetail:"평가, 재생 진행 기록 및 사용자 지정 차단 목록을 읽고 있습니다.",
+      loadingFoot:"목록을 모두 읽은 뒤 필터를 적용합니다. 이 안내는 페이지 공간을 차지하지 않습니다.",
+      loadingRecordsTitle:"계정 기록 읽는 중",
+      loadingRecords:"평가와 재생 상태를 동시에 읽고 있습니다.",
+      loadingRecordsPlaylist:"계정 기록과 사용자 지정 재생목록을 동시에 읽고 있습니다.",
+      playlistLoadingTitle:"차단 재생목록 읽는 중",
+      playlistProgress:"전체 {total}개 중 {loaded}개를 읽었습니다.",
+      playlistProgressPage:"{page}페이지까지 {loaded}개를 읽었습니다.",
+      playlistDone:"재생목록을 읽었습니다: {count}개."
+      loadingPartial:"일부 계정 기록을 읽지 못했습니다",
+      loadingDone:"필터 목록 읽기 완료",
+      loadingApplying:"선택한 필터를 적용하는 중…",
+      loadingFailed:"필터 목록을 모두 읽지 못했습니다",
+      statusNoToken:"ASMR.one 로그인 상태를 찾을 수 없습니다. 로그인한 뒤 페이지를 새로고침하세요.",
+      statusUpdated:"기록 {count}개를 업데이트했습니다. 선택한 필터를 적용합니다."
+    }
+  };
+
+  function normalizeLanguage(value) {
+    const raw = String(value || "").replace(/_/g, "-").toLowerCase();
+    if (raw.startsWith("zh")) return "zh-CN";
+    if (raw.startsWith("ja")) return "ja";
+    if (raw.startsWith("ko")) return "ko";
+    return "en";
+  }
+
+  function resolveLanguage(preference = "auto") {
+    if (preference && preference !== "auto") return normalizeLanguage(preference);
+    let browserLanguage = "en";
+    try { browserLanguage = chrome.i18n.getUILanguage(); }
+    catch (_) {
+      try { browserLanguage = navigator.language || "en"; } catch (_) {}
+    }
+    return normalizeLanguage(browserLanguage);
+  }
+
+  function t(key, language) {
+    const lang = MESSAGES[language] ? language : "en";
+    return MESSAGES[lang][key] ?? MESSAGES.en[key] ?? key;
+  }
+
+  globalThis.ASMRFilterI18n = Object.freeze({MESSAGES, normalizeLanguage, resolveLanguage, t});
+})();
