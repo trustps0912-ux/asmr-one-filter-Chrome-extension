@@ -7,9 +7,9 @@ for (const href of [
   "https://asmr.one/works",
   "https://asmr.one/works/",
   "https://asmr.one/works?sort=created_at",
-  "https://www.asmr.one/works?filter=marked"
+  "https://www.asmr.one/works?keyword=voice"
 ]) {
-  test(`only Works listings are filterable: ${href}`, () => {
+  test(`only the all-works listing is filterable: ${href}`, () => {
     assert.equal(Routes.isFilterableWorksPage(new URL(href)), true);
   });
 }
@@ -26,9 +26,15 @@ for (const href of [
   "https://asmr.one/user/12345",
   "https://asmr.one/profile",
   "https://asmr.one/search",
-  "https://asmr.one/"
+  "https://asmr.one/",
+  "https://asmr.one/works?filter=marked",
+  "https://asmr.one/works?filter=rated",
+  "https://asmr.one/works?filter=listening",
+  "https://asmr.one/works?filter=listened",
+  "https://asmr.one/works?filter=replay",
+  "https://asmr.one/works?filter=postponed"
 ]) {
-  test(`non-Works page is never hidden: ${href}`, () => {
+  test(`non-general Works page is never hidden: ${href}`, () => {
     assert.equal(Routes.isFilterableWorksPage(new URL(href)), false);
   });
 }
