@@ -53,11 +53,12 @@
       }
     }
     automaticBlockedIds = new Set([...ids].filter(Boolean));
-    blockedIds = new Set(automaticBlockedIds);
-    if (settings.enableManualRules && manualRulesLoaded) {
-      for (const id of manualBlockedIds) blockedIds.add(id);
-      for (const id of manualAllowedIds) blockedIds.delete(id);
-    }
+    blockedIds = globalThis.ASMRFilterRules
+      ? globalThis.ASMRFilterRules.effectiveBlockedIds(
+          automaticBlockedIds, manualBlockedIds, manualAllowedIds,
+          !!settings.enableManualRules && manualRulesLoaded
+        )
+      : new Set(automaticBlockedIds);
     blockedRjs = new Set([...rjs].filter(Boolean));
     stats.rjCount = blockedRjs.size;
     stats.manualBlockCount = manualBlockedIds.size;

@@ -14,7 +14,7 @@ SOURCE_PARTS = (
     ROOT / "src" / "content.js.part3",
 )
 REQUIRED_FILES = (
-    "manifest.json", "background.js", "content.js", "i18n.js",
+    "manifest.json", "background.js", "content.js", "i18n.js", "manual-rules.js", "page-routes.js",
     "filter.css", "popup.css", "popup.html", "popup.js",
     "_locales/en/messages.json", "_locales/zh_CN/messages.json",
     "_locales/ja/messages.json", "_locales/ko/messages.json",
@@ -49,6 +49,8 @@ def main() -> None:
     shared = {
         "background.js": ROOT / "src" / "background.js",
         "i18n.js": ROOT / "src" / "i18n.js",
+        "manual-rules.js": ROOT / "src" / "manual-rules.js",
+        "page-routes.js": ROOT / "src" / "page-routes.js",
         "filter.css": ROOT / "src" / "filter.css",
         "popup.css": ROOT / "src" / "popup.css",
         "popup.html": ROOT / "popup.html",
@@ -70,7 +72,7 @@ def main() -> None:
             if not messages.get(key, {}).get("message"):
                 raise ValueError(f"Missing {key} in _locales/{locale}/messages.json")
 
-    for filename in ("background.js", "i18n.js", "content.js", "popup.js"):
+    for filename in ("background.js", "i18n.js", "manual-rules.js", "page-routes.js", "content.js", "popup.js"):
         subprocess.run(["node", "--check", str(output / filename)], check=True)
 
     # Guard against the previous hidden-attribute/CSS version mismatch.
@@ -101,6 +103,10 @@ def main() -> None:
         zipped_manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
         if zipped_manifest.get("version") != VERSION:
             raise RuntimeError("Wrong version in packaged manifest")
+
+    tests = sorted((ROOT / "tests").glob("*.test.cjs"))
+    if tests:
+        subprocess.run(["node", "--test", *[str(test) for test in tests]], check=True)
 
     print(f"Built {zip_path.relative_to(ROOT)} ({zip_path.stat().st_size:,} bytes)")
 

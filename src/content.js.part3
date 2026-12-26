@@ -132,10 +132,15 @@
   }
 
   function manualRuleState(id, codes = []) {
-    if (!settings.enableManualRules || !manualRulesLoaded) return "disabled";
-    if (manualAllowedIds.has(id)) return "allowed";
-    if (manualBlockedIds.has(id)) return "blocked";
-    return isAutomaticallyBlocked(id, codes) ? "blocked" : "visible";
+    return globalThis.ASMRFilterRules
+      ? globalThis.ASMRFilterRules.cardState({
+          id,
+          automaticBlocked:isAutomaticallyBlocked(id, codes),
+          manualBlockedIds,
+          manualAllowedIds,
+          enabled:!!settings.enableManualRules && manualRulesLoaded
+        })
+      : "disabled";
   }
 
   function updateManualButton(button, id, codes = []) {
@@ -204,16 +209,15 @@
   async function toggleManualRule(id, codes = []) {
     if (!settings.enableManualRules) throw new Error(tr("manualDisabledHint"));
     if (!manualRulesLoaded) await loadManualRules();
-    if (manualAllowedIds.has(id)) {
-      manualAllowedIds.delete(id);
-    } else if (manualBlockedIds.has(id)) {
-      manualBlockedIds.delete(id);
-      if (isAutomaticallyBlocked(id, codes)) manualAllowedIds.add(id);
-    } else if (isAutomaticallyBlocked(id, codes)) {
-      manualAllowedIds.add(id);
-    } else {
-      manualBlockedIds.add(id);
-    }
+    const next = globalThis.ASMRFilterRules?.toggle({
+      id,
+      automaticBlocked:isAutomaticallyBlocked(id, codes),
+      manualBlockedIds,
+      manualAllowedIds
+    });
+    if (!next) throw new Error("Personal rule module is unavailable");
+    manualBlockedIds = next.manualBlockedIds;
+    manualAllowedIds = next.manualAllowedIds;
     await saveManualRules();
   }
 
@@ -225,12 +229,7 @@
   }
 
   function isLibraryManagementPage() {
-    const path = location.pathname.toLowerCase();
-    const query = new URLSearchParams(location.search);
-    const filter = String(query.get("filter") || "").toLowerCase();
-    return /\/(?:favourites|favorites|playlists?|reviews?|history|my|user)(?:\/|$)/.test(path) ||
-      ["marked","rated","listening","listened","replay","postponed"].includes(filter) ||
-      /(?:^|[?&#])marked(?:[=&#]|$)/i.test(location.href);
+    return !!globalThis.ASMRFilterRoutes?.isLibraryManagementPage(location);
   }
 
   function removeManualButtons() {

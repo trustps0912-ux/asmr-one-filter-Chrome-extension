@@ -30,6 +30,8 @@
       ],
       "js": [
         "i18n.js",
+        "manual-rules.js",
+        "page-routes.js",
         "content.js"
       ],
       "css": [
