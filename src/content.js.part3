@@ -2,9 +2,6 @@
     status.stats = {
       ...stats,
       rjCount:blockedRjs.size,
-      manualBlockCount:manualBlockedIds.size,
-      manualAllowCount:manualAllowedIds.size,
-      manualRulesEnabled:!!settings.enableManualRules,
       cacheAgeMinutes:currentCache ? Math.floor((Date.now()-currentCache.timestamp)/60000) : null,
       apiHost,
       playlistWorks:stats.playlistWorks ?? currentCache?.playlistWorks ?? 0,
@@ -39,11 +36,25 @@
   let linkCountCache = null;
   function directWorkLinkCount(element) {
     if (linkCountCache?.has(element)) return linkCountCache.get(element);
-    let count = 0;
-    if (element?.matches?.(WORK_LINK_SELECTOR) && routeInfo(element)) count++;
-    for (const a of element?.querySelectorAll?.(WORK_LINK_SELECTOR) || []) if (routeInfo(a)) count++;
+    const keys = new Set();
+    if (element?.matches?.(WORK_LINK_SELECTOR)) {
+      const route = routeInfo(element);
+      if (route) keys.add(route.id || route.rj || element.getAttribute("href"));
+    }
+    for (const anchor of element?.querySelectorAll?.(WORK_LINK_SELECTOR) || []) {
+      const route = routeInfo(anchor);
+      if (route) keys.add(route.id || route.rj || anchor.getAttribute("href"));
+    }
+    const count = keys.size;
     if (linkCountCache) linkCountCache.set(element, count);
     return count;
+  }
+
+  function isSafeFilterCell(element) {
+    if (!element || element === document.body || element === document.documentElement) return false;
+    if (element.matches?.("main,header,nav,aside,#app,#q-app,.q-layout,.q-page-container,.q-header,.q-drawer,[role='banner']")) return false;
+    if (element.querySelector?.(".q-header,.q-drawer,[role='banner'],nav,aside")) return false;
+    return directWorkLinkCount(element) === 1;
   }
 
   function isQuasarColumn(element) {
@@ -59,23 +70,23 @@
     for (let depth = 0; node && node !== document.body && depth < 12; depth++, node = node.parentElement) {
       const linkCount = directWorkLinkCount(node);
       if (linkCount === 0 || linkCount > 8) continue;
-      if (isQuasarColumn(node)) return node;
+      if (isQuasarColumn(node) && isSafeFilterCell(node)) return node;
       const parent = node.parentElement;
       if (!parent) continue;
       const siblings = [...parent.children].filter(child => directWorkLinkCount(child) > 0 && directWorkLinkCount(child) <= 8);
       if (siblings.length >= 3 && siblings.includes(node)) {
         const counts = siblings.map(directWorkLinkCount);
         const average = counts.reduce((a,b)=>a+b,0) / counts.length;
-        if (Math.max(...counts) <= 8 && average <= 6) best = node;
+        if (Math.max(...counts) <= 8 && average <= 6 && isSafeFilterCell(node)) best = node;
       }
     }
     const grid = inner.closest('.q-row, .row, .q-col-gutter-md, .q-col-gutter-sm, [class*="grid"], [class*="masonry"]');
     if (grid) {
       let child = inner;
       while (child.parentElement && child.parentElement !== grid) child = child.parentElement;
-      if (child.parentElement === grid && directWorkLinkCount(child) > 0 && directWorkLinkCount(child) <= 8) return child;
+      if (child.parentElement === grid && isSafeFilterCell(child)) return child;
     }
-    return best || inner;
+    return (best && isSafeFilterCell(best)) ? best : (isSafeFilterCell(inner) ? inner : anchor);
   }
 
 
@@ -92,153 +103,19 @@
     return globalThis.ASMRFilterI18n?.t(key, uiLanguage) || key;
   }
 
-  function currentManualAccount() {
-    const token = getToken();
-    return token ? accountKey(token) : "guest";
+  function isFilterableWorksPage() {
+    return !!globalThis.ASMRFilterRoutes?.isFilterableWorksPage(location);
   }
 
-  function activateManualRulesForAccount(account) {
-    manualRulesAccount = account || "guest";
-    const saved = globalThis.ASMRFilterRules?.accountRules(manualRulesByAccount, manualRulesAccount) || {blocked:new Set(),allowed:new Set()};
-    manualBlockedIds = saved.blocked;
-    manualAllowedIds = saved.allowed;
-    manualRulesLoaded = true;
-  }
-
-  async function loadManualRules() {
-    const stored = await chrome.storage.local.get(MANUAL_RULES_KEY);
-    const saved = stored?.[MANUAL_RULES_KEY];
-    manualRulesByAccount = saved?.accounts && typeof saved.accounts === "object" ? saved.accounts : {};
-    activateManualRulesForAccount(currentManualAccount());
-    rebuildBlockedSets();
-  }
-
-  async function saveManualRules() {
-    manualRulesByAccount = globalThis.ASMRFilterRules?.updateAccountRules(
-      manualRulesByAccount,
-      manualRulesAccount,
-      manualBlockedIds,
-      manualAllowedIds,
-      Date.now()
-    ) || manualRulesByAccount;
-    await chrome.storage.local.set({
-      [MANUAL_RULES_KEY]: {
-        version:1,
-        accounts:manualRulesByAccount
-      }
+  function restoreHiddenCards() {
+    document.querySelectorAll('[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node => {
+      node.removeAttribute("data-asmrf-v24-hidden");
+      node.removeAttribute("data-asmrf-v23-hidden");
+      node.removeAttribute("data-asmrf-v21-hidden");
     });
-    rebuildBlockedSets();
-    queueScan();
-    publishStatus();
   }
 
-  function isAutomaticallyBlocked(id, codes = []) {
-    return (!!id && automaticBlockedIds.has(id)) ||
-      (!!settings.hideSameRj && codes.some(code => blockedRjs.has(code)));
-  }
-
-  function manualRuleState(id, codes = []) {
-    return globalThis.ASMRFilterRules
-      ? globalThis.ASMRFilterRules.cardState({
-          id,
-          automaticBlocked:isAutomaticallyBlocked(id, codes),
-          manualBlockedIds,
-          manualAllowedIds,
-          enabled:!!settings.enableManualRules && manualRulesLoaded
-        })
-      : "disabled";
-  }
-
-  function updateManualButton(button, id, codes = []) {
-    if (!button) return;
-    const state = manualRuleState(id, codes);
-    button.dataset.state = state;
-    button.disabled = state === "disabled";
-    button.textContent = state === "allowed" ? tr("restoreAutomatic") :
-      state === "blocked" ? tr("unblockWork") :
-      state === "disabled" ? tr("manualDisabled") : tr("blockWork");
-    button.title = state === "allowed" ? tr("restoreAutomaticHint") :
-      state === "blocked" ? tr("unblockWorkHint") :
-      state === "disabled" ? tr("manualDisabledHint") : tr("blockWorkHint");
-    button.setAttribute("aria-pressed", String(state === "blocked"));
-  }
-
-  function ensureManualButton(cell, route, codes) {
-    const id = route?.id;
-    if (!id || !cell) return;
-    if (getComputedStyle(cell).position === "static" && cell.dataset.asmrfManualPosition !== "1") {
-      cell.style.position = "relative";
-      cell.dataset.asmrfManualPosition = "1";
-    }
-    let host = cell.querySelector(':scope > [data-asmrf-manual-host="1"]');
-    let button = host?.shadowRoot?.querySelector("button");
-    if (!host) {
-      host = document.createElement("div");
-      host.setAttribute("data-asmrf-manual-host", "1");
-      host.style.cssText = "all:initial;position:absolute;top:8px;right:8px;z-index:2147483000;pointer-events:auto;";
-      const shadow = host.attachShadow({mode:"open"});
-      const style = document.createElement("style");
-      style.textContent = `
-        :host{all:initial;position:absolute;top:8px;right:8px;z-index:2147483000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:auto}
-        button{appearance:none;border:1px solid rgba(196,181,253,.5);border-radius:999px;padding:7px 11px;background:rgba(28,20,49,.96);color:#f7f2ff;font:650 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap;backdrop-filter:blur(10px)}
-        button[data-state="blocked"]{background:rgba(83,34,63,.96);border-color:rgba(251,113,133,.55)}
-        button[data-state="allowed"]{background:rgba(20,83,64,.96);border-color:rgba(52,211,153,.55)}
-        button:disabled{opacity:.55;cursor:not-allowed}
-        button:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
-      `;
-      button = document.createElement("button");
-      button.type = "button";
-      button.addEventListener("click", async event => {
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation?.();
-        const workId = host.dataset.workId;
-        const sourceCodes = (host.dataset.sourceCodes || "").split(",").filter(Boolean);
-        button.disabled = true;
-        try {
-          await toggleManualRule(workId, sourceCodes);
-          updateManualButton(button, workId, sourceCodes);
-        } catch (error) {
-          button.title = String(error?.message || error);
-        } finally {
-          updateManualButton(button, workId, sourceCodes);
-        }
-      });
-      shadow.append(style, button);
-      cell.appendChild(host);
-    }
-    host.dataset.workId = id;
-    host.dataset.sourceCodes = (codes || []).join(",");
-    updateManualButton(button, id, codes || []);
-  }
-
-  async function toggleManualRule(id, codes = []) {
-    if (!settings.enableManualRules) throw new Error(tr("manualDisabledHint"));
-    if (!manualRulesLoaded) await loadManualRules();
-    const next = globalThis.ASMRFilterRules?.toggle({
-      id,
-      automaticBlocked:isAutomaticallyBlocked(id, codes),
-      manualBlockedIds,
-      manualAllowedIds
-    });
-    if (!next) throw new Error("Personal rule module is unavailable");
-    manualBlockedIds = next.manualBlockedIds;
-    manualAllowedIds = next.manualAllowedIds;
-    await saveManualRules();
-  }
-
-  async function clearManualRules() {
-    manualBlockedIds.clear();
-    manualAllowedIds.clear();
-    await saveManualRules();
-    return {ok:true, status};
-  }
-
-  function isLibraryManagementPage() {
-    return !!globalThis.ASMRFilterRoutes?.isLibraryManagementPage(location);
-  }
-
-  function removeManualButtons() {
+  function removeObsoleteManualControls() {
     document.querySelectorAll('[data-asmrf-manual-host="1"]').forEach(host => {
       const cell = host.parentElement;
       host.remove();
@@ -250,59 +127,50 @@
   }
 
   function scan() {
-    const anchors = [...document.querySelectorAll(WORK_LINK_SELECTOR)];
-    const libraryPage = isLibraryManagementPage();
-    const seen = new Set(), hidden = new Set();
-    let scanned=0;
     linkCountCache = new WeakMap();
+    restoreHiddenCards();
+    removeObsoleteManualControls();
+
+    if (!isFilterableWorksPage()) {
+      stats.scanned = 0;
+      stats.hidden = 0;
+      status.message = tr("statusOtherPage");
+      publishStatus();
+      if (finishLoadingAfterScan) {
+        finishLoadingAfterScan = false;
+        finishPageLoading();
+      }
+      linkCountCache = null;
+      return;
+    }
+
+    const anchors = [...document.querySelectorAll(WORK_LINK_SELECTOR)];
+    const seen = new Set();
+    const hidden = new Set();
+    let scanned = 0;
     try {
       for (const anchor of anchors) {
         const route = routeInfo(anchor);
         if (!route) continue;
         const cell = findLayoutCell(anchor);
         if (!cell || seen.has(cell)) continue;
-        seen.add(cell); scanned++;
+        seen.add(cell);
+        scanned++;
         const codes = codesFromCard(anchor, route);
-        if (libraryPage) {
-          ensureManualButton(cell, route, codes);
-          continue;
-        }
-        const allowOverride = !!route.id && settings.enableManualRules &&
-          manualRulesLoaded && manualAllowedIds.has(route.id);
         const idMatch = !!route.id && blockedIds.has(route.id);
         const rjMatch = settings.hideSameRj && codes.some(code => blockedRjs.has(code));
-        const shouldHide = !allowOverride && (idMatch || rjMatch);
-        if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
-        else cell.removeAttribute(HIDDEN_ATTR);
+        if (idMatch || rjMatch) {
+          cell.setAttribute(HIDDEN_ATTR, "1");
+          hidden.add(cell);
+        }
       }
     } finally {
       linkCountCache = null;
     }
 
-    if (libraryPage) {
-      document.querySelectorAll('[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node => {
-        node.removeAttribute(HIDDEN_ATTR);
-        node.removeAttribute('data-asmrf-v23-hidden');
-        node.removeAttribute('data-asmrf-v21-hidden');
-      });
-      stats.scanned=scanned;
-      stats.hidden=0;
-      status.message=tr("statusLibraryPage");
-      publishStatus();
-      if (finishLoadingAfterScan) {
-        finishLoadingAfterScan = false;
-        finishPageLoading();
-      }
-      return;
-    }
-
-    removeManualButtons();
-    document.querySelectorAll('[data-asmrf-v23-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
-    document.querySelectorAll('[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v21-hidden'));
-    document.querySelectorAll('[data-asmrf-v24-hidden="1"]').forEach(node=>{ if(!hidden.has(node)) node.removeAttribute('data-asmrf-v24-hidden'); });
-    stats.scanned=scanned;
-    stats.hidden=hidden.size;
-    status.message=tr("statusScan")
+    stats.scanned = scanned;
+    stats.hidden = hidden.size;
+    status.message = tr("statusScan")
       .replace("{scanned}", String(scanned))
       .replace("{hidden}", String(hidden.size))
       .replace("{ids}", String(blockedIds.size))
@@ -320,7 +188,10 @@
   }
 
   async function refreshNow(force=true) {
-    if (refreshPromise) return refreshPromise;
+    if (refreshPromise) {
+      if (force) refreshRequested = true;
+      return refreshPromise;
+    }
     const token = getToken();
     if (!token) {
       status.message=tr("statusNoToken");
@@ -362,7 +233,13 @@
         publishStatus();
         log('refresh failed', error);
       }
-    })().finally(()=>{ refreshPromise=null; });
+    })().finally(()=>{
+      refreshPromise = null;
+      if (refreshRequested) {
+        refreshRequested = false;
+        window.setTimeout(() => refreshNow(true), 450);
+      }
+    });
     return refreshPromise;
   }
 
@@ -381,26 +258,11 @@
     if (message?.type==='asmrf24:status') { sendResponse(status); return false; }
     if (message?.type==='asmrf24:refresh') { refreshNow(true).then(()=>sendResponse(status)); return true; }
     if (message?.type==='asmrf24:scan') { queueScan(); sendResponse({ok:true}); return false; }
-    if (message?.type==='asmrf24:clearManualRules') {
-      clearManualRules().then(result => sendResponse(result)).catch(error => sendResponse({ok:false,error:String(error?.message || error)}));
-      return true;
-    }
-    if (message?.type==='asmrf24:setPlaylist') {
-      const id = normalizePlaylistId(message.playlistId);
-      if (!id) { sendResponse({ok:false, error:'播放列表 URL/ID 格式不正确'}); return false; }
-      settings.blockPlaylistId = id;
-      chrome.storage.sync.set({blockPlaylistId:id}, async () => {
-        try { await refreshNow(true); sendResponse({ok:true, status}); }
-        catch (error) { sendResponse({ok:false, error:String(error?.message || error)}); }
-      });
-      return true;
-    }
     if (message?.type==='asmrf24:exportPlaylist') {
-      const id = normalizePlaylistId(message.playlistId || settings.blockPlaylistId);
+      const id = normalizePlaylistId(message.playlistId);
+      if (!id) { sendResponse({ok:false,error:tr("enterPlaylist")}); return false; }
       (async()=>{
         const result = await exportAllReviewStatesToPlaylist(id);
-        settings.blockPlaylistId = id;
-        await chrome.storage.sync.set({blockPlaylistId:id});
         await refreshNow(true);
         return {ok:true, completed:result.completed, status};
       })().then(sendResponse).catch(error=>sendResponse({ok:false,error:String(error?.message || error)}));
