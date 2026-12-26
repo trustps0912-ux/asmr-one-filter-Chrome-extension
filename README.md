@@ -1,12 +1,12 @@
 # ASMR.one Work Filter v2.5.0
 
 <p align="center">
-  <strong>保留 v2.4.0 的过滤基础，新增四语言界面、长期保存的多播放列表和更安全的页面过滤。</strong><br>
+  <strong>保留 v2.4.0 的过滤基础，新增五语言界面、长期保存的多播放列表和更安全的页面过滤。</strong><br>
   Chrome / Edge · Manifest V3 · MIT License
 </p>
 
 <p align="center">
-  <a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">多语言主页</a>
+  <a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">多语言主页</a> · <a href="README.zh-TW.md">繁體中文說明</a>
   · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest">最新版本</a>
   · <a href="LICENSE">MIT License</a>
 </p>
@@ -15,7 +15,7 @@
 
 ## v2.5.0
 
-- **单一通用安装包**：内置繁体中文、简体中文、英语、日语和韩语，不再需要下载四种不同语言的安装包。
+- **单一通用安装包**：内置繁体中文、简体中文、英语、日语和韩语，不再需要下载五种不同语言的安装包。
 - **语言自动检测与手动切换**：默认读取 Chrome / Edge 浏览器语言；也可以在扩展弹窗中选择固定语言，偏好会同步保存。
 - **多播放列表长期保存**：可用“＋”添加多个自定义播放列表，单独移除不需要的列表；扩展重启后仍保存在本机浏览器配置中。
 - **合并过滤来源**：所有已保存的自定义播放列表会合并读取，不再由新列表覆盖旧列表。
@@ -51,7 +51,7 @@ Chrome Web Store 的首次上架、OAuth 授权和一键发布配置详见 [Chro
 
 ## 构建与验证
 
-本地运行 python build.py。构建会检查 Manifest JSON、四语言消息文件、JavaScript 语法、v2.4 隐藏属性与 CSS 一致性、必需文件及 ZIP CRC。静态检查不等于真实 ASMR.one 登录账号的端到端测试。
+本地运行 python build.py。构建会检查 Manifest JSON、五语言消息文件、JavaScript 语法、v2.4 隐藏属性与 CSS 一致性、必需文件及 ZIP CRC。静态检查不等于真实 ASMR.one 登录账号的端到端测试。
 
 ## 隐私
 
