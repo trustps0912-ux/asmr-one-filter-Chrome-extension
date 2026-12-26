@@ -286,7 +286,7 @@
         hideListened:typeof stored.hideListened === 'boolean' ? stored.hideListened : legacyEnabled,
         hideReplay:typeof stored.hideReplay === 'boolean' ? stored.hideReplay : legacyEnabled,
         hidePostponed:typeof stored.hidePostponed === 'boolean' ? stored.hidePostponed : legacyEnabled,
-        hideSameRj:false,
+        hideSameRj:typeof stored.hideSameRj === 'boolean' ? stored.hideSameRj : true,
         hidePlaylistWorks:typeof stored.hidePlaylistWorks === 'boolean' ? stored.hidePlaylistWorks : legacyEnabled,
         settingsSchemaVersion:2
       };

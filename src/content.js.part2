@@ -39,6 +39,7 @@
     const rjs = new Set();
     const enabled = [
       ["rated", settings.hideRated],
+      ["marked", settings.hideMarked],
       ["listening", settings.hideListening],
       ["listened", settings.hideListened],
       ["replay", settings.hideReplay],
@@ -114,6 +115,7 @@
       all:allRows.length,
       accountWorks:accountIds.size,
       rated:filters.rated.count,
+      marked:filters.marked.count,
       listening:filters.listening.count,
       listened:filters.listened.count,
       replay:filters.replay.count,
@@ -136,7 +138,7 @@
 
   function createCache(data, token) {
     return {
-      version:8,
+      version:9,
       account:accountKey(token),
       timestamp:Date.now(),
       filters:data.filters,
@@ -154,9 +156,9 @@
 
   function applyCache(cache) {
     const token = getToken();
-    const required = ['rated','listening','listened','replay','postponed','playlist'];
+    const required = ['rated','marked','listening','listened','replay','postponed','playlist'];
     const configuredPlaylistIds = blockPlaylists.map(item => item.id);
-    if (!cache || cache.version !== 8 || !Array.isArray(cache.playlistIds) ||
+    if (!cache || cache.version !== 9 || !Array.isArray(cache.playlistIds) ||
         cache.playlistIds.length !== configuredPlaylistIds.length ||
         cache.playlistIds.some((id,index) => id !== configuredPlaylistIds[index]) ||
         !cache.filters ||
@@ -168,6 +170,7 @@
       ...stats,
       accountWorks:cache.counts?.accountWorks ?? 0,
       rated:cache.counts?.rated ?? 0,
+      marked:cache.counts?.marked ?? 0,
       listening:cache.counts?.listening ?? 0,
       listened:cache.counts?.listened ?? 0,
       replay:cache.counts?.replay ?? 0,

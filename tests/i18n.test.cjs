@@ -33,3 +33,14 @@ test("the Traditional Chinese dictionary includes key playlist and filter labels
   assert.match(I18N.t("statusOtherPage","zh-TW"), /Works/);
   assert.equal(I18N.t("languageZhTraditional","zh-TW"), "繁體中文");
 });
+
+test("show/hide label is concise and Want to listen is localized in all five languages", () => {
+  assert.equal(I18N.t("hideSameRj","zh-CN"), "一键显示/隐藏");
+  assert.equal(I18N.t("hideSameRj","zh-TW"), "一鍵顯示／隱藏");
+  assert.equal(I18N.t("hideSameRj","en"), "One-click show/hide");
+  assert.equal(I18N.t("hideSameRj","ja"), "ワンクリック表示／非表示");
+  assert.equal(I18N.t("hideSameRj","ko"), "한 번에 표시/숨기기");
+  assert.match(I18N.t("hideMarked","zh-CN"), /想听/);
+  assert.match(I18N.t("hideMarked","zh-TW"), /想聽/);
+  assert.match(I18N.t("hideMarked","en"), /Want to listen/);
+});

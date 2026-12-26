@@ -10,14 +10,14 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2.5.2"
+VERSION = "2.5.3"
 SOURCE_PARTS = (
     ROOT / "src" / "content.js.part1",
     ROOT / "src" / "content.js.part2",
     ROOT / "src" / "content.js.part3",
 )
 REQUIRED_FILES = (
-    "manifest.json", "background.js", "content.js", "i18n.js", "playlist-config.js", "page-routes.js", "page-bridge.js",
+    "manifest.json", "background.js", "content.js", "i18n.js", "progress-filters.js", "playlist-config.js", "page-routes.js", "page-bridge.js",
     "filter.css", "popup.css", "popup.html", "popup.js",
     "_locales/en/messages.json", "_locales/zh_CN/messages.json",
     "_locales/ja/messages.json", "_locales/ko/messages.json", "_locales/zh_TW/messages.json",
@@ -128,6 +128,7 @@ def main() -> None:
     shared = {
         "background.js": ROOT / "src" / "background.js",
         "i18n.js": ROOT / "src" / "i18n.js",
+        "progress-filters.js": ROOT / "src" / "progress-filters.js",
         "playlist-config.js": ROOT / "src" / "playlist-config.js",
         "page-bridge.js": ROOT / "src" / "page-bridge.js",
         "page-routes.js": ROOT / "src" / "page-routes.js",
@@ -157,7 +158,7 @@ def main() -> None:
             if not messages.get(key, {}).get("message"):
                 raise ValueError(f"Missing {key} in _locales/{locale}/messages.json")
 
-    for filename in ("background.js", "i18n.js", "playlist-config.js", "page-routes.js", "page-bridge.js", "content.js", "popup.js"):
+    for filename in ("background.js", "i18n.js", "progress-filters.js", "playlist-config.js", "page-routes.js", "page-bridge.js", "content.js", "popup.js"):
         subprocess.run(["node", "--check", str(output / filename)], check=True)
 
     # Guard against the previous hidden-attribute/CSS version mismatch.

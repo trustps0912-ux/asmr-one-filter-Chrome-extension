@@ -3,16 +3,16 @@
   if (window.__asmrFilterV24Installed) return;
   window.__asmrFilterV24Installed = true;
 
-  const VERSION = "2.5.0";
+  const VERSION = "2.5.3";
   const CACHE_KEY = "asmrFilterV24Cache";
   const STATUS_KEY = "asmrFilterV24Status";
   const PLAYLISTS_KEY = "asmrFilterBlockPlaylistsV1";
   const HIDDEN_ATTR = "data-asmrf-v24-hidden";
   const TTL_MS = 60 * 1000;
-  const PROGRESS_FILTERS = ["listening", "listened", "replay", "postponed"];
+  const PROGRESS_FILTERS = globalThis.ASMRFilterProgressFilters;
   const PAGE_SIZE_CANDIDATES = [100, 50, 20, 10];
   const WORK_LINK_SELECTOR = 'a[href*="/work/"]';
-  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:true, hidePlaylistWorks:true, uiLanguage:"auto"};
+  const DEFAULTS = {hideRated:true, hideMarked:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:true, hidePlaylistWorks:true, uiLanguage:"auto"};
 
   let settings = {...DEFAULTS};
   let apiHost = getApiHostForCurrentSite();
@@ -37,7 +37,7 @@
   const API_MAX_CONCURRENT = 4;
   let apiActiveRequests = 0;
   const apiRequestQueue = [];
-  let stats = {accountWorks:0, rated:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, playlistName:"", scanned:0, hidden:0, rjCount:0};
+  let stats = {accountWorks:0, rated:0, marked:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, playlistName:"", scanned:0, hidden:0, rjCount:0};
   let status = {message:"启动中…", error:"", stats, updatedAt:0};
 
   const log = (...args) => console.debug(`[ASMR Filter v${VERSION}]`, ...args);

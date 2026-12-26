@@ -4,11 +4,11 @@ const I18N = globalThis.ASMRFilterI18n;
 const PlaylistTools = globalThis.ASMRFilterPlaylists;
 const PLAYLISTS_KEY = "asmrFilterBlockPlaylistsV1";
 const DEFAULTS = {
-  hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true,
+  hideRated:true, hideMarked:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true,
   hideSameRj:true, hidePlaylistWorks:true, uiLanguage:"auto"
 };
 const CHECKBOX_KEYS = [
-  "hideRated","hideListening","hideListened","hideReplay","hidePostponed",
+  "hideRated","hideMarked","hideListening","hideListened","hideReplay","hidePostponed",
   "hideSameRj","hidePlaylistWorks"
 ];
 const SITE_PATTERNS = [
@@ -88,7 +88,7 @@ function renderStatus(data) {
   $("playlistWorks").textContent = stats.playlistWorks ?? "—";
   $("hidden").textContent = stats.hidden ?? "—";
   $("progress").textContent =
-    `Listening ${stats.listening ?? "—"} · Listened ${stats.listened ?? "—"} · Replay ${stats.replay ?? "—"} · Postponed ${stats.postponed ?? "—"}`;
+    t("statusCounts").replace("{marked}",String(stats.marked ?? "—")).replace("{listening}",String(stats.listening ?? "—")).replace("{listened}",String(stats.listened ?? "—")).replace("{replay}",String(stats.replay ?? "—")).replace("{postponed}",String(stats.postponed ?? "—"));
   $("source").textContent = stats.playlistName ? t("sourceLabel") + stats.playlistName : "";
   $("error").textContent = data.error || "";
   $("message").classList.toggle("loading", /loading|reading|fetching|updating|正在|読み込み|읽는 중/i.test($("message").textContent));

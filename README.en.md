@@ -1,4 +1,4 @@
-# ASMR.one Work Filter v2.5.2
+# ASMR.one Work Filter v2.5.3
 
 A Chrome / Edge Manifest V3 extension built on the v2.4.0 filtering pipeline.
 
@@ -10,7 +10,9 @@ A Chrome / Edge Manifest V3 extension built on the v2.4.0 filtering pipeline.
 - **Combined playlist filtering**. All saved playlists are merged as one filtering source instead of overwriting the previous playlist.
 - **Safe route scope**. Automatic hiding runs only on `/works`; work detail, Favorites, personal progress, and playlist pages are left untouched.
 - **Faster updates**. Successful review/progress writes trigger an immediate refresh, with a one-minute cache interval as a fallback.
-- The original status filters, optional RJ/VJ/BJ matching, manual export, cache, and loading behavior are retained.
+- Added an independent **Want to listen (Marked)** filter. It is enabled by default.
+- Renamed the same-source edition control to **One-click show/hide**; the existing matching behavior is unchanged.
+- Existing Listening, Listened, Replay, Postponed, export, cache, and loading behavior is retained.
 
 ## Install
 
