@@ -74,6 +74,18 @@
     .btn.primary { color:#171326; background:var(--accent); border-color:transparent; box-shadow:0 10px 28px rgba(139,92,246,.24); }
     .btn.secondary { background:rgba(255,255,255,.045); color:var(--text); }
     .compat { margin-top:20px; color:#9690aa; font-size:13px; }
+    .real-preview {
+      width:100%; max-width:410px; padding:25px; border:1px solid var(--line);
+      border-radius:22px; background:var(--panel); box-shadow:0 24px 70px rgba(0,0,0,.28);
+    }
+    .real-preview-top { display:flex; align-items:center; gap:20px; }
+    .real-preview-top img { width:88px; height:88px; object-fit:contain; border-radius:20px; }
+    .real-preview-top strong { display:block; font-size:20px; line-height:1.3; }
+    .real-preview-top span { display:block; color:var(--muted); font-size:12px; margin-top:6px; }
+    .real-preview-features { display:grid; gap:12px; margin:25px 0 18px; }
+    .real-preview-features div { display:flex; align-items:center; gap:10px; color:var(--muted); }
+    .real-preview-features div span:first-child { display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:rgba(167,139,250,.16); color:var(--accent); font-weight:800; flex:none; }
+    .real-preview p { margin:0; color:#9690aa; font-size:12px; }
     .extension-preview {
       width:100%; max-width:410px; padding:16px; border:1px solid #d8dce1; border-radius:15px;
       background:#fff; color:#202124; box-shadow:0 24px 70px rgba(0,0,0,.32);
@@ -180,35 +192,23 @@
           </div>
           <p class="compat" data-i18n="compat">For Chrome and Microsoft Edge · Manifest V3 · Free and open source</p>
         </div>
-        <div class="extension-preview" aria-hidden="true">
-          <div class="extension-header"><strong>ASMR.one Work Filter</strong><span class="extension-version">v2.5.0</span></div>
-          <div class="ext-section">
-            <label class="ext-toggle"><input type="checkbox" checked disabled><span data-i18n="previewAccountLabel">Hide works with account records</span></label>
-            <p class="ext-copy" data-i18n="previewAccountDesc">Filter works by their own IDs, using account rating and progress records.</p>
-          </div>
-          <div class="ext-section">
-            <h3 data-i18n="previewPlaylistTitle">Marked workaround: blacklist playlist</h3>
-            <p class="ext-copy" data-i18n="previewPlaylistDesc">Enter an ASMR.one playlist URL or ID.</p>
-            <div class="ext-input">https://asmr.one/playlist/…</div>
-            <div class="ext-actions"><span class="ext-button" data-i18n="previewSave">＋ Add playlist</span><span class="ext-button secondary" data-i18n="previewExport">Export records to selected playlist</span></div>
-            <div class="ext-status" data-i18n="previewPlaylistStatus">Playlist status</div>
-          </div>
-          <div class="ext-section">
-            <h3 data-i18n="previewStatusTitle">Status</h3>
-            <div class="ext-status" data-i18n="previewLoading">Loading local cache…</div>
-            <div class="ext-stats">
-              <div><b>—</b><small data-i18n="previewAccountWorks">Account works</small></div>
-              <div><b>—</b><small>Marked</small></div>
-              <div><b>—</b><small data-i18n="previewPlaylistWorks">Playlist works</small></div>
-              <div><b>—</b><small data-i18n="previewHidden">Hidden</small></div>
+        <div class="real-preview">
+          <div class="real-preview-top">
+            <img src="../icons/icon128.png" alt="ASMR.one Work Filter v2.5.0 app icon" width="88" height="88">
+            <div>
+              <strong>ASMR.one Work Filter</strong>
+              <span>v2.5.0 · Chrome / Edge</span>
+              <span data-i18n="previewRealCaption">真实扩展图标 · 五种语言 · 多播放列表</span>
             </div>
-            <div class="ext-progress">Listening · Listened · Replay · Postponed</div>
-            <div class="ext-actions"><span class="ext-button" data-i18n="previewRefresh">Force refresh list</span><span class="ext-button secondary" data-i18n="previewScan">Rescan page only</span></div>
-            <p class="ext-note" data-i18n="previewNote">The playlist is a fallback Marked source.</p>
           </div>
+          <div class="real-preview-features">
+            <div><span>✓</span><span data-i18n="previewRealFilter">按账号记录筛选作品</span></div>
+            <div><span>＋</span><span data-i18n="previewRealLists">长期保存多个自定义播放列表</span></div>
+            <div><span>🌐</span><span data-i18n="previewRealLanguages">简中 / 繁中 / English / 日本語 / 한국어</span></div>
+          </div>
+          <p data-i18n="previewRealNote">此处使用正式版本图标和实际功能说明，不再展示仿制的扩展弹窗。</p>
         </div>
-      </div>
-    </section>
+
 
     <section id="features">
       <div class="wrap">
@@ -266,6 +266,10 @@
         heroDesc:"一款轻量的 ASMR.one 浏览器扩展，根据账号记录隐藏你已经评分或有进度记录的作品。",
         download:"下载扩展", source:"在 GitHub 查看源码",
         compat:"适用于 Chrome 和 Microsoft Edge · Manifest V3 · 免费开源",
+        previewRealCaption:"真实扩展图标 · 五种语言 · 多播放列表",
+        previewRealFilter:"按账号记录筛选作品", previewRealLists:"长期保存多个自定义播放列表",
+        previewRealLanguages:"简中 / 繁中 / English / 日本語 / 한국어",
+        previewRealNote:"此处使用正式版本图标和实际功能说明，不再展示仿制的扩展弹窗。",
         previewAccountLabel:"隐藏有账号记录的作品",
         previewAccountDesc:"按作品自身 ID 过滤；包括评分以及 Marked、Listening、Listened、Replay、Postponed 等进度记录。",
         previewPlaylistTitle:"长期保存的自定义播放列表", previewPlaylistDesc:"可以添加多个 ASMR.one 播放列表，并分别移除。",
