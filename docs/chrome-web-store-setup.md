@@ -1,48 +1,34 @@
-# Chrome Web Store one-click publishing setup
+# Chrome Web Store publishing
 
-The repository workflow can build the universal ZIP and optionally upload it to an existing Chrome Web Store item. It cannot create the first Store item through the API.
+The repository's official package is **ASMR.one Work Filter v2.5.3**. The universal ZIP contains Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
 
-## 1. Create the first Store item manually
+## First store submission
 
-1. Open the Chrome Web Store Developer Dashboard.
-2. Create a new item and upload the first universal ZIP.
-3. Complete the Store listing, privacy, distribution, and any required test instructions.
-4. Save the item. Copy its 32-character extension ID from the item's Package tab.
-5. In Publisher settings, copy the publisher ID.
-6. Enable 2-step verification on the Google account that owns the Store item.
+1. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/).
+2. Create the extension item and upload the v2.5.3 universal ZIP.
+3. Complete the store listing, screenshots, privacy declarations, distribution settings, and any required test instructions.
+4. Save the item and copy its extension ID from the Package tab.
+5. Copy the publisher ID from Publisher settings.
+6. Enable 2-step verification on the Google account that owns the store item.
 
-Google's API cannot create a new item; the initial upload and listing setup must be done in the Dashboard.
+The API cannot create the first store item or complete the first listing. These steps must be done in the Developer Dashboard.
 
-## 2. Configure Google API credentials
+## Configure publishing credentials
 
-1. In Google Cloud Console, create or select a project and enable the Chrome Web Store API.
-2. Configure an OAuth consent screen.
-3. Create an OAuth Client ID of type Web application.
-4. Add https://developers.google.com/oauthplayground as an authorized redirect URI.
-5. Keep the OAuth client ID and client secret private.
-6. Open OAuth 2.0 Playground, enable "Use your own OAuth credentials", and enter the client ID and secret.
-7. Add the scope https://www.googleapis.com/auth/chromewebstore, authorize with the Google account that owns the Store item, and exchange the authorization code for a refresh token.
+Create or select a Google Cloud project, enable the Chrome Web Store API, and create an OAuth client. Use OAuth 2.0 Playground with the scope `https://www.googleapis.com/auth/chromewebstore` to create a refresh token.
 
-## 3. Add GitHub Actions secrets
+Add these repository secrets under **Settings → Secrets and variables → Actions**:
 
-In the GitHub repository, open Settings -> Secrets and variables -> Actions -> New repository secret. Add:
+- `CWS_CLIENT_ID`
+- `CWS_CLIENT_SECRET`
+- `CWS_REFRESH_TOKEN`
+- `CWS_PUBLISHER_ID`
+- `CWS_EXTENSION_ID`
 
-- CWS_CLIENT_ID
-- CWS_CLIENT_SECRET
-- CWS_REFRESH_TOKEN
-- CWS_PUBLISHER_ID
-- CWS_EXTENSION_ID
+Keep these credentials private. Never commit them to the repository.
 
-Do not paste these credentials into source files or commit them to Git.
+## Submit the official package
 
-## 4. Publish a later version
+Run **Actions → Build and publish the universal extension** and enable the Chrome Web Store submission input. The workflow reuses the exact ZIP validated by the build job, uploads it, waits for the upload to succeed, submits it for review, and reads the review status.
 
-After the first item exists and the secrets are configured:
-
-- Run Actions -> Build and publish the universal extension.
-- Set "Upload and submit to the Chrome Web Store" to true.
-- The workflow reuses the exact ZIP validated by the build job, uploads it, polls upload status, submits it for review, and reads the review status.
-
-To publish automatically whenever a version tag is pushed, add the repository variable CWS_AUTO_PUBLISH with value true.
-
-A successful API submission is not the same as approval or public availability. Check the Developer Dashboard for the final review status.
+Submission is not the same as approval or public availability. Check the Developer Dashboard for the final review status.
