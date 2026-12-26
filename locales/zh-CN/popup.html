@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"><title>ASMR.one 作品过滤器</title></head>
 <body>
-<header><h1>ASMR.one 作品过滤器</h1><span>v2.4.1</span></header>
+<header><h1>ASMR.one 作品过滤器</h1><span>v2.4.0</span></header>
 <section>
 <h2>按作品状态选择过滤</h2>
 <div class="option-grid">
@@ -11,7 +11,8 @@
 <label><input id="hideReplay" type="checkbox"> Replay · 重听</label>
 <label><input id="hidePostponed" type="checkbox"> Postponed · 已搁置</label>
 </div>
-<p class="note">在收藏、播放列表管理和播放列表详情页中，扩展会自动暂停隐藏，方便编辑和整理。</p>
+<label class="single-option"><input id="hideSameRj" type="checkbox"> 同 RJ/VJ/BJ 编号联动隐藏</label>
+<p>开启后，会额外隐藏与已选记录作品拥有相同来源编号的其他版本。默认关闭；不会影响作品 ID 精确匹配。</p>
 </section>
 <section>
 <h2>Marked 备用方案：自定义屏蔽歌单</h2>

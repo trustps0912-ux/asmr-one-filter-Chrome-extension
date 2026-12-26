@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"><title>ASMR.one 작품 필터</title></head>
 <body>
-<header><h1>ASMR.one 작품 필터</h1><span>v2.4.1</span></header>
+<header><h1>ASMR.one 작품 필터</h1><span>v2.4.0</span></header>
 <section>
 <h2>숨길 기록 상태 선택</h2>
 <div class="option-grid">
@@ -11,7 +11,8 @@
 <label><input id="hideReplay" type="checkbox"> Replay · 다시 듣기</label>
 <label><input id="hidePostponed" type="checkbox"> Postponed · 보류</label>
 </div>
-<p class="note">즐겨찾기·재생목록 관리·재생목록 상세 페이지에서는 편집을 방해하지 않도록 필터가 자동으로 중지됩니다.</p>
+<label class="single-option"><input id="hideSameRj" type="checkbox"> 같은 RJ/VJ/BJ 번호의 다른 에디션도 숨기기</label>
+<p>켜면 선택한 기록이 있는 작품과 소스 번호가 같은 다른 에디션도 숨깁니다. 기본값은 꺼짐이며 작품 ID 일치와는 별도로 동작합니다.</p>
 </section>
 <section>
 <h2>Marked 대안: 사용자 지정 차단 재생목록</h2>
