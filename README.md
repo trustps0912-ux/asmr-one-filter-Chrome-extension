@@ -1,6 +1,6 @@
 # ASMR.one Work Filter / ASMR.one 作品过滤器 / 作品フィルター / 작품 필터
 
-**Chrome / Edge · Manifest V3 · v2.3.0**
+**Chrome / Edge · Manifest V3 · v2.3.1**
 
 A personal browser extension for filtering ASMR.one works by account history, progress, playlists, and matching RJ/VJ/BJ work families.
 
@@ -8,10 +8,14 @@ A personal browser extension for filtering ASMR.one works by account history, pr
 
 | Language | Install package | Full guide |
 |---|---|---|
-| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-zh-CN.zip) | [简体中文说明](README.md#简体中文) |
-| English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-en.zip) | [English guide](README.md#english) |
-| 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-ja.zip) | [日本語の説明](README.md#日本語) |
-| 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-ko.zip) | [한국어 안내](README.md#한국어) |
+| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-zh-CN.zip) | [简体中文说明](README.md#简体中文) |
+| English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-en.zip) | [English guide](README.md#english) |
+| 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-ja.zip) | [日本語の説明](README.md#日本語) |
+| 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-ko.zip) | [한국어 안내](README.md#한국어) |
+
+## v2.3.1 package fix
+
+This release fixes a packaging bug in v2.3.0: the generated `manifest.json` accidentally ended with literal backslash-n characters, which made Chrome/Edge reject the extension. The build now parses each manifest before packaging and parses it again directly from each ZIP. ZIP files now contain the extension files at the archive root, so extracting the ZIP produces the folder to select in **Load unpacked**.
 
 ## Features / 功能
 
@@ -66,7 +70,7 @@ ASMR.one Work Filter 是一个 Chrome / Edge Manifest V3 扩展，用于在 ASMR
 
 ## 安装步骤
 
-1. 下载 [简体中文安装包](dist/asmrone-filter-v2.3.0-zh-CN.zip) 并解压。
+1. 下载 [简体中文安装包](dist/asmrone-filter-v2.3.1-zh-CN.zip) 并解压。
 2. 打开 `chrome://extensions/` 或 `edge://extensions/`。
 3. 开启开发者模式。
 4. 选择“加载已解压的扩展程序”，指定解压后的文件夹。
@@ -106,7 +110,7 @@ Public or link-only playlists may be accessible to others. Use a private playlis
 
 ## Installation
 
-1. Download and extract [the English ZIP](dist/asmrone-filter-v2.3.0-en.zip).
+1. Download and extract [the English ZIP](dist/asmrone-filter-v2.3.1-en.zip).
 2. Open `chrome://extensions/` (Chrome) or `edge://extensions/` (Edge).
 3. Enable **Developer mode**.
 4. Click **Load unpacked** and select the extracted extension folder.
@@ -139,7 +143,7 @@ Marked の取得が不完全な場合は、専用プレイリストを追加の�
 
 ## インストール
 
-1. [日本語 ZIP](dist/asmrone-filter-v2.3.0-ja.zip) をダウンロードして解凍します。
+1. [日本語 ZIP](dist/asmrone-filter-v2.3.1-ja.zip) をダウンロードして解凍します。
 2. Chrome の `chrome://extensions/`、または Edge の `edge://extensions/` を開きます。
 3. デベロッパーモードを有効にします。
 4. **パッケージ化されていない拡張機能を読み込む**を選び、解凍したフォルダーを指定します。
@@ -172,7 +176,7 @@ ASMR.one Work Filter는 ASMR.one 작품 목록에서 계정에 평가 또는 재
 
 ## 설치
 
-1. [한국어 ZIP](dist/asmrone-filter-v2.3.0-ko.zip)을 다운로드하고 압축을 풉니다.
+1. [한국어 ZIP](dist/asmrone-filter-v2.3.1-ko.zip)을 다운로드하고 압축을 풉니다.
 2. Chrome에서 `chrome://extensions/`, Edge에서 `edge://extensions/`를 엽니다.
 3. 개발자 모드를 켭니다.
 4. **압축해제된 확장 프로그램을 로드**를 선택하고 압축을 푼 폴더를 지정합니다.
