@@ -6,11 +6,11 @@ A Chrome / Edge Manifest V3 extension built on the v2.4.0 filtering pipeline.
 
 - **One universal package** with Simplified Chinese, English, Japanese, and Korean built in.
 - **Automatic and manual language selection**. The popup detects the browser UI language by default; you can pin a language manually.
-- **One-click block / allow controls** on Favorites, personal progress, Marked, and playlist work cards.
-- **Personal allow rules take priority** over automatic Rated, progress, playlist, and RJ/VJ/BJ filters. Restore automatic rules at any time.
-- A popup master switch can temporarily disable personal overrides without deleting them.
-- Management pages remain fully visible while the card-level controls are available.
-- The original status filters, optional RJ/VJ/BJ card matching, custom blacklist playlist, manual export, cache, and loading behavior are retained.
+- **Persistent multi-playlist manager**. Add several custom playlists with the ＋ control, remove them individually, and keep the list across browser and extension restarts.
+- **Combined playlist filtering**. All saved playlists are merged as one filtering source instead of overwriting the previous playlist.
+- **Safe route scope**. Automatic hiding runs only on `/works`; work detail, Favorites, personal progress, and playlist pages are left untouched.
+- **Faster updates**. Successful review/progress writes trigger an immediate refresh, with a one-minute cache interval as a fallback.
+- The original status filters, optional RJ/VJ/BJ matching, manual export, cache, and loading behavior are retained.
 
 ## Install
 
@@ -20,11 +20,11 @@ A Chrome / Edge Manifest V3 extension built on the v2.4.0 filtering pipeline.
 4. Select the extracted folder that directly contains manifest.json.
 5. Sign in to ASMR.one and refresh the page.
 
-## Personal block / allow rules
+## Custom playlist management
 
-Rules are stored locally in the browser and isolated by the current signed-in account. A personal allow rule overrides automatic hiding. Turning off Enable personal overrides pauses both personal block and allow rules but keeps them saved. The clear button removes the current account's personal rules.
+Enter an ASMR.one playlist URL or ID in the popup and click ＋ Add. Each saved playlist can be removed independently. All saved playlists are combined for filtering and stored in `chrome.storage.local`; the previous single-playlist setting is migrated automatically.
 
-Favorites, personal progress, Marked, and playlist pages stay visible so each card can be managed. Normal Works pages continue to use the original automatic filters.
+Automatic filtering runs only on `/works`. Work detail pages, Favorites, personal progress, and playlist-management pages are left unchanged to avoid hiding page containers.
 
 ## One-click publishing
 
@@ -40,6 +40,6 @@ Run python build.py. The build checks Manifest JSON, locale messages, JavaScript
 
 ## Privacy
 
-Account records use the existing signed-in ASMR.one session; the extension never requests or stores your password. Personal work rules are stored in browser-local chrome.storage.local. Settings and language preferences use chrome.storage.sync. Playlist export remains an explicit, confirmed write operation.
+Account records use the existing signed-in ASMR.one session; the extension never requests or stores your password. Custom playlist configurations are stored in browser-local chrome.storage.local. Settings and language preferences use chrome.storage.sync. Playlist export remains an explicit, confirmed write operation.
 
 MIT License. Code, documentation, and translations were prepared with AI assistance and reviewed by the project maintainer.
