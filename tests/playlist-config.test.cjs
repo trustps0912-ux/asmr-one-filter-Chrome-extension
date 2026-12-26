@@ -25,7 +25,7 @@ test("adds a new playlist without overwriting earlier entries", () => {
 
 test("rejects invalid and duplicate playlist IDs without losing saved entries", () => {
   const saved = [{id:idA,name:"Keep me"}];
-  const invalid = Playlists.addPlaylist(saved, "not-a-playlist");
+  const invalid = Playlists.addPlaylist(saved, "bad");
   const duplicate = Playlists.addPlaylist(saved, idA);
   assert.equal(invalid.reason, "invalid");
   assert.equal(duplicate.reason, "duplicate");
