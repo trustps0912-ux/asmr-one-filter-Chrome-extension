@@ -17,7 +17,7 @@ REQUIRED_FILES = (
     "manifest.json", "background.js", "content.js", "i18n.js", "playlist-config.js", "page-routes.js", "page-bridge.js",
     "filter.css", "popup.css", "popup.html", "popup.js",
     "_locales/en/messages.json", "_locales/zh_CN/messages.json",
-    "_locales/ja/messages.json", "_locales/ko/messages.json",
+    "_locales/ja/messages.json", "_locales/ko/messages.json", "_locales/zh_TW/messages.json",
     "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png",
 )
 
@@ -77,7 +77,7 @@ def main() -> None:
     shutil.copytree(ROOT / "_locales", output / "_locales")
     shutil.copytree(ROOT / "icons", output / "icons")
 
-    for locale in ("en", "zh_CN", "ja", "ko"):
+    for locale in ("en", "zh_CN", "zh_TW", "ja", "ko"):
         messages = load_json(output / "_locales" / locale / "messages.json")
         for key in ("extName", "extDescription"):
             if not messages.get(key, {}).get("message"):
