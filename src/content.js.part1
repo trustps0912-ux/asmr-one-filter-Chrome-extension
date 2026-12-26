@@ -6,27 +6,25 @@
   const VERSION = "2.5.0";
   const CACHE_KEY = "asmrFilterV24Cache";
   const STATUS_KEY = "asmrFilterV24Status";
-  const MANUAL_RULES_KEY = "asmrFilterManualRulesV1";
+  const PLAYLISTS_KEY = "asmrFilterBlockPlaylistsV1";
   const HIDDEN_ATTR = "data-asmrf-v24-hidden";
-  const TTL_MS = 10 * 60 * 1000;
+  const TTL_MS = 60 * 1000;
   const PROGRESS_FILTERS = ["listening", "listened", "replay", "postponed"];
   const PAGE_SIZE_CANDIDATES = [100, 50, 20, 10];
   const WORK_LINK_SELECTOR = 'a[href*="/work/"]';
-  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:false, enableManualRules:true, hidePlaylistWorks:true, blockPlaylistId:"", uiLanguage:"auto"};
+  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:false, hidePlaylistWorks:true, uiLanguage:"auto"};
 
   let settings = {...DEFAULTS};
   let apiHost = getApiHostForCurrentSite();
   let blockedIds = new Set();
-  let automaticBlockedIds = new Set();
   let blockedRjs = new Set();
-  let manualBlockedIds = new Set();
-  let manualAllowedIds = new Set();
-  let manualRulesLoaded = false;
-  let manualRulesAccount = "guest";
-  let manualRulesByAccount = {};
+  let blockPlaylists = [];
+  let activeAccountKey = "";
   let uiLanguage = "en";
   let currentCache = null;
   let refreshPromise = null;
+  let refreshRequested = false;
+  let mutationRefreshTimer = 0;
   let scanTimer = 0;
   let observer = null;
   let finishLoadingAfterScan = false;
@@ -38,7 +36,7 @@
   const API_MAX_CONCURRENT = 4;
   let apiActiveRequests = 0;
   const apiRequestQueue = [];
-  let stats = {accountWorks:0, rated:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, scanned:0, hidden:0, rjCount:0, manualBlockCount:0, manualAllowCount:0};
+  let stats = {accountWorks:0, rated:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, playlistName:"", scanned:0, hidden:0, rjCount:0};
   let status = {message:"启动中…", error:"", stats, updatedAt:0};
 
   const log = (...args) => console.debug(`[ASMR Filter v${VERSION}]`, ...args);
@@ -202,18 +200,20 @@
   }
 
   function normalizePlaylistId(input) {
-    const raw = String(input || '').trim();
-    if (!raw) return '';
-    try {
-      const url = new URL(raw);
-      const match = url.pathname.match(/\/playlist\/([a-zA-Z0-9-]{12,})/i);
-      if (match) return match[1];
-      const queryId = url.searchParams.get('id');
-      if (queryId && /^[a-zA-Z0-9-]{12,}$/.test(queryId)) return queryId;
-    } catch (_) {}
-    const direct = raw.match(/(?:^|\/)playlist\/([a-zA-Z0-9-]{12,})(?:[/?#]|$)/i);
-    if (direct) return direct[1];
-    return /^[a-zA-Z0-9-]{12,}$/.test(raw) ? raw : '';
+    return globalThis.ASMRFilterPlaylists?.normalizePlaylistId(input) || "";
+  }
+
+  async function loadPlaylistConfig(legacyId = "") {
+    const stored = await chrome.storage.local.get(PLAYLISTS_KEY);
+    const exists = Array.isArray(stored?.[PLAYLISTS_KEY]);
+    if (exists) {
+      blockPlaylists = globalThis.ASMRFilterPlaylists?.normalizePlaylists(stored[PLAYLISTS_KEY]) || [];
+    } else {
+      const oldId = normalizePlaylistId(legacyId);
+      blockPlaylists = oldId ? [{id:oldId,name:""}] : [];
+      await chrome.storage.local.set({[PLAYLISTS_KEY]:blockPlaylists});
+    }
+    if (legacyId) await chrome.storage.sync.remove("blockPlaylistId");
   }
 
   async function apiPost(path, body) {
