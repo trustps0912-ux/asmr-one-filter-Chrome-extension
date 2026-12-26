@@ -75,7 +75,7 @@
   }
 
   function codesFromCard(card, anchor, route) {
-    const text = \`\${anchor?.getAttribute('href') || ''} \${card?.textContent || ''}\`;
+    const text = `${anchor?.getAttribute('href') || ''} ${card?.textContent || ''}`;
     const matches = text.match(/(?:^|[^A-Z0-9])(?:RJ|VJ|BJ)[\s*_ -]?\d{4,}(?!\d)/gi) || [];
     const result = new Set(matches.map(parseRj).filter(Boolean));
     if (route?.rj) result.add(route.rj);
@@ -101,9 +101,9 @@
       if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
       else cell.removeAttribute(HIDDEN_ATTR);
     }
-    document.querySelectorAll(\`[\${HIDDEN_ATTR}="1"]\`).forEach(node=>{ if(!hidden.has(node)) node.removeAttribute(HIDDEN_ATTR); });
+    document.querySelectorAll(`[${HIDDEN_ATTR}="1"]`).forEach(node=>{ if(!hidden.has(node)) node.removeAttribute(HIDDEN_ATTR); });
     stats.scanned=scanned; stats.hidden=hidden.size;
-    status.message=\`扫描 \${scanned} 张卡片，隐藏 \${hidden.size} 张；名单 \${blockedIds.size} 部，Marked \${stats.marked || 0} 部\`;
+    status.message=`扫描 ${scanned} 张卡片，隐藏 ${hidden.size} 张；名单 ${blockedIds.size} 部，Marked ${stats.marked || 0} 部`;
     publishStatus();
   }
 
@@ -133,8 +133,8 @@
         await chrome.storage.local.set({[CACHE_KEY]:cache});
         applyCache(cache);
         status.message = cache.complete
-          ? \`更新完成：\${cache.total} 条记录；Marked \${cache.counts.marked} 条\`
-          : \`部分更新：\${cache.total} 条已知记录；进度/Marked 数据尚未完整\`;
+          ? `更新完成：${cache.total} 条记录；Marked ${cache.counts.marked} 条`
+          : `部分更新：${cache.total} 条已知记录；进度/Marked 数据尚未完整`;
         if (data.errors.length) status.error = data.errors.join('\\n');
         if (!cache.complete) status.error = [status.error, 'Marked 数据源未成功验证；已读取的评分与其他进度仍会过滤。'].filter(Boolean).join('\\n');
         publishStatus();
