@@ -15,7 +15,13 @@ A personal browser extension for filtering ASMR.one works by account history, pr
 
 ## v2.3.1 package fix
 
-This release fixes a packaging bug in v2.3.0: the generated `manifest.json` accidentally ended with literal backslash-n characters, which made Chrome/Edge reject the extension. The build now parses each manifest before packaging and parses it again directly from each ZIP. ZIP files now contain the extension files at the archive root, so extracting the ZIP produces the folder to select in **Load unpacked**.
+This release fixes a packaging bug in v2.3.1: the generated `manifest.json` accidentally ended with literal backslash-n characters, which made Chrome/Edge reject the extension. The build now parses each manifest before packaging and parses it again directly from each ZIP. ZIP files now contain the extension files at the archive root, so extracting the ZIP produces the folder to select in **Load unpacked**.
+
+## v2.3.1 package fix / v2.3.1 安装包修复
+
+The v2.3.0 ZIPs contained a malformed `manifest.json` suffix (literal backslash+n), which caused Chrome/Edge to report “Manifest is not valid JSON — trailing characters”. v2.3.1 fixes the newline handling and validates every manifest twice: before packaging and again from inside the generated ZIP. ZIP entries are now stored at the archive root, so after extraction the selected folder directly contains `manifest.json`.
+
+v2.3.0 的 ZIP 中 `manifest.json` 末尾错误地追加了字面量反斜杠+n，导致浏览器报告 JSON 存在多余字符。v2.3.1 已修复换行写入，并在打包前及 ZIP 内重新读取时分别解析 JSON；ZIP 也改为根目录直接包含插件文件，解压后可直接选择包含 `manifest.json` 的文件夹。
 
 ## Features / 功能
 
