@@ -17,7 +17,13 @@
     if (!match) return null;
     const code = parseRj(match[1]);
     // RJ/VJ/BJ codes are source identifiers, never ordinary work IDs.
-    return {id:code ? null : numericId(match[1]), rj:code};
+    return {
+      id:code ? null : numericId(match[1]),
+      // Legacy RJ URLs may still use the old numeric work ID. Match it only
+      // when that exact ID exists in account records; never derive IDs from source codes.
+      legacyNumericId:code ? rjNumericId(code) : null,
+      rj:code
+    };
   }
 
   function getWorkLinks(element) {
@@ -98,7 +104,7 @@
         if (!cell || seen.has(cell)) continue;
         seen.add(cell); scanned++;
         const codes = codesFromCard(anchor, route);
-        const idMatch = !!route.id && blockedIds.has(route.id);
+        const idMatch = [route.id, route.legacyNumericId].some(id => !!id && blockedIds.has(id));
         const rjMatch = settings.hideSameRj && codes.some(code => blockedRjs.has(code));
         const shouldHide = idMatch || rjMatch;
         if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
