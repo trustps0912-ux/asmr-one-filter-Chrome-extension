@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"><title>ASMR.one 作品过滤器</title></head>
 <body>
-<header><h1>ASMR.one 作品过滤器</h1><span>v2.3.2</span></header>
+<header><h1>ASMR.one 作品过滤器</h1><span>v2.3.3</span></header>
 <section>
 <label><input id="hideAccountWorks" type="checkbox"> 隐藏账号中所有有评分或进度记录的作品</label>
 <p>包括 Marked、Listening、Listened、Replay、Postponed 等进度状态。</p>
@@ -10,6 +10,7 @@
 <h2>Marked 曲线方案：屏蔽歌单</h2>
 <p>输入 ASMR.one 播放列表链接或 ID。建议专门创建一个空歌单，权限选「仅知道链接的人可见」或「公开」。</p>
 <input id="playlistId" type="text" placeholder="https://asmr.one/playlist/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+<p class="note">加载提示：读取播放列表时会显示实时进度；大型歌单会分批并发读取。处理结束并隐藏匹配作品后，网页顶部提示会自动消失，不会留下空白或占位。</p>
 <div class="actions"><button id="savePlaylist">保存并读取歌单</button><button id="exportPlaylist" class="secondary">导出评分/全部进度到歌单</button></div>
 <div id="playlistStatus"></div>
 </section>

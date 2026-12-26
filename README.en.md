@@ -1,8 +1,8 @@
-# ASMR.one Work Filter v2.3.2
+# ASMR.one Work Filter v2.3.3
 
 A Chrome / Edge Manifest V3 extension for filtering works on ASMR.one.
 
-## v2.3.2 changes
+## v2.3.3 performance and progress feedback\n- Reads account history and a configured blacklist playlist concurrently. Review and playlist pages are fetched in parallel batches, with a shared four-request API limit.\n- Shows a live progress banner at the top of ASMR.one while loading, including playlist counts when available. The fixed-position banner is removed after the final filtering scan and never reserves page space.\n- Caches repeated DOM work-item counts during a scan.\n\n## v2.3.2 changes
 - Removed the nonfunctional same-source edition matching option and its filtering logic. Filtering now matches only work IDs in your account records.
 - Kept account-history filtering, the Marked playlist fallback, and user-triggered playlist export.
 
@@ -17,7 +17,7 @@ This release fixes the v2.3.0 packaging bug: generated `manifest.json` files end
 - Hides the relevant Quasar grid cell so remaining cards can reflow.
 
 ## Install
-1. Download [the English v2.3.1 package](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.2/asmrone-filter-v2.3.2-en.zip).
+1. Download [the English v2.3.3 package](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.3/asmrone-filter-v2.3.3-en.zip).
 2. Extract the ZIP. The extracted folder should directly contain `manifest.json`, `content.js`, and `popup.html`.
 3. Open chrome://extensions/ or edge://extensions/.
 4. Enable Developer mode, choose **Load unpacked**, and select the extracted folder that directly contains `manifest.json`.

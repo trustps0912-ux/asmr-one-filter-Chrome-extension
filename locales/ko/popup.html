@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"><title>ASMR.one 작품 필터</title></head>
 <body>
-<header><h1>ASMR.one 작품 필터</h1><span>v2.3.2</span></header>
+<header><h1>ASMR.one 작품 필터</h1><span>v2.3.3</span></header>
 <section>
 <label><input id="hideAccountWorks" type="checkbox"> 계정에 평가 또는 재생 진행 기록이 있는 작품 모두 숨기기</label>
 <p>Marked, Listening, Listened, Replay, Postponed 등의 진행 상태를 포함합니다.</p>
@@ -10,6 +10,7 @@
 <h2>Marked 우회 방법: 차단 재생목록</h2>
 <p>ASMR.one 재생목록 URL 또는 ID를 입력하세요. 전용 빈 재생목록을 만들고 링크를 아는 사람만 보기 또는 공개로 설정하는 것을 권장합니다.</p>
 <input id="playlistId" type="text" placeholder="https://asmr.one/playlist/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+<p class="note">로딩 안내: 재생목록을 읽는 동안 실시간 진행 상황이 표시됩니다. 큰 재생목록은 여러 페이지를 병렬로 가져옵니다. 필터 적용이 끝나면 페이지 상단 안내가 완전히 사라지며 빈 공간도 남지 않습니다.</p>
 <div class="actions"><button id="savePlaylist">저장 후 재생목록 읽기</button><button id="exportPlaylist" class="secondary">평가 및 전체 진행 기록을 재생목록으로 내보내기</button></div>
 <div id="playlistStatus"></div>
 </section>

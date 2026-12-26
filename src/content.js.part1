@@ -3,7 +3,7 @@
   if (window.__asmrFilterV23Installed) return;
   window.__asmrFilterV23Installed = true;
 
-  const VERSION = "2.3.2";
+  const VERSION = "2.3.3";
   const CACHE_KEY = "asmrFilterV23Cache";
   const STATUS_KEY = "asmrFilterV23Status";
   const HIDDEN_ATTR = "data-asmrf-v23-hidden";
@@ -20,6 +20,15 @@
   let refreshPromise = null;
   let scanTimer = 0;
   let observer = null;
+  let finishLoadingAfterScan = false;
+  let pageLoadingActive = false;
+  let pageLoadingTimer = 0;
+  let pageLoadingHost = null;
+  let pageLoadingRefs = null;
+  let pageLoadingState = {title:"正在加载 ASMR.one 过滤名单…", detail:"正在读取账号记录和屏蔽歌单；完成后会自动应用隐藏。", progress:null};
+  const API_MAX_CONCURRENT = 4;
+  let apiActiveRequests = 0;
+  const apiRequestQueue = [];
   let stats = {accountWorks:0, ratingsOrAll:0, marked:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, scanned:0, hidden:0};
   let status = {message:"启动中…", error:"", stats, updatedAt:0};
 
@@ -61,12 +70,126 @@
     return fastHash(token);
   }
 
+  async function withApiLimit(task) {
+    await new Promise(resolve => {
+      const enter = () => { apiActiveRequests++; resolve(); };
+      if (apiActiveRequests < API_MAX_CONCURRENT && apiRequestQueue.length === 0) enter();
+      else apiRequestQueue.push(enter);
+    });
+    try { return await task(); }
+    finally {
+      apiActiveRequests--;
+      const next = apiRequestQueue.shift();
+      if (next) next();
+    }
+  }
+
+  function renderPageLoading() {
+    if (!pageLoadingRefs) return;
+    const {title, detail, fill} = pageLoadingRefs;
+    title.textContent = pageLoadingState.title;
+    detail.textContent = pageLoadingState.detail;
+    const progress = Number.isFinite(pageLoadingState.progress)
+      ? Math.max(0, Math.min(1, pageLoadingState.progress)) : null;
+    fill.classList.toggle("indeterminate", progress === null);
+    fill.style.width = progress === null ? "38%" : `${Math.round(progress * 100)}%`;
+  }
+
+  function mountPageLoading() {
+    if (pageLoadingHost) return;
+    if (!document.documentElement) {
+      if (!pageLoadingTimer) {
+        pageLoadingTimer = window.setTimeout(() => {
+          pageLoadingTimer = 0;
+          if (pageLoadingActive) mountPageLoading();
+        }, 80);
+      }
+      return;
+    }
+    const host = document.createElement("div");
+    host.setAttribute("data-asmr-one-filter-loading", "1");
+    host.setAttribute("role", "status");
+    host.setAttribute("aria-live", "polite");
+    const shadow = host.attachShadow({mode:"closed"});
+    const style = document.createElement("style");
+    style.textContent = `
+      :host{all:initial!important;position:fixed!important;top:max(10px,env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%)!important;z-index:2147483647!important;display:block!important;width:min(570px,calc(100vw - 24px))!important;pointer-events:none!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;color:#f8fafc!important}
+      .panel{box-sizing:border-box;width:100%;padding:15px 18px 13px;border:1px solid rgba(148,163,184,.42);border-radius:14px;background:rgba(15,23,42,.97);box-shadow:0 12px 38px rgba(0,0,0,.34);backdrop-filter:blur(12px)}
+      .heading{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:750;line-height:1.4;letter-spacing:.01em}
+      .spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid rgba(191,219,254,.28);border-top-color:#93c5fd;border-radius:50%;animation:spin .8s linear infinite}
+      .detail{margin:7px 0 10px 28px;color:#dbeafe;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+      .track{height:5px;margin-left:28px;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.22)}
+      .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#a78bfa);transition:width .18s ease}
+      .fill.indeterminate{animation:loadbar 1.25s ease-in-out infinite}
+      .foot{margin:8px 0 0 28px;color:#aebdd2;font-size:10px;line-height:1.45}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @keyframes loadbar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+      @media(max-width:520px){.panel{padding:13px 14px 12px}.heading{font-size:13px}.detail{font-size:11px}}
+      @media(prefers-reduced-motion:reduce){.spinner,.fill.indeterminate{animation:none}.fill.indeterminate{width:70%!important}}
+    `;
+    const panel = document.createElement("div");
+    panel.className = "panel";
+    const heading = document.createElement("div");
+    heading.className = "heading";
+    const spinner = document.createElement("span");
+    spinner.className = "spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    const title = document.createElement("span");
+    heading.append(spinner, title);
+    const detail = document.createElement("div");
+    detail.className = "detail";
+    const track = document.createElement("div");
+    track.className = "track";
+    const fill = document.createElement("div");
+    fill.className = "fill indeterminate";
+    track.append(fill);
+    const foot = document.createElement("div");
+    foot.className = "foot";
+    foot.textContent = "读取期间页面可能尚未完成隐藏；全部应用完成后，此提示会自动消失，不会留下任何占位。";
+    panel.append(heading, detail, track, foot);
+    shadow.append(style, panel);
+    document.documentElement.appendChild(host);
+    pageLoadingHost = host;
+    pageLoadingRefs = {title, detail, fill};
+    renderPageLoading();
+  }
+
+  function updatePageLoading(title, detail, progress = null) {
+    pageLoadingState = {title, detail, progress};
+    if (!pageLoadingActive) return;
+    status.message = detail ? `${title}：${detail}` : title;
+    publishStatus();
+    if (pageLoadingRefs) renderPageLoading();
+    else if (!pageLoadingTimer) {
+      pageLoadingTimer = window.setTimeout(() => {
+        pageLoadingTimer = 0;
+        if (pageLoadingActive) mountPageLoading();
+      }, 220);
+    }
+  }
+
+  function startPageLoading(title, detail) {
+    pageLoadingActive = true;
+    updatePageLoading(title, detail, null);
+  }
+
+  function finishPageLoading() {
+    pageLoadingActive = false;
+    if (pageLoadingTimer) window.clearTimeout(pageLoadingTimer);
+    pageLoadingTimer = 0;
+    if (pageLoadingHost) pageLoadingHost.remove();
+    pageLoadingHost = null;
+    pageLoadingRefs = null;
+  }
+
   async function apiGet(path) {
     const token = getToken();
     if (!token) throw new Error('没有读取到 jwt-token。请先登录 ASMR.one，然后刷新作品页。');
-    const result = await chrome.runtime.sendMessage({type:'ASMRO_FILTER_API_GET', host:apiHost, path, token});
-    if (!result?.ok) throw new Error(result?.error || '后台 API 请求失败');
-    return result.data;
+    return withApiLimit(async () => {
+      const result = await chrome.runtime.sendMessage({type:'ASMRO_FILTER_API_GET', host:apiHost, path, token});
+      if (!result?.ok) throw new Error(result?.error || '后台 API 请求失败');
+      return result.data;
+    });
   }
 
   function normalizePlaylistId(input) {
@@ -87,9 +210,11 @@
   async function apiPost(path, body) {
     const token = getToken();
     if (!token) throw new Error('没有读取到 jwt-token。请先登录 ASMR.one。');
-    const result = await chrome.runtime.sendMessage({type:'ASMRO_FILTER_API_POST', host:apiHost, path, token, body});
-    if (!result?.ok) throw new Error(result?.error || '后台 API 写入失败');
-    return result.data;
+    return withApiLimit(async () => {
+      const result = await chrome.runtime.sendMessage({type:'ASMRO_FILTER_API_POST', host:apiHost, path, token, body});
+      if (!result?.ok) throw new Error(result?.error || '后台 API 写入失败');
+      return result.data;
+    });
   }
 
   function unwrap(payload) {
@@ -183,18 +308,31 @@
   }
 
   async function fetchAllReviewsForFilter(filter, pageSize) {
-    const all = [];
-    for (let page=1; page<=500; page++) {
-      const payload = await requestReviewPage(filter, page, pageSize);
-      const rows = getWorks(payload);
-      all.push(...rows);
-      const pagination = getPagination(payload);
-      const totalCount = Number(pagination.totalCount ?? pagination.total_count ?? pagination.total ?? 0);
-      const currentPage = Number(pagination.currentPage ?? pagination.current_page ?? page) || page;
-      const actualPageSize = Number(pagination.pageSize ?? pagination.page_size ?? pageSize) || pageSize;
-      const hasPagination = totalCount > 0 && actualPageSize > 0;
-      const totalPages = hasPagination ? Math.ceil(totalCount / actualPageSize) : 0;
-      if (!rows.length || (totalPages && currentPage >= totalPages) || (!totalPages && rows.length < pageSize)) break;
+    const firstPayload = await requestReviewPage(filter, 1, pageSize);
+    const firstRows = getWorks(firstPayload);
+    const all = [...firstRows];
+    const pagination = getPagination(firstPayload);
+    const totalCount = Number(pagination.totalCount ?? pagination.total_count ?? pagination.total ?? 0);
+    const actualPageSize = Number(pagination.pageSize ?? pagination.page_size ?? pageSize) || pageSize;
+    const totalPages = totalCount > 0 && actualPageSize > 0
+      ? Math.min(500, Math.ceil(totalCount / actualPageSize)) : 0;
+    if (!firstRows.length || (totalPages && totalPages <= 1) || (!totalPages && firstRows.length < pageSize)) return all;
+
+    let nextPage = 2;
+    let finished = false;
+    while (nextPage <= (totalPages || 500) && !finished) {
+      const endPage = Math.min(nextPage + API_MAX_CONCURRENT - 1, totalPages || 500);
+      const batch = await Promise.all(
+        Array.from({length:endPage-nextPage+1}, (_,i)=>nextPage+i).map(async page => ({
+          page, rows:getWorks(await requestReviewPage(filter, page, pageSize))
+        }))
+      );
+      for (const result of batch) {
+        if (!result.rows.length) { finished = true; break; }
+        all.push(...result.rows);
+        if (!totalPages && result.rows.length < pageSize) { finished = true; break; }
+      }
+      nextPage = endPage + 1;
     }
     return all;
   }
@@ -218,10 +356,51 @@
     return id === null || id === undefined ? null : String(id);
   }
 
+  async function fetchPlaylistRowsPaged(playlistId, pageSizes, label) {
+    let lastError;
+    for (const size of pageSizes) {
+      try {
+        const firstPayload = await apiGet(`/api/playlist/get-playlist-works?${new URLSearchParams({id:playlistId,page:"1",pageSize:String(size)}).toString()}`);
+        const firstRows = getWorks(firstPayload);
+        const rows = [...firstRows];
+        const pagination = getPagination(firstPayload);
+        const totalCount = Number(pagination.totalCount ?? pagination.total_count ?? pagination.total ?? 0);
+        const actualPageSize = Number(pagination.pageSize ?? pagination.page_size ?? size) || size;
+        const totalPages = totalCount > 0 && actualPageSize > 0
+          ? Math.min(500, Math.ceil(totalCount / actualPageSize)) : 0;
+        let completedPages = 1;
+        let nextPage = 2;
+        let finished = !firstRows.length || (!totalPages && firstRows.length < size);
+
+        updatePageLoading("正在扫描屏蔽播放列表", `${label}：已读取 ${rows.length} 部${totalCount ? ` / 共 ${totalCount} 部` : "；正在确认总页数"}。读取完成后才会应用隐藏。`, totalPages ? completedPages / totalPages : null);
+        while (!finished && nextPage <= (totalPages || 500)) {
+          const endPage = Math.min(nextPage + API_MAX_CONCURRENT - 1, totalPages || 500);
+          const batch = await Promise.all(
+            Array.from({length:endPage-nextPage+1}, (_,i)=>nextPage+i).map(async page => ({
+              page, rows:getWorks(await apiGet(`/api/playlist/get-playlist-works?${new URLSearchParams({id:playlistId,page:String(page),pageSize:String(size)}).toString()}`))
+            }))
+          );
+          for (const result of batch) {
+            completedPages = result.page;
+            if (!result.rows.length) { finished = true; break; }
+            rows.push(...result.rows);
+            if (!totalPages && result.rows.length < size) { finished = true; break; }
+          }
+          updatePageLoading("正在扫描屏蔽播放列表", `${label}：已读取 ${rows.length} 部${totalCount ? ` / 共 ${totalCount} 部` : `；已检查第 ${completedPages} 页`}。正在继续读取，请勿重复点击。`, totalPages ? Math.min(1, completedPages / totalPages) : null);
+          nextPage = endPage + 1;
+        }
+        updatePageLoading("屏蔽播放列表读取完成", `${label}：共读取 ${rows.length} 部作品，正在整理过滤名单…`, 1);
+        return rows;
+      } catch (error) {
+        lastError = error;
+        if (!String(error?.message || error).includes('HTTP 400')) throw error;
+      }
+    }
+    throw lastError || new Error(`${label}读取失败`);
+  }
+
   async function fetchDefaultMarkPlaylist() {
     const playlistId = await getDefaultMarkPlaylistId();
     if (!playlistId) throw new Error('默认标记文件夹接口没有返回 ID');
-    let lastError;
-    for (const size of [50, 20, 10]) {
-      try {
-        const rows = [];
+    return fetchPlaylistRowsPaged(playlistId, [50,20,10], "默认 Marked 歌单");
+  }

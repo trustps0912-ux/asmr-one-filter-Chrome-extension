@@ -1,7 +1,7 @@
 # ASMR.one Work Filter
 
 <p align="center">
-  <strong>Hide works you've already rated or listened to — and matching editions.</strong><br>
+  <strong>Hide works with rating or progress records in your ASMR.one account.</strong><br>
   Chrome / Edge · Manifest V3 · Free and open source
 </p>
 
@@ -25,15 +25,15 @@
 
 | 语言 | 安装包 |
 |---|---|
-| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.2-zh-CN.zip) |
-| English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-en.zip) |
-| 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-ja.zip) |
-| 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-ko.zip) |
+| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-zh-CN.zip) |
+| English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-en.zip) |
+| 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-ja.zip) |
+| 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-ko.zip) |
 
 ## 功能
 
 - 按账号记录隐藏作品：Rated、Marked、Listening、Listened、Replay、Postponed。
-- 优先使用本地缓存，减少每次打开作品列表时重新读取账号记录的等待。
+- 优先使用本地缓存；账号记录与屏蔽歌单并行读取，并发分页以缩短等待。\n- 加载时在 ASMR.one 页面顶部显示进度，完成过滤后自动消失，不留下空白或占位。
 - 隐藏 Quasar 网格单元，让剩余作品自然补位。
 - 可使用专用屏蔽歌单作为 Marked 数据不完整时的备用过滤来源。
 - 设置和缓存保存在浏览器本地；扩展不会索取或保存 ASMR.one 密码。
@@ -56,6 +56,7 @@
 
 ## 版本说明
 
+- **v2.3.3**：账号记录和自定义屏蔽歌单并行读取；播放列表与账号记录分页按批次并发请求，并限制最多 4 个 API 请求同时执行。ASMR.one 页面顶部会显示实时加载进度，完成最终隐藏扫描后自动从页面移除，不占用布局空间。
 - **v2.3.2**：移除失效的同源版本联动隐藏选项及其过滤逻辑；现在只按账号记录对应的作品 ID 过滤，评分/进度过滤、Marked 备用歌单和手动导出保持不变。
 - **v2.3.1**：修复 v2.3.0 安装包中 `manifest.json` 末尾多出字面量反斜杠字符、导致浏览器报告 JSON 有多余字符的问题。现在会在打包前和 ZIP 内分别解析 Manifest，并将扩展文件直接放在 ZIP 根目录。
 - **请勿安装 v2.3.0**：该版本安装包无效，现已安排从 Releases 中移除。

@@ -1,8 +1,8 @@
-# ASMR.one 作品フィルター v2.3.2
+# ASMR.one 作品フィルター v2.3.3
 
 ASMR.one の作品一覧をフィルタリングする Chrome / Edge Manifest V3 拡張機能です。
 
-## v2.3.2 の変更
+## v2.3.3 の高速化と進捗表示\n- アカウント履歴と設定済みブロックリストを並行して読み込みます。ページ取得は最大 4 件の API リクエストに制限しながら並行実行します。\n- 読み込み中は ASMR.one ページ上部にリアルタイムの進捗を表示し、最終フィルタリング後に DOM から削除します。ページのレイアウトや余白は占有しません。\n- 1 回のスキャン内で DOM のカード数計算を再利用します。\n\n## v2.3.2 の変更
 - 動作しない同一ソースコードの別エディション連動非表示オプションと、そのフィルタリング処理を削除しました。アカウント記録に対応する作品 ID のみでフィルタリングします。
 - 評価・進捗フィルター、Marked 用プレイリスト、手動エクスポートは維持しています。
 
@@ -16,7 +16,7 @@ v2.3.0 では生成された `manifest.json` の末尾に文字列としての�
 - プレイリストへのエクスポートはユーザー操作で実行し、ページ読み込み時には自動書き込みしません。
 
 ## インストール
-1. [日本語 v2.3.1 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.2/asmrone-filter-v2.3.2-ja.zip) をダウンロードして解凍します。
+1. [日本語 v2.3.3 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.3/asmrone-filter-v2.3.3-ja.zip) をダウンロードして解凍します。
 2. 解凍先に `manifest.json` が直接あることを確認します。
 3. chrome://extensions/ または edge://extensions/ を開きます。
 4. デベロッパーモードを有効にし、「パッケージ化されていない拡張機能を読み込む」を選んで、そのフォルダーを指定します。

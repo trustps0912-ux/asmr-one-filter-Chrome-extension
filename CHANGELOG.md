@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.3.3 — 2026-12-27
+- Read account review states and a configured blacklist playlist concurrently, with a shared four-request API limit.
+- Fetch playlist and review pages in parallel batches instead of waiting for each page sequentially.
+- Fetch optional playlist metadata alongside the first works page.
+- Added a prominent live progress banner at the top of ASMR.one, including playlist item/page counts when available.
+- The page banner is fixed-position (does not shift page layout) and is removed from the DOM after the final filtering scan.
+- Cached repeated DOM work-item counts during each scan and highlighted loading status in the extension popup.
+- Existing filter behavior, Marked fallback, and manual playlist export remain unchanged.
+
 ## v2.3.2 — 2026-12-27
 - Removed the nonfunctional cross-edition source-code matching option and its filtering logic.
 - Filtering now matches only work IDs present in the account history or configured playlist.

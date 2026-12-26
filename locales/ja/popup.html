@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"><title>ASMR.one 作品フィルター</title></head>
 <body>
-<header><h1>ASMR.one 作品フィルター</h1><span>v2.3.2</span></header>
+<header><h1>ASMR.one 作品フィルター</h1><span>v2.3.3</span></header>
 <section>
 <label><input id="hideAccountWorks" type="checkbox"> 評価または再生進捗の記録がある作品をすべて非表示</label>
 <p>Marked、Listening、Listened、Replay、Postponed などの進捗状態を含みます。</p>
@@ -10,6 +10,7 @@
 <h2>Marked 対策：ブロックリスト用プレイリスト</h2>
 <p>ASMR.one のプレイリスト URL または ID を入力してください。専用の空プレイリストを作成し、「リンクを知っている人のみ」または「公開」に設定することをおすすめします。</p>
 <input id="playlistId" type="text" placeholder="https://asmr.one/playlist/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+<p class="note">読み込み状況：プレイリストの読み取り中はリアルタイムの進捗を表示します。大きなリストは複数ページを並行して取得します。フィルター適用後、ページ上部の表示は完全に削除され、余白も残りません。</p>
 <div class="actions"><button id="savePlaylist">保存してプレイリストを読み込む</button><button id="exportPlaylist" class="secondary">評価・全進捗をプレイリストにエクスポート</button></div>
 <div id="playlistStatus"></div>
 </section>

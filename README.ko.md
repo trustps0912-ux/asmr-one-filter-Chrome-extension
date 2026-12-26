@@ -1,8 +1,8 @@
-# ASMR.one 작품 필터 v2.3.2
+# ASMR.one 작품 필터 v2.3.3
 
 ASMR.one 작품 목록을 필터링하는 Chrome / Edge Manifest V3 확장 프로그램입니다.
 
-## v2.3.2 변경 사항
+## v2.3.3 속도 개선 및 진행 안내\n- 계정 기록과 설정된 차단 재생목록을 동시에 읽습니다. 페이지 요청은 API 동시 요청을 최대 4개로 제한하면서 병렬 배치로 가져옵니다.\n- 로딩 중 ASMR.one 페이지 상단에 실시간 진행 상황을 표시하며, 최종 필터링이 끝나면 DOM에서 제거되어 페이지 공간을 차지하지 않습니다.\n- 한 번의 스캔에서 반복되는 DOM 카드 계산을 재사용합니다.\n\n## v2.3.2 변경 사항
 - 작동하지 않던 동일 소스 코드 에디션 연동 숨기기 옵션과 관련 필터링 로직을 제거했습니다. 이제 계정 기록에 해당하는 작품 ID만 기준으로 필터링합니다.
 - 계정 기록 필터링, Marked 재생목록 대안, 사용자 직접 실행 내보내기는 유지했습니다.
 
@@ -16,7 +16,7 @@ v2.3.0에서는 생성된 `manifest.json` 끝에 문자 그대로의 백슬래�
 - 재생목록 내보내기는 사용자가 직접 실행하며 페이지 로드시 자동으로 기록하지 않음.
 
 ## 설치
-1. [한국어 v2.3.1 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.2/asmrone-filter-v2.3.2-ko.zip)을 다운로드하고 압축을 풉니다.
+1. [한국어 v2.3.3 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.3/asmrone-filter-v2.3.3-ko.zip)을 다운로드하고 압축을 풉니다.
 2. 압축 해제 폴더 바로 안에 `manifest.json`이 있는지 확인합니다.
 3. chrome://extensions/ 또는 edge://extensions/를 엽니다.
 4. 개발자 모드를 켜고 압축해제된 확장 프로그램을 로드한 뒤 해당 폴더를 선택합니다.

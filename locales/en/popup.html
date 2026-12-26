@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"><title>ASMR.one Work Filter</title></head>
 <body>
-<header><h1>ASMR.one Work Filter</h1><span>v2.3.2</span></header>
+<header><h1>ASMR.one Work Filter</h1><span>v2.3.3</span></header>
 <section>
 <label><input id="hideAccountWorks" type="checkbox"> Hide works with any account rating or progress record</label>
 <p>Includes Marked, Listening, Listened, Replay, and Postponed progress states.</p>
@@ -10,6 +10,7 @@
 <h2>Marked workaround: blacklist playlist</h2>
 <p>Enter an ASMR.one playlist URL or ID. We recommend creating a dedicated empty playlist and setting it to link-only or public visibility.</p>
 <input id="playlistId" type="text" placeholder="https://asmr.one/playlist/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+<p class="note">Loading: live progress appears while the playlist is being read. Large playlists are fetched in parallel batches. Once filtering finishes, the page-top indicator disappears completely without leaving a gap.</p>
 <div class="actions"><button id="savePlaylist">Save and read playlist</button><button id="exportPlaylist" class="secondary">Export ratings / all progress to playlist</button></div>
 <div id="playlistStatus"></div>
 </section>

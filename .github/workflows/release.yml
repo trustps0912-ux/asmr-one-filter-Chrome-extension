@@ -32,10 +32,10 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.3.2
-          name: ASMR.one Work Filter v2.3.2
+          tag_name: v2.3.3
+          name: ASMR.one Work Filter v2.3.3
           body: |
-            v2.3.2 removes the nonfunctional cross-edition source-code matching option and filtering logic. Account ID filtering, Marked playlist fallback, and manual export remain available.
+            v2.3.3 speeds up account and playlist loading with concurrent page batches, adds live page-top progress feedback that disappears after filtering, and reduces repeated DOM work. Existing filtering and playlist actions remain unchanged.
 
             Four localized Chrome / Edge extension packages:
             - Simplified Chinese (zh-CN)
@@ -44,7 +44,7 @@ jobs:
             - Korean (ko)
 
             ZIP files contain extension files at the archive root. Extract and load that extracted folder using Chrome/Edge Developer mode.
-          files: dist/asmrone-filter-v2.3.2-*.zip
+          files: dist/asmrone-filter-v2.3.3-*.zip
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: true

@@ -34,10 +34,13 @@
     ) || anchor.parentElement?.parentElement || anchor.parentElement || anchor;
   }
 
+  let linkCountCache = null;
   function directWorkLinkCount(element) {
+    if (linkCountCache?.has(element)) return linkCountCache.get(element);
     let count = 0;
     if (element?.matches?.(WORK_LINK_SELECTOR) && routeInfo(element)) count++;
     for (const a of element?.querySelectorAll?.(WORK_LINK_SELECTOR) || []) if (routeInfo(a)) count++;
+    if (linkCountCache) linkCountCache.set(element, count);
     return count;
   }
 
@@ -78,21 +81,29 @@
     const anchors = [...document.querySelectorAll(WORK_LINK_SELECTOR)];
     const seen = new Set(), hidden = new Set();
     let scanned=0;
-    for (const anchor of anchors) {
-      const route = routeInfo(anchor);
-      if (!route) continue;
-      const innerCard = findInnerCard(anchor);
-      const cell = findLayoutCell(anchor);
-      if (!cell || seen.has(cell)) continue;
-      seen.add(cell); scanned++;
-      const shouldHide = settings.hideAccountWorks && route.id && blockedIds.has(route.id);
-      if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
-      else cell.removeAttribute(HIDDEN_ATTR);
+    linkCountCache = new WeakMap();
+    try {
+      for (const anchor of anchors) {
+        const route = routeInfo(anchor);
+        if (!route) continue;
+        const cell = findLayoutCell(anchor);
+        if (!cell || seen.has(cell)) continue;
+        seen.add(cell); scanned++;
+        const shouldHide = settings.hideAccountWorks && route.id && blockedIds.has(route.id);
+        if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
+        else cell.removeAttribute(HIDDEN_ATTR);
+      }
+    } finally {
+      linkCountCache = null;
     }
     document.querySelectorAll(`[${HIDDEN_ATTR}="1"]`).forEach(node=>{ if(!hidden.has(node)) node.removeAttribute(HIDDEN_ATTR); });
     stats.scanned=scanned; stats.hidden=hidden.size;
     status.message=`扫描 ${scanned} 张卡片，隐藏 ${hidden.size} 张；名单 ${blockedIds.size} 部，Marked ${stats.marked || 0} 部`;
     publishStatus();
+    if (finishLoadingAfterScan) {
+      finishLoadingAfterScan = false;
+      finishPageLoading();
+    }
   }
 
   function queueScan() {
@@ -113,22 +124,38 @@
     if (!force && currentCache && Date.now()-currentCache.timestamp < retryWindow) return;
 
     refreshPromise = (async()=>{
-      status.message='正在读取评分与进度名单…';
-      status.error=''; publishStatus();
+      status.error='';
+      startPageLoading(
+        "正在加载 ASMR.one 过滤名单",
+        "正在读取账号评分、收听进度和屏蔽播放列表；读取完成后才会统一隐藏作品。请勿重复点击。"
+      );
       try {
         const data = await loadCompleteAccountLists();
         const cache = createCache(data, token);
         await chrome.storage.local.set({[CACHE_KEY]:cache});
+        finishLoadingAfterScan = true;
         applyCache(cache);
         status.message = cache.complete
           ? `更新完成：${cache.total} 条记录；Marked ${cache.counts.marked} 条`
           : `部分更新：${cache.total} 条已知记录；进度/Marked 数据尚未完整`;
         if (data.errors.length) status.error = data.errors.join('\\n');
         if (!cache.complete) status.error = [status.error, 'Marked 数据源未成功验证；已读取的评分与其他进度仍会过滤。'].filter(Boolean).join('\\n');
+        updatePageLoading(
+          data.errors.length ? "名单读取完成，正在应用可用结果" : "名单读取完成，正在隐藏匹配作品",
+          `共整理 ${cache.ids.length} 个作品 ID；正在扫描当前页面并隐藏匹配作品。完成后提示会自动消失。`,
+          1
+        );
         publishStatus();
       } catch (error) {
-        status.message = blockedIds.size ? '网络更新失败，继续使用上次缓存' : '账号名单读取失败';
         status.error = String(error?.message || error);
+        status.message = blockedIds.size ? '网络更新失败，继续使用上次缓存' : '账号名单读取失败';
+        finishLoadingAfterScan = true;
+        updatePageLoading(
+          "读取未能完整完成",
+          `${blockedIds.size ? "将继续使用上次缓存并应用可用的隐藏结果。" : "本次未能取得完整名单。"}提示将在页面扫描结束后自动消失。`,
+          1
+        );
+        queueScan();
         publishStatus();
         log('refresh failed', error);
       }
@@ -180,7 +207,12 @@
     document.querySelectorAll('[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v21-hidden'));
     await loadCacheAndMaybeRefresh();
     observer = new MutationObserver(mutations=>{
-      if (mutations.some(m=>m.addedNodes.length || m.removedNodes.length)) queueScan();
+      const pageChanged = mutations.some(m =>
+        [...m.addedNodes, ...m.removedNodes].some(node =>
+          node.nodeType !== 1 || !node.hasAttribute?.('data-asmr-one-filter-loading')
+        )
+      );
+      if (pageChanged) queueScan();
     });
     observer.observe(document.documentElement,{childList:true,subtree:true});
     chrome.storage.onChanged.addListener((changes,area)=>{
