@@ -1,0 +1,27 @@
+name: Remove broken v2.3.0 release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/remove-broken-v230.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  remove-broken-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the invalid v2.3.0 release and tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          BROKEN_TAG: v2.3.0
+        run: |
+          if gh release view "$BROKEN_TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "$BROKEN_TAG" --repo "$REPOSITORY" --yes --cleanup-tag
+          else
+            gh api --method DELETE "repos/$REPOSITORY/git/refs/tags/$BROKEN_TAG" || true
+          fi
