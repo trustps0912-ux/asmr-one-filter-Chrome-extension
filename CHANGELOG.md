@@ -2,10 +2,11 @@
 
 ## v2.5.0 — development
 - One universal package with built-in Chinese, English, Japanese, and Korean; automatic browser-language detection and manual language switching.
-- Account-local one-click block and allow overrides on Favorites, personal progress, Marked, and playlist cards.
-- Personal allow rules override automatic status, playlist, and RJ/VJ/BJ hiding rules; the popup master switch pauses personal overrides without deleting them.
-- Management pages remain visible while per-card controls stay available.
-- Preserves the v2.4.0 filtering, cache, API, settings migration, and playlist-export pipeline.
+- Added persistent multi-playlist management with add/remove controls; saved playlists are combined instead of overwriting one another.
+- Restricted automatic card hiding to the `/works` listing so work detail and management pages are left untouched.
+- Added page-context detection of successful rating/progress writes to trigger immediate filtering updates, plus a one-minute cache refresh interval.
+- Removed per-card one-click block/unblock controls and their popup settings as requested.
+- Preserves the v2.4.0 filtering, cache, API, settings migration, and playlist-export pipeline; migrates the old single-playlist setting automatically.
 - Fixes CSS selector consistency with the v2.4 hidden-card attribute.
 - Adds universal ZIP build, GitHub Release workflow, and optional Chrome Web Store upload automation.
 
