@@ -1,7 +1,6 @@
   function publishStatus() {
     status.stats = {
       ...stats,
-      rjCount:blockedRjs.size,
       cacheAgeMinutes:currentCache ? Math.floor((Date.now()-currentCache.timestamp)/60000) : null,
       apiHost,
       playlistWorks:stats.playlistWorks ?? currentCache?.playlistWorks ?? 0,
@@ -15,15 +14,9 @@
     const href = anchor?.getAttribute('href') || '';
     const match = href.match(/\/work\/((?:RJ|VJ|BJ)[\s*_ -]?\d{4,}|\d+)(?:[/?#]|$)/i);
     if (!match) return null;
-    const code = parseRj(match[1]);
-    // RJ/VJ/BJ codes are source identifiers, never ordinary work IDs.
-    return {
-      id:code ? null : numericId(match[1]),
-      // Legacy RJ URLs may still use the old numeric work ID. Match it only
-      // when that exact ID exists in account records; never derive IDs from source codes.
-      legacyNumericId:code ? rjNumericId(code) : null,
-      rj:code
-    };
+    const sourceCode = /^(?:RJ|VJ|BJ)/i.test(match[1]);
+    // Source codes are never treated as work IDs. Only literal numeric work URLs match.
+    return {id:sourceCode ? null : numericId(match[1])};
   }
 
   function getWorkLinks(element) {
@@ -81,17 +74,29 @@
     return best || inner;
   }
 
+  function isManagementRoute() {
+    const path = location.pathname.replace(/\\/+$/, '').toLowerCase() || '/';
+    return /^\\/(?:favourites|favorites|playlists|playlist)(?:\\/|$)/.test(path);
+  }
 
-  function codesFromCard(anchor, route) {
-    if (route?.rj) return [route.rj];
-    const text = (anchor?.getAttribute('href') || '') + ' ' + (anchor?.textContent || '');
-    const matches = text.match(/(?:^|[^A-Z0-9])(?:RJ|VJ|BJ)[\s*_ -]?\d{4,}(?!\d)/gi) || [];
-    const codes = new Set(matches.map(parseRj).filter(Boolean));
-    // Ambiguous cards are intentionally ignored to avoid cross-work false positives.
-    return codes.size === 1 ? [...codes] : [];
+  function restoreManagementPage() {
+    document.querySelectorAll('[data-asmrf-v241-hidden="1"],[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node => {
+      node.removeAttribute(HIDDEN_ATTR);
+      node.removeAttribute('data-asmrf-v24-hidden');
+      node.removeAttribute('data-asmrf-v23-hidden');
+      node.removeAttribute('data-asmrf-v21-hidden');
+    });
+    stats.scanned = document.querySelectorAll(WORK_LINK_SELECTOR).length;
+    stats.hidden = 0;
+    status.message = '收藏与播放列表管理页面：过滤已暂停，不会隐藏作品';
+    status.error = '';
+    finishLoadingAfterScan = false;
+    finishPageLoading();
+    publishStatus();
   }
 
   function scan() {
+    if (isManagementRoute()) { restoreManagementPage(); return; }
     const anchors = [...document.querySelectorAll(WORK_LINK_SELECTOR)];
     const seen = new Set(), hidden = new Set();
     let scanned=0;
@@ -103,21 +108,20 @@
         const cell = findLayoutCell(anchor);
         if (!cell || seen.has(cell)) continue;
         seen.add(cell); scanned++;
-        const codes = codesFromCard(anchor, route);
-        const idMatch = [route.id, route.legacyNumericId].some(id => !!id && blockedIds.has(id));
-        const rjMatch = settings.hideSameRj && codes.some(code => blockedRjs.has(code));
-        const shouldHide = idMatch || rjMatch;
+        const shouldHide = !!route.id && blockedIds.has(route.id);
         if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
         else cell.removeAttribute(HIDDEN_ATTR);
       }
     } finally {
       linkCountCache = null;
     }
-    document.querySelectorAll('[data-asmrf-v23-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
-    document.querySelectorAll('[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v21-hidden'));
-    document.querySelectorAll('[data-asmrf-v24-hidden="1"]').forEach(node=>{ if(!hidden.has(node)) node.removeAttribute('data-asmrf-v24-hidden'); });
+    document.querySelectorAll('[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node => {
+      node.removeAttribute('data-asmrf-v24-hidden');
+      node.removeAttribute('data-asmrf-v23-hidden');
+      node.removeAttribute('data-asmrf-v21-hidden');
+    });
     stats.scanned=scanned; stats.hidden=hidden.size;
-    status.message='扫描 ' + scanned + ' 张卡片，隐藏 ' + hidden.size + ' 张；已启用 ID 过滤 ' + blockedIds.size + ' 项、RJ 联动 ' + blockedRjs.size + ' 项';
+    status.message='扫描 ' + scanned + ' 张卡片，隐藏 ' + hidden.size + ' 张；已启用精确作品 ID 过滤 ' + blockedIds.size + ' 项';
     publishStatus();
     if (finishLoadingAfterScan) {
       finishLoadingAfterScan = false;
@@ -194,10 +198,10 @@
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse)=>{
-    if (message?.type==='asmrf24:status') { sendResponse(status); return false; }
-    if (message?.type==='asmrf24:refresh') { refreshNow(true).then(()=>sendResponse(status)); return true; }
-    if (message?.type==='asmrf24:scan') { queueScan(); sendResponse({ok:true}); return false; }
-    if (message?.type==='asmrf24:setPlaylist') {
+    if (message?.type==='asmrf241:status') { sendResponse(status); return false; }
+    if (message?.type==='asmrf241:refresh') { refreshNow(true).then(()=>sendResponse(status)); return true; }
+    if (message?.type==='asmrf241:scan') { queueScan(); sendResponse({ok:true}); return false; }
+    if (message?.type==='asmrf241:setPlaylist') {
       const id = normalizePlaylistId(message.playlistId);
       if (!id) { sendResponse({ok:false, error:'播放列表 URL/ID 格式不正确'}); return false; }
       settings.blockPlaylistId = id;
@@ -207,7 +211,7 @@
       });
       return true;
     }
-    if (message?.type==='asmrf24:exportPlaylist') {
+    if (message?.type==='asmrf241:exportPlaylist') {
       const id = normalizePlaylistId(message.playlistId || settings.blockPlaylistId);
       (async()=>{
         const result = await exportAllReviewStatesToPlaylist(id);
@@ -223,7 +227,7 @@
 
   chrome.storage.sync.get(null, async stored=>{
     const legacyEnabled = stored.hideAccountWorks !== false;
-    if (stored.settingsSchemaVersion !== 2) {
+    if (stored.settingsSchemaVersion !== 3) {
       settings = {
         ...DEFAULTS,
         ...stored,
@@ -232,14 +236,15 @@
         hideListened:typeof stored.hideListened === 'boolean' ? stored.hideListened : legacyEnabled,
         hideReplay:typeof stored.hideReplay === 'boolean' ? stored.hideReplay : legacyEnabled,
         hidePostponed:typeof stored.hidePostponed === 'boolean' ? stored.hidePostponed : legacyEnabled,
-        hideSameRj:false,
         hidePlaylistWorks:typeof stored.hidePlaylistWorks === 'boolean' ? stored.hidePlaylistWorks : legacyEnabled,
-        settingsSchemaVersion:2
+        settingsSchemaVersion:3
       };
       await chrome.storage.sync.set(settings);
-      await chrome.storage.sync.remove('hideAccountWorks');
+      await chrome.storage.sync.remove(['hideAccountWorks','hideSameRj']);
+      delete settings.hideSameRj;
     } else {
       settings = {...DEFAULTS,...stored};
+      delete settings.hideSameRj;
     }
     document.querySelectorAll('[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
     await loadCacheAndMaybeRefresh();
@@ -252,6 +257,10 @@
       if (pageChanged) queueScan();
     });
     observer.observe(document.documentElement,{childList:true,subtree:true});
+    let lastPath = location.pathname;
+    window.setInterval(() => {
+      if (location.pathname !== lastPath) { lastPath = location.pathname; queueScan(); }
+    }, 700);
     chrome.storage.onChanged.addListener((changes,area)=>{
       if (area!=='sync') return;
       let changed=false, playlistChanged=false;

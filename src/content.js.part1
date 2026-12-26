@@ -1,22 +1,21 @@
 (() => {
   "use strict";
-  if (window.__asmrFilterV24Installed) return;
+  if (window.__asmrFilterV241Installed) return;
   window.__asmrFilterV24Installed = true;
 
-  const VERSION = "2.4.0";
-  const CACHE_KEY = "asmrFilterV24Cache";
-  const STATUS_KEY = "asmrFilterV24Status";
-  const HIDDEN_ATTR = "data-asmrf-v24-hidden";
+  const VERSION = "2.4.1";
+  const CACHE_KEY = "asmrFilterV241Cache";
+  const STATUS_KEY = "asmrFilterV241Status";
+  const HIDDEN_ATTR = "data-asmrf-v241-hidden";
   const TTL_MS = 10 * 60 * 1000;
   const PROGRESS_FILTERS = ["listening", "listened", "replay", "postponed"];
   const PAGE_SIZE_CANDIDATES = [100, 50, 20, 10];
   const WORK_LINK_SELECTOR = 'a[href*="/work/"]';
-  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:false, hidePlaylistWorks:true, blockPlaylistId:""};
+  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hidePlaylistWorks:true, blockPlaylistId:""};
 
   let settings = {...DEFAULTS};
   let apiHost = getApiHostForCurrentSite();
   let blockedIds = new Set();
-  let blockedRjs = new Set();
   let currentCache = null;
   let refreshPromise = null;
   let scanTimer = 0;
@@ -30,7 +29,7 @@
   const API_MAX_CONCURRENT = 4;
   let apiActiveRequests = 0;
   const apiRequestQueue = [];
-  let stats = {accountWorks:0, rated:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, scanned:0, hidden:0, rjCount:0};
+  let stats = {accountWorks:0, rated:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, scanned:0, hidden:0};
   let status = {message:"启动中…", error:"", stats, updatedAt:0};
 
   const log = (...args) => console.debug(`[ASMR Filter v${VERSION}]`, ...args);
@@ -257,24 +256,6 @@
     return /^\d+$/.test(text) ? String(Number(text)) : null;
   }
 
-  function normalizeRj(prefix, digits) {
-    const n = Number(digits);
-    if (!Number.isSafeInteger(n) || n <= 0) return null;
-    const width = n < 1000000 ? 6 : n <= 100000000 ? 8 : String(n).length;
-    return `${prefix.toUpperCase()}${String(n).padStart(width, '0')}`;
-  }
-
-  function parseRj(value) {
-    if (value === null || value === undefined) return null;
-    const match = String(value).toUpperCase().match(/(?:^|[^A-Z0-9])(RJ|VJ|BJ)[\s*_ -]?(\d{4,})(?!\d)/);
-    return match ? normalizeRj(match[1], match[2]) : null;
-  }
-
-  function rjNumericId(code) {
-    const match = String(code || '').match(/^(?:RJ|VJ|BJ)(\d+)$/);
-    return match ? numericId(match[1]) : null;
-  }
-
   function unwrapReviewWork(item) {
     let value = item;
     for (let i=0; i<4; i++) {
@@ -291,23 +272,6 @@
     return numericId(raw);
   }
 
-
-  function getSourceRj(item) {
-    const work = unwrapReviewWork(item);
-    const raw = work?.source_id ?? work?.sourceId ?? work?.sourceID ??
-      item?.source_id ?? item?.sourceId ?? item?.sourceID;
-    const fromValue = parseRj(raw) || parseRj(
-      work?.source_url ?? work?.sourceUrl ?? item?.source_url ?? item?.sourceUrl
-    );
-    if (fromValue) return fromValue;
-    const type = String(
-      work?.source_type ?? work?.sourceType ?? item?.source_type ?? item?.sourceType ?? ''
-    ).toUpperCase();
-    if (raw !== null && raw !== undefined && /^\d+$/.test(String(raw)) && ['RJ','VJ','BJ'].includes(type)) {
-      return normalizeRj(type, raw);
-    }
-    return parseRj(work?.title ?? work?.name ?? item?.title ?? item?.name);
-  }
 
   function reviewProgress(item) {
     const work = unwrapReviewWork(item);

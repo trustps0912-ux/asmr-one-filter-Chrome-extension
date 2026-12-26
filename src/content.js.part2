@@ -1,13 +1,10 @@
   function collectRows(rows) {
     const ids = new Set();
-    const rjs = new Set();
     for (const row of rows || []) {
       const id = getWorkId(row);
-      const rj = getSourceRj(row);
       if (id) ids.add(id);
-      if (rj) rjs.add(rj);
     }
-    return {ids:[...ids], rjs:[...rjs], count:ids.size};
+    return {ids:[...ids], count:ids.size};
   }
 
   async function fetchPlaylistWorks(playlistId) {
@@ -36,7 +33,6 @@
   function rebuildBlockedSets() {
     const filters = currentCache?.filters;
     const ids = new Set();
-    const rjs = new Set();
     const enabled = [
       ['rated', settings.hideRated],
       ['listening', settings.hideListening],
@@ -48,13 +44,8 @@
     for (const [name, isEnabled] of enabled) {
       if (!isEnabled || !filters?.[name]) continue;
       for (const id of filters[name].ids || []) ids.add(numericId(id));
-      if (settings.hideSameRj) {
-        for (const rj of filters[name].rjs || []) rjs.add(parseRj(rj));
-      }
     }
     blockedIds = new Set([...ids].filter(Boolean));
-    blockedRjs = new Set([...rjs].filter(Boolean));
-    stats.rjCount = blockedRjs.size;
   }
 
   async function loadCompleteAccountLists() {
@@ -137,7 +128,7 @@
 
   function createCache(data, token) {
     return {
-      version:7,
+      version:8,
       account:accountKey(token),
       timestamp:Date.now(),
       filters:data.filters,
@@ -155,8 +146,8 @@
   function applyCache(cache) {
     const token = getToken();
     const required = ['rated','listening','listened','replay','postponed','playlist'];
-    if (!cache || cache.version !== 7 || !cache.filters ||
-        !required.every(key => Array.isArray(cache.filters[key]?.ids) && Array.isArray(cache.filters[key]?.rjs)) ||
+    if (!cache || cache.version !== 8 || !cache.filters ||
+        !required.every(key => Array.isArray(cache.filters[key]?.ids)) ||
         !token || cache.account !== accountKey(token)) return false;
 
     currentCache = cache;
