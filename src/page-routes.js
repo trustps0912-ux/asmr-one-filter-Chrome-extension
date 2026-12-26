@@ -2,7 +2,10 @@
   "use strict";
   function isFilterableWorksPage(locationLike) {
     const path = String(locationLike?.pathname || "").toLowerCase().replace(/\/+$/, "") || "/";
-    return path === "/works";
+    if (path !== "/works") return false;
+    let filter = "";
+    try { filter = new URLSearchParams(locationLike?.search || "").get("filter")?.toLowerCase() || ""; } catch (_) {}
+    return !["marked","rated","listening","listened","replay","postponed"].includes(filter);
   }
   function isLibraryManagementPage(locationLike) {
     const path = String(locationLike?.pathname || "").toLowerCase().replace(/\/+$/, "");
