@@ -22,7 +22,7 @@ jobs:
           KEEP_TAG: v2.5.3
           KEEP_ASSET: asmrone-filter-v2.5.3-universal.zip
           KEEP_SIZE: "38975"
-          KEEP_DIGEST: sha256:a17db43984bd695c89218aefa982d49d2d0ca52e3359b0e632858ec8d81cf4c
+          KEEP_DIGEST: sha256:a17db43984bd695c89218aefa982d49d2d0ca52e3359b0e632858ec8d81cf4c4
         run: |
           set -euo pipefail
           release_json="$(gh api "repos/$REPOSITORY/releases/tags/$KEEP_TAG")"
