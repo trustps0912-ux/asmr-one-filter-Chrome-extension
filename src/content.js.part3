@@ -199,17 +199,19 @@
       publishStatus();
       return;
     }
-    const retryWindow = currentCache?.complete ? TTL_MS : 60 * 1000;
-    if (!force && currentCache && Date.now()-currentCache.timestamp < retryWindow) return;
+    if (!force && currentCache && Date.now()-currentCache.timestamp < TTL_MS) return;
+    if (!force && lastRefreshAttemptAt && Date.now()-lastRefreshAttemptAt < 60 * 1000) return;
 
+    lastRefreshAttemptAt = Date.now();
+    const showPageProgress = isFilterableWorksPage();
     refreshPromise = (async()=>{
       status.error='';
-      startPageLoading(tr("loadingTitle"), tr("loadingDetail"));
+      if (showPageProgress) startPageLoading(tr("loadingTitle"), tr("loadingDetail"));
       try {
         const data = await loadCompleteAccountLists();
         const cache = createCache(data, token);
         await chrome.storage.local.set({[CACHE_KEY]:cache});
-        finishLoadingAfterScan = true;
+        finishLoadingAfterScan = showPageProgress;
         applyCache(cache);
         status.message = tr("statusUpdated").replace("{count}", String(cache.total));
         if (data.errors.length) status.error = data.errors.join('\\n');
@@ -223,7 +225,7 @@
       } catch (error) {
         status.error = String(error?.message || error);
         status.message = blockedIds.size ? '网络更新失败，继续使用上次缓存' : '账号名单读取失败';
-        finishLoadingAfterScan = true;
+        finishLoadingAfterScan = showPageProgress;
         updatePageLoading(
           tr("loadingFailed"),
           tr("loadingFoot"),
