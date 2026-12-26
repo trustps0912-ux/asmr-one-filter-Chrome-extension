@@ -23,6 +23,7 @@
   let manualAllowedIds = new Set();
   let manualRulesLoaded = false;
   let manualRulesAccount = "guest";
+  let manualRulesByAccount = {};
   let uiLanguage = "en";
   let currentCache = null;
   let refreshPromise = null;

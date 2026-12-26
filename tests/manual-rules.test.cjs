@@ -46,3 +46,18 @@ test("turning off personal overrides does not erase saved rules", () => {
   assert.equal(blocks.has("400"), true);
   assert.equal(allows.has("401"), true);
 });
+
+test("personal rules remain separated by account when switching accounts", () => {
+  const accountA = Rules.updateAccountRules({}, "account-a", new Set(["11"]), new Set(["12"]), 100);
+  const accountB = Rules.updateAccountRules(accountA, "account-b", new Set(["21"]), new Set(["22"]), 200);
+  assert.deepEqual([...Rules.accountRules(accountB, "account-a").blocked], ["11"]);
+  assert.deepEqual([...Rules.accountRules(accountB, "account-a").allowed], ["12"]);
+  assert.deepEqual([...Rules.accountRules(accountB, "account-b").blocked], ["21"]);
+  assert.deepEqual([...Rules.accountRules(accountB, "account-b").allowed], ["22"]);
+});
+
+test("an account without saved rules starts with empty personal sets", () => {
+  const rules = Rules.accountRules({"account-a":{blocked:["1"],allowed:["2"]}}, "account-b");
+  assert.equal(rules.blocked.size, 0);
+  assert.equal(rules.allowed.size, 0);
+});

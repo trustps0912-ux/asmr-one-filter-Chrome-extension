@@ -97,28 +97,34 @@
     return token ? accountKey(token) : "guest";
   }
 
+  function activateManualRulesForAccount(account) {
+    manualRulesAccount = account || "guest";
+    const saved = globalThis.ASMRFilterRules?.accountRules(manualRulesByAccount, manualRulesAccount) || {blocked:new Set(),allowed:new Set()};
+    manualBlockedIds = saved.blocked;
+    manualAllowedIds = saved.allowed;
+    manualRulesLoaded = true;
+  }
+
   async function loadManualRules() {
-    manualRulesAccount = currentManualAccount();
     const stored = await chrome.storage.local.get(MANUAL_RULES_KEY);
     const saved = stored?.[MANUAL_RULES_KEY];
-    if (saved && saved.account === manualRulesAccount) {
-      manualBlockedIds = new Set((saved.blocked || []).map(numericId).filter(Boolean));
-      manualAllowedIds = new Set((saved.allowed || []).map(numericId).filter(Boolean));
-    } else {
-      manualBlockedIds = new Set();
-      manualAllowedIds = new Set();
-    }
-    manualRulesLoaded = true;
+    manualRulesByAccount = saved?.accounts && typeof saved.accounts === "object" ? saved.accounts : {};
+    activateManualRulesForAccount(currentManualAccount());
     rebuildBlockedSets();
   }
 
   async function saveManualRules() {
+    manualRulesByAccount = globalThis.ASMRFilterRules?.updateAccountRules(
+      manualRulesByAccount,
+      manualRulesAccount,
+      manualBlockedIds,
+      manualAllowedIds,
+      Date.now()
+    ) || manualRulesByAccount;
     await chrome.storage.local.set({
       [MANUAL_RULES_KEY]: {
-        account:manualRulesAccount,
-        blocked:[...manualBlockedIds],
-        allowed:[...manualAllowedIds],
-        updatedAt:Date.now()
+        version:1,
+        accounts:manualRulesByAccount
       }
     });
     rebuildBlockedSets();
@@ -442,6 +448,14 @@
       if (location.href !== previousAddress) {
         previousAddress = location.href;
         queueScan();
+      }
+      const activeAccount = currentManualAccount();
+      if (activeAccount !== manualRulesAccount) {
+        currentCache = null;
+        activateManualRulesForAccount(activeAccount);
+        rebuildBlockedSets();
+        queueScan();
+        refreshNow(true);
       }
     }, 700);
     chrome.storage.onChanged.addListener((changes,area)=>{

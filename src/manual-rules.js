@@ -28,5 +28,24 @@
     else blocked.add(id);
     return {manualBlockedIds:blocked, manualAllowedIds:allowed};
   }
-  globalThis.ASMRFilterRules = Object.freeze({effectiveBlockedIds, cardState, toggle});
+
+  function accountRules(accounts, accountId) {
+    const saved = accounts?.[accountId] || {};
+    return {
+      blocked:toSet(saved.blocked),
+      allowed:toSet(saved.allowed)
+    };
+  }
+
+  function updateAccountRules(accounts, accountId, manualBlockedIds, manualAllowedIds, updatedAt = Date.now()) {
+    return {
+      ...(accounts || {}),
+      [accountId]: {
+        blocked:[...manualBlockedIds],
+        allowed:[...manualAllowedIds],
+        updatedAt
+      }
+    };
+  }
+  globalThis.ASMRFilterRules = Object.freeze({effectiveBlockedIds, cardState, toggle, accountRules, updateAccountRules});
 })();
