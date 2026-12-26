@@ -7,18 +7,13 @@ on:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
-      release_version:
-        description: "Version to release (without leading v)"
-        required: true
-        default: "2.5.0"
-        type: string
       create_github_release:
-        description: "Create a GitHub Release from this commit"
+        description: "Create a GitHub Release from the current main commit"
         required: true
         default: false
         type: boolean
       publish_chrome_store:
-        description: "Upload and submit the package to the Chrome Web Store (requires configured secrets and an existing Store item)"
+        description: "Upload and submit to the Chrome Web Store (requires configured secrets and an existing Store item)"
         required: true
         default: false
         type: boolean
@@ -29,6 +24,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -40,13 +37,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Read extension version
+        id: meta
+        run: |
+          VERSION=$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8"))["version"])')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match manifest version v$VERSION."
+            exit 1
+          fi
       - name: Build and validate the universal package
         run: python build.py
       - name: Upload universal ZIP artifact
         uses: actions/upload-artifact@v4
         with:
           name: asmrone-filter-universal
-          path: dist/asmrone-filter-v2.5.0-universal.zip
+          path: dist/asmrone-filter-v${{ steps.meta.outputs.version }}-universal.zip
           if-no-files-found: error
 
   github-release:
@@ -54,24 +60,23 @@ jobs:
     if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && inputs.create_github_release)
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Rebuild validated universal package
-        run: |
-          python -m pip install --upgrade pip
-          python build.py
+      - name: Download the validated universal package
+        uses: actions/download-artifact@v4
+        with:
+          name: asmrone-filter-universal
+          path: dist
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'push' && github.ref_name || format('v{0}', inputs.release_version) }}
+          tag_name: ${{ github.event_name == 'push' && github.ref_name || format('v{0}', needs.build.outputs.version) }}
           target_commitish: ${{ github.sha }}
-          name: ASMR.one Work Filter ${{ github.event_name == 'push' && github.ref_name || format('v{0}', inputs.release_version) }}
+          name: ASMR.one Work Filter v${{ needs.build.outputs.version }}
           body: |
             One universal Chrome / Edge package with built-in Simplified Chinese, English, Japanese, and Korean.
             The popup detects the browser language and also supports a manual language preference.
-            Restores the v2.4.0 filtering pipeline and adds account-local one-click block / allow overrides
-            on Favorites, personal progress, and playlist pages.
-          files: dist/asmrone-filter-v2.5.0-universal.zip
+            The v2.4.0 filtering baseline is retained, with account-local one-click block / allow overrides
+            on Favorites, personal progress, Marked, and playlist pages.
+          files: dist/asmrone-filter-v${{ needs.build.outputs.version }}-universal.zip
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: true
@@ -81,10 +86,11 @@ jobs:
     if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && vars.CWS_AUTO_PUBLISH == 'true') || (github.event_name == 'workflow_dispatch' && inputs.publish_chrome_store)
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Rebuild universal package
-        run: python build.py
+      - name: Download the validated universal package
+        uses: actions/download-artifact@v4
+        with:
+          name: asmrone-filter-universal
+          path: dist
       - name: Upload and submit to Chrome Web Store
         env:
           CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
@@ -92,6 +98,7 @@ jobs:
           CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          EXTENSION_VERSION: ${{ needs.build.outputs.version }}
         run: |
           set -euo pipefail
           for name in CWS_CLIENT_ID CWS_CLIENT_SECRET CWS_REFRESH_TOKEN CWS_PUBLISHER_ID CWS_EXTENSION_ID; do
@@ -106,7 +113,7 @@ jobs:
           ACCESS_TOKEN=$(echo "$TOKEN_JSON" | jq -r '.access_token')
           test -n "$ACCESS_TOKEN" && test "$ACCESS_TOKEN" != "null"
 
-          ZIP="dist/asmrone-filter-v2.5.0-universal.zip"
+          ZIP="dist/asmrone-filter-v$EXTENSION_VERSION-universal.zip"
           ITEM_URL="https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
           UPLOAD_URL="https://chromewebstore.googleapis.com/upload/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:upload"
           STATUS_URL="$ITEM_URL:fetchStatus"
@@ -124,5 +131,11 @@ jobs:
           if [ "$STATE" != "SUCCESS" ]; then cat upload.json; echo "Upload polling timed out."; exit 1; fi
 
           curl -fsS -X POST -H "Authorization: Bearer $ACCESS_TOKEN" "$PUBLISH_URL" -o publish.json
+          echo "Publish response:"
           cat publish.json
-          echo "Submitted to Chrome Web Store review. This does not mean the listing is live yet."
+          echo
+          echo "Review status:"
+          curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$STATUS_URL" -o review-status.json
+          cat review-status.json
+          echo
+          echo "Submitted for review. Store approval and live availability are separate."

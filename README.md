@@ -41,6 +41,8 @@ Rated、Listening、Listened、Replay、Postponed 独立开关；可选 RJ/VJ/BJ
 
 ## 一键发布
 
+Chrome Web Store 的首次上架、OAuth 授权和一键发布配置详见 [Chrome Web Store 发布配置指南](docs/chrome-web-store-setup.md)。
+
 - **GitHub Release**：合并到 main 后，在 Actions 中运行“Build and publish the universal extension”，即可构建并创建 Release；也可以推送 vX.Y.Z 标签触发。
 - **Chrome Web Store**：首次上架必须先在 Developer Dashboard 手动创建并上传初始版本。之后可在 GitHub 仓库配置 CWS_CLIENT_ID、CWS_CLIENT_SECRET、CWS_REFRESH_TOKEN、CWS_PUBLISHER_ID、CWS_EXTENSION_ID 等 Actions secrets，再使用同一工作流上传并提交审核。
 - Web Store 上传成功不等于审核通过或已经上架。审核状态仍以 Chrome Web Store Dashboard 为准。

@@ -28,6 +28,8 @@ Favorites, personal progress, Marked, and playlist pages stay visible so each ca
 
 ## One-click publishing
 
+See [Chrome Web Store publishing setup](docs/chrome-web-store-setup.md) for first-upload requirements and OAuth / GitHub Actions configuration.
+
 - **GitHub Release**: after merging to main, run Build and publish the universal extension in GitHub Actions, or push a vX.Y.Z tag.
 - **Chrome Web Store**: the first upload must be created manually in the Developer Dashboard. For subsequent uploads, configure the repository Actions secrets CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN, CWS_PUBLISHER_ID, and CWS_EXTENSION_ID, then run the workflow with Chrome Web Store publishing enabled.
 - An upload submitted for review is not automatically approved or live. Check the Web Store Dashboard for review status.
