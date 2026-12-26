@@ -174,7 +174,7 @@
       playlistLoadingTitle:"차단 재생목록 읽는 중",
       playlistProgress:"전체 {total}개 중 {loaded}개를 읽었습니다.",
       playlistProgressPage:"{page}페이지까지 {loaded}개를 읽었습니다.",
-      playlistDone:"재생목록을 읽었습니다: {count}개."
+      playlistDone:"재생목록을 읽었습니다: {count}개.",
       loadingPartial:"일부 계정 기록을 읽지 못했습니다",
       loadingDone:"필터 목록 읽기 완료",
       loadingApplying:"선택한 필터를 적용하는 중…",
