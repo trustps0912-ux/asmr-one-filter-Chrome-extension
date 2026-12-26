@@ -1,4 +1,4 @@
-# ASMR.one Work Filter v2.5.0
+# ASMR.one Work Filter v2.5.1
 
 以 v2.4.0 篩選核心為基礎的 Chrome / Edge Manifest V3 擴充功能。
 

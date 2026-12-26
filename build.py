@@ -10,7 +10,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 SOURCE_PARTS = (
     ROOT / "src" / "content.js.part1",
     ROOT / "src" / "content.js.part2",
