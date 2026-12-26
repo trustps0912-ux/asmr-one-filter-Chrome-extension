@@ -51,7 +51,7 @@
     .langs { display:flex; gap:5px; padding:5px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.035); }
     .lang-btn {
       border:0; border-radius:9px; padding:7px 9px; background:transparent; color:var(--muted);
-      font:600 12px/1.2 inherit; cursor:pointer;
+      font:600 12px/1.2 ui-sans-serif, system-ui, sans-serif; cursor:pointer;
     }
     .lang-btn[aria-pressed="true"] { color:#171326; background:var(--accent); }
     .hero { padding:92px 0 72px; }
@@ -366,6 +366,8 @@
     const RELEASE_BASE = "https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/";
 
     function detectLanguage() {
+      const requested = new URLSearchParams(window.location.search).get("lang");
+      if (LANGS.includes(requested)) return requested;
       try {
         const saved = localStorage.getItem("asmr-one-filter-language");
         if (LANGS.includes(saved)) return saved;
@@ -409,6 +411,9 @@
       btn.addEventListener("click", () => {
         const lang = btn.dataset.lang;
         try { localStorage.setItem("asmr-one-filter-language", lang); } catch (_) {}
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url);
         render(lang);
       });
     });
