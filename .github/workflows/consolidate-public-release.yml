@@ -68,11 +68,12 @@ jobs:
             gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$name"
           done < <(gh api --paginate "repos/$REPOSITORY/branches?per_page=100" --jq '.[].name')
 
+          artifact_ids="$(gh api --paginate "repos/$REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[].id')"
           while IFS= read -r artifact_id; do
             [ -z "$artifact_id" ] && continue
             echo "Deleting obsolete Actions artifact $artifact_id"
             gh api --method DELETE "repos/$REPOSITORY/actions/artifacts/$artifact_id"
-          done < <(gh api --paginate "repos/$REPOSITORY/actions/artifacts?per_page=100" --jq '.[].id')
+          done <<< "$artifact_ids"
 
       - name: Verify only v2.5.3 remains and remove this one-time workflow
         env:
