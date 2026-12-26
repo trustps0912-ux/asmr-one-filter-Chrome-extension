@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10101b">
-  <meta name="description" content="ASMR.one Work Filter — choose independent account filters and optional RJ/VJ/BJ edition matching.">
+  <meta name="description" content="ASMR.one Work Filter — exact work-ID filtering with protected Favorites and playlist management pages.">
   <title>ASMR.one Work Filter</title>
 
     <!-- Google Search Console Verification -->
@@ -117,6 +117,16 @@
     .card h3 { margin:15px 0 6px; font-size:17px; }
     .card p { color:var(--muted); margin:0; font-size:14px; }
     .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; counter-reset:step; }
+    .checklist-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .check-item { display:flex; gap:13px; align-items:flex-start; padding:18px 20px; border:1px solid var(--line); border-radius:16px; background:var(--panel); }
+    .check-mark { display:grid; place-items:center; flex:0 0 26px; width:26px; height:26px; border-radius:9px; color:#171326; background:var(--accent); font-weight:900; }
+    .check-item h3 { margin:0 0 4px; font-size:15px; }
+    .check-item p { margin:0; color:var(--muted); font-size:13px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .faq-card { padding:21px; border:1px solid var(--line); border-radius:17px; background:var(--panel); }
+    .faq-card h3 { margin:0 0 7px; font-size:16px; }
+    .faq-card p { margin:0; color:var(--muted); font-size:14px; }
+
     .step { position:relative; padding:24px; border:1px solid var(--line); border-radius:19px; background:var(--panel); }
     .step::before { counter-increment:step; content:"0" counter(step); color:var(--accent); font-weight:850; font-size:13px; letter-spacing:.08em; }
     .step h3 { margin:11px 0 7px; font-size:17px; }
@@ -146,7 +156,7 @@
       .hero { padding:64px 0 42px; }
       .lead { font-size:16px; }
       section { padding:45px 0; }
-      .cards,.steps { grid-template-columns:1fr; }
+      .cards,.steps,.checklist-grid,.faq-grid { grid-template-columns:1fr; }
       .extension-preview { padding:14px; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .btn { transition:none; } }
@@ -162,6 +172,8 @@
         <nav class="nav-links" aria-label="Main navigation">
           <a href="#features" data-i18n="navFeatures">Features</a>
           <a href="#install" data-i18n="navInstall">Install</a>
+          <a href="#checklist" data-i18n="navChecklist">Checklist</a>
+          <a href="#faq" data-i18n="navFaq">FAQ</a>
           <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
         </nav>
         <div class="langs" role="group" aria-label="Choose language">
@@ -178,17 +190,17 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">VERSION 2.4.0 · CHROME / EDGE</span></div>
+          <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">VERSION 2.4.1 · CHROME / EDGE</span></div>
           <h1><span data-i18n="heroLine1">Keep your library</span><br><span class="gradient" data-i18n="heroLine2">free of repeats.</span></h1>
           <p class="lead" data-i18n="heroDesc">A lightweight ASMR.one extension that hides works with rating or progress records in your account history.</p>
           <div class="actions">
-            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-en.zip" data-i18n="download">Download extension</a>
+            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.1-en.zip" data-i18n="download">Download extension</a>
             <a class="btn secondary" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension" data-i18n="source">View source on GitHub</a>
           </div>
           <p class="compat" data-i18n="compat">For Chrome and Microsoft Edge · Manifest V3 · Free and open source</p>
         </div>
         <div class="extension-preview" aria-hidden="true">
-          <div class="extension-header"><strong>ASMR.one Work Filter</strong><span class="extension-version">v2.4.0</span></div>
+          <div class="extension-header"><strong>ASMR.one Work Filter</strong><span class="extension-version">v2.4.1</span></div>
           <div class="ext-section">
             <h3 data-i18n="previewFilterTitle">Choose which account records to hide</h3>
             <div class="ext-options">
@@ -198,8 +210,7 @@
               <label><input type="checkbox" checked disabled><span data-i18n="previewReplayLabel">Replay</span></label>
               <label><input type="checkbox" checked disabled><span data-i18n="previewPostponedLabel">Postponed</span></label>
             </div>
-            <label class="ext-toggle ext-rj"><input type="checkbox" disabled><span data-i18n="previewRjLabel">Also hide matching RJ/VJ/BJ editions</span></label>
-            <p class="ext-copy" data-i18n="previewRjNote">Optional and off by default. Source matching is separate from exact work-ID matching.</p>
+            <p class="ext-copy" data-i18n="previewExactIdNote">Only exact numeric work IDs are matched. RJ/VJ/BJ source numbers never hide other editions.</p>
           </div>
           <div class="ext-section">
             <h3 data-i18n="previewPlaylistTitle">Marked workaround: custom blacklist playlist</h3>
@@ -247,6 +258,28 @@
       </div>
     </section>
 
+    <section id="checklist">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker" data-i18n="checklistKicker">QUICK CHECKLIST</div>
+          <h2 data-i18n="checklistTitle">A few checks before filtering.</h2>
+          <p class="section-desc" data-i18n="checklistDesc">Use this short checklist to keep filtering predictable and library management safe.</p>
+        </div>
+        <div class="checklist-grid" id="checklistItems"></div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker" data-i18n="faqKicker">FAQ</div>
+          <h2 data-i18n="faqTitle">Common questions, clear answers.</h2>
+          <p class="section-desc" data-i18n="faqDesc">How exact matching works, which pages are protected, and what the extension does not change.</p>
+        </div>
+        <div class="faq-grid" id="faqCards"></div>
+      </div>
+    </section>
+
     <section id="privacy">
       <div class="wrap">
         <div class="notice">
@@ -275,10 +308,10 @@
     const COPY = {
       "zh-CN": {
         title:"ASMR.one Work Filter — 过滤已听作品",
-        navFeatures:"功能", navInstall:"安装", navPrivacy:"隐私",
-        eyebrow:"版本 2.4.0 · CHROME / EDGE",
+        navFeatures:"功能", navInstall:"安装", navPrivacy:"隐私", navChecklist:"使用清单", navFaq:"常见问题",
+        eyebrow:"版本 2.4.1 · CHROME / EDGE",
         heroLine1:"让作品列表", heroLine2:"不再重复。",
-        heroDesc:"一款轻量的 ASMR.one 作品过滤扩展。评分、四种收听进度可分别勾选；RJ/VJ/BJ 同源版本联动为独立选项，默认关闭。",
+        heroDesc:"一款轻量的 ASMR.one 作品过滤扩展。评分和四种收听进度可分别勾选；收藏、播放列表及歌单详情页会自动暂停隐藏，方便管理。",
         download:"下载扩展", source:"在 GitHub 查看源码",
         compat:"适用于 Chrome 和 Microsoft Edge · Manifest V3 · 免费开源",
         previewAccountLabel:"隐藏所选账号记录",
@@ -291,19 +324,26 @@
         previewListenedLabel:"Listened · 已收听",
         previewReplayLabel:"Replay · 重听",
         previewPostponedLabel:"Postponed · 已搁置",
-        previewRjLabel:"同时隐藏相同 RJ/VJ/BJ 编号版本",
-        previewRjNote:"可选，默认关闭。同源编号匹配与作品 ID 精确匹配完全分开。",
+        previewExactIdNote:"只按数字作品 ID 精确匹配，不会因 RJ/VJ/BJ 编号相同而隐藏其他版本。",
         previewPlaylistLabel:"隐藏屏蔽歌单中的作品",
         previewRatedWorks:"已评分",
         previewStatusTitle:"运行状态", previewLoading:"读取本地缓存…", previewAccountWorks:"账号作品",
         previewPlaylistWorks:"歌单作品", previewHidden:"隐藏", previewRefresh:"强制更新名单",
-        previewScan:"仅重新扫描页面", previewNote:"五种账号记录可分别选择；同 RJ/VJ/BJ 编号联动为可选功能。Marked 通过专用歌单手动管理。",
+        previewScan:"仅重新扫描页面", previewNote:"只按完整的数字作品 ID 精确匹配；绝不按 RJ/VJ/BJ 来源编号联动隐藏其他版本。收藏和播放列表管理页面会自动暂停过滤。",
         previewTitle:"你的作品列表", previewPill:"过滤已启用", hidden:"已隐藏", matched:"已匹配", visible:"显示中",
+        checklistKicker:"使用检查清单",
+        checklistTitle:"开始过滤前，先确认这几项。",
+        checklistDesc:"按照清单设置，减少误隐藏，也方便管理收藏和歌单。",
+        checklist:[["先登录 ASMR.one","确保当前浏览器已登录，再打开 Works 作品列表。扩展使用现有登录会话读取记录。"],["按需选择五类过滤","Rated、Listening、Listened、Replay、Postponed 各有独立开关；关闭某项不会影响其他项。"],["单独管理 Marked","创建专用空歌单，把需要过滤的作品手动加入，再填写歌单链接或 ID 并启用歌单过滤。"],["编辑收藏或歌单时无需关闭扩展","进入收藏、播放列表或歌单详情页即可自动暂停隐藏；返回 Works 页面后恢复过滤。"],["遇到记录更新时刷新名单","使用弹窗中的“强制更新名单”重新读取账号记录，再重新扫描当前作品页。"]],
+        faqKicker:"FAQ",
+        faqTitle:"常见问题，一次说清。",
+        faqDesc:"了解精确匹配规则、受保护的管理页面，以及扩展不会做的事情。",
+        faqs:[["收藏和播放列表页面会隐藏作品吗？","不会。进入收藏页、播放列表管理页或歌单详情页时，扩展会暂停过滤并恢复被隐藏的卡片，方便编辑和整理。"],["为什么同 RJ 号的其他作品不再一起隐藏？","新版本只匹配账号记录或屏蔽歌单中的精确作品 ID。RJ/VJ/BJ 是来源编号，不再用于推断或隐藏其他作品。"],["哪些作品会被隐藏？","只有作品自身的数字 ID 出现在已启用的账号状态记录或自定义屏蔽歌单中时，才会被隐藏。"],["扩展会修改我的收藏或播放列表吗？","不会自动修改。扩展只读取你指定的屏蔽歌单；向歌单导出记录仍是需要你手动点击并确认的操作。"],["Marked 状态要怎么过滤？","Marked 不会被当作独立状态自动读取。你可以把需要屏蔽的作品手动加入专用歌单，再启用歌单过滤。"],["扩展会获取我的 ASMR.one 密码吗？","不会索取或保存密码。扩展在浏览器中使用已登录会话读取账号记录，设置和缓存保存在本地。"]],
         featuresKicker:"功能介绍", featuresTitle:"每个条件由你决定。",
-        featuresDesc:"把评分、收听进度、同源版本和自定义屏蔽歌单分开控制，避免不需要的作品被连带隐藏。",
+        featuresDesc:"按作品 ID 精确过滤账号记录和自定义屏蔽歌单；收藏与播放列表管理页面不会被隐藏。",
         features:[
           ["☑","五种记录独立过滤","Rated、Listening、Listened、Replay、Postponed 分别提供开关；Marked 不会混入自动状态筛选。"],
-          ["↔","可选 RJ 同源联动","独立控制是否隐藏相同 RJ/VJ/BJ 来源编号的其他版本；默认关闭，并与作品 ID 精确匹配分离。"],
+          ["◎","精确作品 ID 匹配","按作品 ID 精确过滤账号记录和自定义屏蔽歌单；收藏与播放列表管理页面不会被隐藏。"],
           ["☷","Marked 专用屏蔽歌单","将需要屏蔽的 Marked 作品手动放入专用播放列表，再单独勾选歌单过滤。"],
           ["◷","明显的加载进度","读取账号记录和歌单时在网页顶部显示进度；应用完成后完全移除，不留下占位。"],
           ["⌂","本地隐私与缓存","设置和过滤缓存保存在浏览器本地；扩展不会索取或保存 ASMR.one 密码。"]
@@ -322,10 +362,10 @@
       },
       "en": {
         title:"ASMR.one Work Filter — Hide listened works",
-        navFeatures:"Features", navInstall:"Install", navPrivacy:"Privacy",
-        eyebrow:"VERSION 2.4.0 · CHROME / EDGE",
+        navFeatures:"Features", navInstall:"Install", navPrivacy:"Privacy", navChecklist:"Checklist", navFaq:"FAQ",
+        eyebrow:"VERSION 2.4.1 · CHROME / EDGE",
         heroLine1:"Keep your library", heroLine2:"free of repeats.",
-        heroDesc:"A lightweight ASMR.one filter with separate switches for ratings and listening states. Optional RJ/VJ/BJ edition matching is independent and off by default.",
+        heroDesc:"A lightweight ASMR.one filter with independent switches for ratings and listening states. Filtering automatically pauses on Favorites, Playlists, and playlist detail pages so you can manage them safely.",
         download:"Download extension", source:"View source on GitHub",
         compat:"For Chrome and Microsoft Edge · Manifest V3 · Free and open source",
         previewAccountLabel:"Hide selected account records",
@@ -338,19 +378,26 @@
         previewListenedLabel:"Listened",
         previewReplayLabel:"Replay",
         previewPostponedLabel:"Postponed",
-        previewRjLabel:"Also hide matching RJ/VJ/BJ editions",
-        previewRjNote:"Optional and off by default. Source-code matching is separate from exact work-ID matching.",
+        previewExactIdNote:"Only exact numeric work IDs are matched. RJ/VJ/BJ source numbers never hide other editions.",
         previewPlaylistLabel:"Hide works in the blacklist playlist",
         previewRatedWorks:"Rated",
         previewStatusTitle:"Status", previewLoading:"Loading local cache…", previewAccountWorks:"Account works",
         previewPlaylistWorks:"Playlist works", previewHidden:"Hidden", previewRefresh:"Force refresh list",
-        previewScan:"Rescan page only", previewNote:"Five account filters are independent. Same-source edition matching is optional. Marked is managed manually through a dedicated playlist.",
+        previewScan:"Rescan page only", previewNote:"Only exact numeric work IDs are matched; RJ/VJ/BJ source codes never link editions. Filtering automatically pauses on Favorites and playlist management pages.",
         previewTitle:"Your works list", previewPill:"Filtering enabled", hidden:"Hidden", matched:"Matched", visible:"Visible",
+        checklistKicker:"QUICK CHECKLIST",
+        checklistTitle:"A few checks before filtering.",
+        checklistDesc:"Use this short checklist to keep filtering predictable and library management safe.",
+        checklist:[["Sign in to ASMR.one","Make sure you are signed in, then open the Works list. The extension uses your existing session to read account records."],["Choose the five filters you need","Rated, Listening, Listened, Replay, and Postponed have independent switches. Changing one does not affect the others."],["Manage Marked separately","Create a dedicated empty playlist, add the works manually, then enter its URL or ID and enable playlist filtering."],["Edit Favorites and playlists normally","Filtering pauses automatically on Favorites, Playlists, and playlist detail pages. It resumes when you return to Works pages."],["Refresh after account changes","Use Force refresh list in the popup to reload account records, then rescan the current Works page."]],
+        faqKicker:"FAQ",
+        faqTitle:"Common questions, clear answers.",
+        faqDesc:"Learn how exact matching works, which pages are protected, and what the extension will not change.",
+        faqs:[["Will Favorites or Playlists pages hide works?","No. Filtering pauses on Favorites, the Playlists manager, and playlist detail pages. Any cards hidden by the extension are restored so you can edit and organize them."],["Why are other works with the same RJ number no longer hidden?","The extension now matches only exact work IDs found in enabled account records or the blacklist playlist. RJ/VJ/BJ source codes are never used to infer or hide other works."],["Which works can be hidden?","A work is hidden only when its own numeric ID appears in an enabled account-status category or the selected blacklist playlist."],["Does the extension edit my Favorites or playlists?","No automatic edits are made. The extension only reads the playlist you configure. Exporting records into a playlist remains a manual action that requires your confirmation."],["How can I filter Marked works?","Marked is not fetched as a separate automatic status. Add the works you want to hide to a dedicated playlist, then enable playlist filtering."],["Does the extension collect my ASMR.one password?","No. It does not ask for or store your password. It uses your existing signed-in browser session to read account records, while settings and cache stay local."]],
         featuresKicker:"WHAT IT DOES", featuresTitle:"You decide what gets hidden.",
-        featuresDesc:"Control rating records, listening states, same-source editions, and a custom blacklist playlist separately.",
+        featuresDesc:"Filter account records and a custom blacklist by exact work ID. Favorites and playlist management pages are protected from hiding.",
         features:[
           ["☑","Five independent filters","Rated, Listening, Listened, Replay, and Postponed each have their own switch. Marked is not mixed into automatic status filtering."],
-          ["↔","Optional RJ edition matching","Choose whether to hide other works sharing an RJ/VJ/BJ source code. Off by default and separate from exact work-ID matching."],
+          ["◎","Exact work-ID matching","Filter account records and a custom blacklist by exact work ID. Favorites and playlist management pages are protected from hiding."],
           ["☷","A dedicated Marked workaround","Manually add Marked works to a dedicated playlist, then control playlist filtering with its own switch."],
           ["◷","Visible loading progress","A clear page-top indicator appears while account records and playlists load, then is removed without leaving a gap."],
           ["⌂","Local-first privacy","Settings and cache stay in your browser. Your ASMR.one password is never requested or stored."]
@@ -369,10 +416,10 @@
       },
       "ja": {
         title:"ASMR.one Work Filter — 再生済み作品を非表示",
-        navFeatures:"機能", navInstall:"インストール", navPrivacy:"プライバシー",
-        eyebrow:"バージョン 2.4.0 · CHROME / EDGE",
+        navFeatures:"機能", navInstall:"インストール", navPrivacy:"プライバシー", navChecklist:"チェックリスト", navFaq:"よくある質問",
+        eyebrow:"バージョン 2.4.1 · CHROME / EDGE",
         heroLine1:"作品一覧から", heroLine2:"重複をなくそう。",
-        heroDesc:"評価と再生進捗を個別に選択できる軽量な ASMR.one フィルターです。RJ/VJ/BJ の同一ソース別エディション連動は独立した任意機能で、初期設定はオフです。",
+        heroDesc:"評価と再生進捗を個別に選択できる軽量な ASMR.one フィルターです。お気に入り、プレイリスト管理、プレイリスト詳細では編集を妨げないよう自動的に非表示処理を停止します。",
         download:"拡張機能をダウンロード", source:"GitHub でソースを見る",
         compat:"Chrome / Microsoft Edge 対応 · Manifest V3 · 無料・オープンソース",
         previewAccountLabel:"選択したアカウント記録を非表示",
@@ -385,19 +432,26 @@
         previewListenedLabel:"Listened · 再生済み",
         previewReplayLabel:"Replay · リピート",
         previewPostponedLabel:"Postponed · 保留",
-        previewRjLabel:"同じ RJ/VJ/BJ 番号の別エディションも非表示",
-        previewRjNote:"任意機能で初期設定はオフです。ソース番号の照合は作品 ID の照合とは独立しています。",
+        previewExactIdNote:"数値の作品 ID の完全一致だけを使用します。RJ/VJ/BJ のソース番号で別エディションを非表示にすることはありません。",
         previewPlaylistLabel:"ブロックリスト内の作品を非表示",
         previewRatedWorks:"評価済み",
         previewStatusTitle:"動作状態", previewLoading:"ローカルキャッシュを読み込み中…", previewAccountWorks:"アカウント作品",
         previewPlaylistWorks:"プレイリスト作品", previewHidden:"非表示", previewRefresh:"リストを強制更新",
-        previewScan:"ページのみ再スキャン", previewNote:"5 種類のアカウント記録を個別に選択できます。同一 RJ/VJ/BJ 番号の連動は任意で、Marked は専用リストで管理します。",
+        previewScan:"ページのみ再スキャン", previewNote:"数値の作品 ID の完全一致のみを使用し、RJ/VJ/BJ 番号で別エディションを連動させません。お気に入りとプレイリスト管理では自動停止します。",
         previewTitle:"作品一覧", previewPill:"フィルター有効", hidden:"非表示", matched:"一致", visible:"表示",
+        checklistKicker:"利用チェックリスト",
+        checklistTitle:"フィルターを使う前に確認しましょう。",
+        checklistDesc:"このチェックリストで誤った非表示を防ぎ、ライブラリを安全に管理できます。",
+        checklist:[["ASMR.one にログイン","ログイン済みであることを確認し、Works の作品一覧を開きます。既存のログインセッションを利用します。"],["必要な 5 種類のフィルターを選択","Rated、Listening、Listened、Replay、Postponed は個別に切り替えられ、互いに影響しません。"],["Marked は個別に管理","専用の空プレイリストを作成し、作品を手動で追加してから URL または ID を入力し、フィルターを有効にします。"],["お気に入りやリストを通常どおり編集","お気に入り、プレイリスト、詳細ページでは自動停止し、Works に戻るとフィルターが再開します。"],["記録を更新したら再読み込み","ポップアップの「リストを強制更新」を使って記録を読み直し、Works ページを再スキャンします。"]],
+        faqKicker:"FAQ",
+        faqTitle:"よくある質問と回答",
+        faqDesc:"完全一致のルール、保護される管理ページ、拡張機能が変更しない内容を説明します。",
+        faqs:[["お気に入りやプレイリストのページで作品は非表示になりますか？","いいえ。お気に入り、プレイリスト管理、プレイリスト詳細ページではフィルターを停止し、拡張機能が隠したカードを元に戻すため、編集や整理ができます。"],["同じ RJ 番号の作品が一緒に非表示にならなくなったのはなぜですか？","有効なアカウント記録またはブロックリストにある作品 ID の完全一致だけを使用する仕様に変更しました。RJ/VJ/BJ 番号から別作品を推測して非表示にすることはありません。"],["どの作品が非表示になりますか？","作品自身の数値 ID が、有効にしたアカウント記録の状態または選択したブロックリストに含まれる場合のみ非表示になります。"],["お気に入りやプレイリストを自動編集しますか？","自動編集は行いません。指定したブロックリストを読み取るだけです。記録のエクスポートは、確認後に手動で実行する操作です。"],["Marked の作品をフィルターするには？","Marked は自動取得する独立状態ではありません。非表示にしたい作品を専用プレイリストに手動で追加し、プレイリストフィルターを有効にしてください。"],["ASMR.one のパスワードを取得しますか？","パスワードは要求・保存しません。ログイン済みブラウザーセッションを使って記録を読み取り、設定とキャッシュはローカルに保存します。"]],
         featuresKicker:"機能", featuresTitle:"非表示にする条件を自分で選ぶ。",
-        featuresDesc:"評価、再生進捗、同一ソースの別エディション、カスタムブロックリストを個別に制御できます。",
+        featuresDesc:"アカウント記録とカスタムブロックリストを作品 ID の完全一致で照合します。お気に入りやプレイリスト管理ページは非表示にしません。",
         features:[
           ["☑","5 種類の個別フィルター","Rated、Listening、Listened、Replay、Postponed をそれぞれ個別に設定できます。Marked は自動ステータスフィルターに含まれません。"],
-          ["↔","同一 RJ 番号の連動は任意","同じ RJ/VJ/BJ ソース番号の別エディションを非表示にするか選択できます。初期設定はオフで、作品 ID 照合とは独立しています。"],
+          ["◎","作品 ID の完全一致","アカウント記録とカスタムブロックリストを作品 ID の完全一致で照合します。お気に入りやプレイリスト管理ページは非表示にしません。"],
           ["☷","Marked 専用ブロックリスト","Marked の作品を専用プレイリストに手動で追加し、プレイリストフィルターを個別に有効化します。"],
           ["◷","読み込み進捗を表示","アカウント記録とリストの読み込み中はページ上部に進捗を表示し、完了後は余白を残さず削除します。"],
           ["⌂","ローカル中心のプライバシー","設定とキャッシュはブラウザー内に保存。ASMR.one のパスワードは要求・保存しません。"]
@@ -416,10 +470,10 @@
       },
       "ko": {
         title:"ASMR.one Work Filter — 이미 들은 작품 숨기기",
-        navFeatures:"기능", navInstall:"설치", navPrivacy:"개인정보",
-        eyebrow:"버전 2.4.0 · CHROME / EDGE",
+        navFeatures:"기능", navInstall:"설치", navPrivacy:"개인정보", navChecklist:"체크리스트", navFaq:"자주 묻는 질문",
+        eyebrow:"버전 2.4.1 · CHROME / EDGE",
         heroLine1:"작품 목록에서", heroLine2:"중복을 줄이세요.",
-        heroDesc:"평가와 재생 진행 상태를 개별적으로 선택하는 가벼운 ASMR.one 필터입니다. RJ/VJ/BJ 동일 소스 에디션 연동은 별도 옵션이며 기본값은 꺼짐입니다.",
+        heroDesc:"평가와 재생 상태를 개별적으로 선택하는 가벼운 ASMR.one 필터입니다. 즐겨찾기, 재생목록 관리 및 상세 페이지에서는 편집을 위해 숨기기 기능이 자동으로 중지됩니다.",
         download:"확장 프로그램 다운로드", source:"GitHub에서 소스 보기",
         compat:"Chrome 및 Microsoft Edge 지원 · Manifest V3 · 무료 오픈 소스",
         previewAccountLabel:"선택한 계정 기록 숨기기",
@@ -432,19 +486,26 @@
         previewListenedLabel:"Listened · 감상 완료",
         previewReplayLabel:"Replay · 다시 듣기",
         previewPostponedLabel:"Postponed · 보류",
-        previewRjLabel:"같은 RJ/VJ/BJ 번호의 다른 에디션도 숨기기",
-        previewRjNote:"선택 기능이며 기본값은 꺼짐입니다. 소스 번호 일치는 작품 ID 일치와 별개로 처리됩니다.",
+        previewExactIdNote:"숫자 작품 ID가 정확히 일치할 때만 필터링합니다. RJ/VJ/BJ 소스 번호로 다른 에디션을 함께 숨기지 않습니다.",
         previewPlaylistLabel:"차단 재생목록의 작품 숨기기",
         previewRatedWorks:"평가",
         previewStatusTitle:"작동 상태", previewLoading:"로컬 캐시 읽는 중…", previewAccountWorks:"계정 작품",
         previewPlaylistWorks:"재생목록 작품", previewHidden:"숨김", previewRefresh:"목록 강제 새로고침",
-        previewScan:"페이지 다시 스캔만", previewNote:"다섯 가지 계정 기록을 개별적으로 선택할 수 있습니다. 동일 소스 에디션 연동은 선택 사항이며 Marked는 전용 재생목록으로 관리합니다.",
+        previewScan:"페이지 다시 스캔만", previewNote:"숫자 작품 ID의 정확한 일치만 사용하며 RJ/VJ/BJ 번호로 다른 에디션을 연동하지 않습니다. 즐겨찾기와 재생목록 관리 페이지에서는 필터가 자동 중지됩니다.",
         previewTitle:"작품 목록", previewPill:"필터 사용 중", hidden:"숨김", matched:"일치", visible:"표시",
+        checklistKicker:"사용 체크리스트",
+        checklistTitle:"필터를 사용하기 전에 확인하세요.",
+        checklistDesc:"이 체크리스트를 통해 예기치 않은 숨김을 방지하고 라이브러리를 안전하게 관리하세요.",
+        checklist:[["ASMR.one 로그인","로그인 상태를 확인한 후 Works 작품 목록을 여세요. 기존 로그인 세션을 사용해 기록을 읽습니다."],["필요한 다섯 필터 선택","Rated, Listening, Listened, Replay, Postponed는 각각 독립적으로 켜고 끌 수 있습니다."],["Marked 별도 관리","전용 빈 재생목록을 만들고 작품을 직접 추가한 다음 URL 또는 ID를 입력하고 재생목록 필터를 켜세요."],["즐겨찾기와 재생목록 편집은 그대로","즐겨찾기, 재생목록 관리 및 상세 페이지에서는 필터가 자동 중지되고 Works로 돌아오면 다시 작동합니다."],["계정 기록 변경 후 새로고침","팝업의 목록 강제 새로고침으로 기록을 다시 읽은 뒤 현재 Works 페이지를 재스캔하세요."]],
+        faqKicker:"FAQ",
+        faqTitle:"자주 묻는 질문과 답변",
+        faqDesc:"정확한 일치 방식, 보호되는 관리 페이지, 확장 프로그램이 변경하지 않는 항목을 확인하세요.",
+        faqs:[["즐겨찾기나 재생목록 페이지에서도 작품이 숨겨지나요?","아니요. 즐겨찾기, 재생목록 관리, 재생목록 상세 페이지에서는 필터가 중지되고 확장 프로그램이 숨긴 카드를 복원하므로 안전하게 편집하고 정리할 수 있습니다."],["같은 RJ 번호의 다른 작품이 더 이상 함께 숨겨지지 않는 이유는 무엇인가요?","이제 활성화된 계정 기록이나 차단 재생목록에 있는 정확한 작품 ID만 일치시킵니다. RJ/VJ/BJ 소스 번호로 다른 작품을 추정해 숨기지 않습니다."],["어떤 작품이 숨겨지나요?","작품 자체의 숫자 ID가 활성화된 계정 상태 기록 또는 선택한 차단 재생목록에 포함된 경우에만 숨겨집니다."],["즐겨찾기나 재생목록을 자동으로 수정하나요?","자동으로 수정하지 않습니다. 지정한 차단 재생목록을 읽기만 합니다. 기록 내보내기는 사용자가 확인 후 직접 실행하는 작업입니다."],["Marked 작품은 어떻게 필터링하나요?","Marked는 별도의 자동 상태로 가져오지 않습니다. 숨길 작품을 전용 재생목록에 직접 추가한 뒤 재생목록 필터를 켜세요."],["ASMR.one 비밀번호를 가져가나요?","비밀번호를 요청하거나 저장하지 않습니다. 로그인된 브라우저 세션으로 기록을 읽고 설정과 캐시는 로컬에 보관합니다."]],
         featuresKicker:"주요 기능", featuresTitle:"숨길 조건을 직접 선택하세요.",
-        featuresDesc:"평가, 재생 진행 상태, 동일 소스 에디션, 사용자 지정 차단 재생목록을 각각 제어합니다.",
+        featuresDesc:"계정 기록과 사용자 지정 차단 목록을 정확한 작품 ID로 필터링합니다. 즐겨찾기와 재생목록 관리 페이지는 숨기지 않습니다.",
         features:[
           ["☑","5가지 독립 필터","Rated, Listening, Listened, Replay, Postponed를 각각 켜고 끌 수 있습니다. Marked는 자동 상태 필터에 포함되지 않습니다."],
-          ["↔","선택 가능한 RJ 에디션 연동","같은 RJ/VJ/BJ 소스 번호의 다른 에디션을 숨길지 선택합니다. 기본값은 꺼짐이며 작품 ID 일치와 별개입니다."],
+          ["◎","정확한 작품 ID 일치","계정 기록과 사용자 지정 차단 목록을 정확한 작품 ID로 필터링합니다. 즐겨찾기와 재생목록 관리 페이지는 숨기지 않습니다."],
           ["☷","Marked 전용 차단 재생목록","Marked 작품을 전용 재생목록에 직접 추가한 뒤 재생목록 필터를 별도로 켭니다."],
           ["◷","명확한 로딩 진행 안내","계정 기록과 재생목록을 읽는 동안 페이지 상단에 진행 상황을 표시하고 완료 후 빈 공간 없이 제거합니다."],
           ["⌂","로컬 우선 개인정보 보호","설정과 캐시는 브라우저에 저장되며 ASMR.one 비밀번호를 요청하거나 저장하지 않습니다."]
@@ -465,10 +526,10 @@
 
     const LANGS = ["zh-CN", "en", "ja", "ko"];
     const FILES = {
-      "zh-CN":"asmrone-filter-v2.4.0-zh-CN.zip",
-      "en":"asmrone-filter-v2.4.0-en.zip",
-      "ja":"asmrone-filter-v2.4.0-ja.zip",
-      "ko":"asmrone-filter-v2.4.0-ko.zip"
+      "zh-CN":"asmrone-filter-v2.4.1-zh-CN.zip",
+      "en":"asmrone-filter-v2.4.1-en.zip",
+      "ja":"asmrone-filter-v2.4.1-ja.zip",
+      "ko":"asmrone-filter-v2.4.1-ko.zip"
     };
     const RELEASE_BASE = "https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/";
 
@@ -511,6 +572,12 @@
       ).join("");
       document.getElementById("installSteps").innerHTML = copy.steps.map(([title,desc]) =>
         '<article class="step"><h3>' + title + '</h3><p>' + desc + '</p></article>'
+      ).join("");
+      document.getElementById("checklistItems").innerHTML = copy.checklist.map(([title,desc]) =>
+        '<article class="check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>' + title + '</h3><p>' + desc + '</p></div></article>'
+      ).join("");
+      document.getElementById("faqCards").innerHTML = copy.faqs.map(([question,answer]) =>
+        '<article class="faq-card"><h3>' + question + '</h3><p>' + answer + '</p></article>'
       ).join("");
     }
 
