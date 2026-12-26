@@ -75,8 +75,9 @@ jobs:
           body: |
             One universal Chrome / Edge package with built-in Simplified Chinese, English, Japanese, and Korean.
             The popup detects the browser language and also supports a manual language preference.
-            The v2.4.0 filtering baseline is retained, with account-local one-click block / allow overrides
-            on Favorites, personal progress, Marked, and playlist pages.
+            The v2.4.0 filtering baseline is retained. Multiple custom playlists are stored persistently and combined.
+            Automatic hiding runs only on the general /works listing; detail and personal-management pages stay untouched.
+            Successful review/progress writes trigger a refresh, with a one-minute cache interval as a fallback.
           files: dist/asmrone-filter-v${{ needs.build.outputs.version }}-universal.zip
           fail_on_unmatched_files: true
           overwrite_files: true
