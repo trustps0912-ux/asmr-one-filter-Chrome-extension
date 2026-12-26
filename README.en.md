@@ -1,42 +1,60 @@
-# ASMR.one Work Filter v2.3.3
+# ASMR.one Work Filter v2.4.0
 
-A Chrome / Edge Manifest V3 extension for filtering works on ASMR.one.
+A lightweight Chrome / Edge Manifest V3 extension for filtering works on ASMR.one.
 
-## v2.3.3 performance and progress feedback\n- Reads account history and a configured blacklist playlist concurrently. Review and playlist pages are fetched in parallel batches, with a shared four-request API limit.\n- Shows a live progress banner at the top of ASMR.one while loading, including playlist counts when available. The fixed-position banner is removed after the final filtering scan and never reserves page space.\n- Caches repeated DOM work-item counts during a scan.\n\n## v2.3.2 changes
-- Removed the nonfunctional same-source edition matching option and its filtering logic. Filtering now matches only work IDs in your account records.
-- Kept account-history filtering, the Marked playlist fallback, and user-triggered playlist export.
+## What's new in v2.4.0
 
-## v2.3.1 packaging fix
-This release fixes the v2.3.0 packaging bug: generated `manifest.json` files ended with literal backslash-n characters, so Chrome/Edge rejected the extension. The build now validates the Manifest as JSON before packaging and parses the Manifest again from every generated ZIP. ZIP files now contain files at the archive root; after extraction, select that extracted folder in **Load unpacked**.
+- Split **Rated, Listening, Listened, Replay, and Postponed** into five independent switches.
+- Restored optional **RJ/VJ/BJ same-source edition matching**, disabled by default.
+- Fixed the ID-matching bug: RJ source numbers are no longer inserted into the ordinary work-ID set. Exact work IDs and source-code matching are separate.
+- Marked is no longer fetched as an automatic progress state. Use a dedicated user-managed blacklist playlist with its own filter switch.
+- Updated the popup to a dark violet theme with rounded controls and synchronized the homepage, preview, documentation, and release notes.
 
 ## Features
-- Hide works with account rating or progress records: Rated, Marked, Listening, Listened, Replay, and Postponed.
-- Cache-first filtering reduces repeated account-history loading.
-- Supports a dedicated blacklist playlist as a fallback when Marked records are incomplete.
-- Exporting account history to a playlist is user initiated; it never runs automatically on page load.
-- Hides the relevant Quasar grid cell so remaining cards can reflow.
+
+- Independent filters for Rated, Listening, Listened, Replay, and Postponed.
+- Optional same-source RJ/VJ/BJ edition hiding. This does not alter exact work-ID matching.
+- A dedicated blacklist playlist with an independent enable/disable switch. Manually add Marked works to it when needed.
+- Concurrent account and playlist loading, batched pagination, and a shared limit of four simultaneous API requests.
+- A prominent page-top progress indicator that is removed from the DOM after filtering, leaving no layout gap.
+- Local settings and cache. The extension never requests or stores your ASMR.one password.
+
+## Download
+
+- [Simplified Chinese](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-zh-CN.zip)
+- [English](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-en.zip)
+- [日本語](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-ja.zip)
+- [한국어](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-ko.zip)
 
 ## Install
-1. Download [the English v2.3.3 package](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.3/asmrone-filter-v2.3.3-en.zip).
-2. Extract the ZIP. The extracted folder should directly contain `manifest.json`, `content.js`, and `popup.html`.
-3. Open chrome://extensions/ or edge://extensions/.
-4. Enable Developer mode, choose **Load unpacked**, and select the extracted folder that directly contains `manifest.json`.
+
+1. Download and extract the package for your language.
+2. Open `chrome://extensions/` or `edge://extensions/`.
+3. Enable Developer mode and choose **Load unpacked**.
+4. Select the extracted folder that directly contains `manifest.json`.
 5. Sign in to ASMR.one and open the Works page.
 
 ## Marked workaround
-Create a dedicated playlist such as Filter Blacklist, enter its URL or ID in the extension, and click **Save and read playlist**. To populate it from your account history, manually use **Export ratings / all progress to playlist**. This writes to the selected playlist, so use a dedicated empty playlist and verify the target first.
 
-## Permissions and privacy
-- `storage` saves settings and the local filtering cache.
-- ASMR.one API host permissions allow access to account records and playlist contents.
-- The extension does not request or store your password; it reuses the site's existing signed-in session locally.
-- Playlist export only runs after an explicit user action.
-- Public or link-only playlists may be visible to others. Use a private playlist if privacy matters.
+Marked is not loaded automatically as a separate account status. Create a dedicated blacklist playlist on ASMR.one, manually add the Marked works you want to hide, enter its URL or ID in the popup, and enable **Hide works in the blacklist playlist**. The manual export action can export Rated, Marked, Listening, Listened, Replay, and Postponed records to the selected playlist. Use a dedicated empty playlist and verify the target before writing.
+
+## Matching behavior
+
+- Exact work-ID matching only uses IDs supplied by the selected account-record categories or the enabled playlist.
+- RJ/VJ/BJ source codes are stored separately and only match when the optional same-source setting is enabled.
+- Changing a filter switch immediately rescans the current page.
 
 ## Validation and limitations
-The build validates JavaScript syntax, Manifest JSON, required files, and ZIP integrity. This does not replace end-to-end testing with every live account. ASMR.one API or page-layout changes may require maintenance.
 
-## License
-MIT License. See LICENSE.
+The build checks JavaScript syntax, Manifest JSON, required files, and ZIP integrity. These static checks do not replace end-to-end testing with every live account or very large playlist. ASMR.one API or page-layout changes may require maintenance.
 
-**AI assistance disclosure:** Code organization, documentation, and some translations were prepared with AI assistance; the project maintainer reviewed, integrated, and published the work.
+## Version history
+
+- **v2.4.0** — Independent state filters, safe optional RJ matching, an independent playlist switch, and a refreshed dark rounded popup.
+- **v2.3.3** — Faster concurrent account/playlist loading and a live page-top progress indicator.
+- **v2.3.2** — Temporarily removed same-source edition matching in favor of exact work IDs.
+- **v2.3.1** — Fixed Manifest packaging and moved extension files to the ZIP root.
+
+MIT License. See [LICENSE](LICENSE).
+
+**AI assistance disclosure:** Code organization, documentation, and some translations were prepared with AI assistance and reviewed by the project maintainer.

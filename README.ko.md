@@ -1,37 +1,60 @@
-# ASMR.one 작품 필터 v2.3.3
+# ASMR.one 작품 필터 v2.4.0
 
 ASMR.one 작품 목록을 필터링하는 Chrome / Edge Manifest V3 확장 프로그램입니다.
 
-## v2.3.3 속도 개선 및 진행 안내\n- 계정 기록과 설정된 차단 재생목록을 동시에 읽습니다. 페이지 요청은 API 동시 요청을 최대 4개로 제한하면서 병렬 배치로 가져옵니다.\n- 로딩 중 ASMR.one 페이지 상단에 실시간 진행 상황을 표시하며, 최종 필터링이 끝나면 DOM에서 제거되어 페이지 공간을 차지하지 않습니다.\n- 한 번의 스캔에서 반복되는 DOM 카드 계산을 재사용합니다.\n\n## v2.3.2 변경 사항
-- 작동하지 않던 동일 소스 코드 에디션 연동 숨기기 옵션과 관련 필터링 로직을 제거했습니다. 이제 계정 기록에 해당하는 작품 ID만 기준으로 필터링합니다.
-- 계정 기록 필터링, Marked 재생목록 대안, 사용자 직접 실행 내보내기는 유지했습니다.
+## v2.4.0 변경 사항
 
-## v2.3.1 패키징 수정
-v2.3.0에서는 생성된 `manifest.json` 끝에 문자 그대로의 백슬래시+n 문자가 붙어 Chrome/Edge가 확장 프로그램을 불러오지 못했습니다. 이번 버전은 패키징 전에 Manifest를 JSON으로 검증하고 ZIP 내부의 Manifest도 다시 파싱합니다. ZIP 파일은 확장 프로그램 파일이 루트에 배치되므로 압축을 푼 뒤 `manifest.json`이 바로 보이는 폴더를 선택하세요.
+- **Rated, Listening, Listened, Replay, Postponed**를 각각 독립된 스위치로 분리했습니다.
+- **RJ/VJ/BJ 동일 소스 에디션 연동 숨기기**를 선택 기능으로 복원했습니다. 기본값은 꺼짐입니다.
+- RJ 소스 번호가 일반 작품 ID 집합에 섞여 들어가던 문제를 수정했습니다. 정확한 작품 ID 일치와 소스 번호 일치는 완전히 분리됩니다.
+- Marked는 자동으로 가져오는 진행 상태에서 제외했습니다. 전용 차단 재생목록을 사용하며 별도 스위치로 제어합니다.
+- 설정 화면을 어두운 보라색 테마와 둥근 모서리로 변경하고 홈페이지, 미리보기, 문서, 릴리스 설명을 모두 업데이트했습니다.
 
-## 기능
-- Rated, Marked, Listening, Listened, Replay, Postponed 등 계정 평가 또는 진행 기록이 있는 작품 숨기기.
-- 로컬 캐시 우선 필터링으로 반복적인 계정 기록 로딩 시간 단축.
-- Marked 기록이 완전하지 않을 때 전용 차단 재생목록을 대안으로 사용.
-- 재생목록 내보내기는 사용자가 직접 실행하며 페이지 로드시 자동으로 기록하지 않음.
+## 주요 기능
+
+- Rated, Listening, Listened, Replay, Postponed 독립 필터.
+- 선택 가능한 RJ/VJ/BJ 동일 소스 에디션 숨기기. 작품 ID 정확 일치와는 별개입니다.
+- 전용 차단 재생목록과 독립적인 켜기/끄기 옵션. 필요한 Marked 작품을 직접 재생목록에 추가할 수 있습니다.
+- 계정 기록과 재생목록을 병렬로 읽고, 최대 4개의 API 요청으로 페이지를 묶어서 가져옵니다.
+- 로딩 중 페이지 상단에 진행 상황을 표시하고 최종 필터 적용 후 DOM에서 제거하므로 빈 공간이 남지 않습니다.
+- 설정과 캐시는 브라우저 로컬에 저장되며 ASMR.one 비밀번호를 요청하거나 저장하지 않습니다.
+
+## 다운로드
+
+- [简体中文](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-zh-CN.zip)
+- [English](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-en.zip)
+- [日本語](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-ja.zip)
+- [한국어](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.0-ko.zip)
 
 ## 설치
-1. [한국어 v2.3.3 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.3/asmrone-filter-v2.3.3-ko.zip)을 다운로드하고 압축을 풉니다.
-2. 압축 해제 폴더 바로 안에 `manifest.json`이 있는지 확인합니다.
-3. chrome://extensions/ 또는 edge://extensions/를 엽니다.
-4. 개발자 모드를 켜고 압축해제된 확장 프로그램을 로드한 뒤 해당 폴더를 선택합니다.
-5. ASMR.one에 로그인한 뒤 작품 목록 페이지를 엽니다.
 
-## Marked 우회 방법
-ASMR.one에서 Filter Blacklist 같은 전용 재생목록을 만들고 URL 또는 ID를 확장 프로그램에 입력한 뒤 저장 후 재생목록 읽기를 누릅니다. 계정 기록을 재생목록에 채우려면 평가/전체 진행 기록 내보내기를 직접 실행하세요. 선택한 재생목록에 쓰기 작업을 하므로 전용 빈 목록을 사용하고 실행 전에 대상을 확인하세요.
+1. 원하는 언어의 ZIP을 다운로드하고 압축을 풉니다.
+2. `chrome://extensions/` 또는 `edge://extensions/`를 엽니다.
+3. 개발자 모드를 켜고 압축해제된 확장 프로그램 로드를 선택합니다.
+4. `manifest.json`이 바로 들어 있는 폴더를 선택합니다.
+5. ASMR.one에 로그인한 후 작품 목록을 엽니다.
 
-## 권한 및 개인정보
-`storage`는 설정 및 로컬 필터 캐시 저장에 사용됩니다. ASMR.one API 호스트 권한은 계정 기록과 재생목록 내용 읽기에 사용됩니다. 비밀번호를 요청하거나 저장하지 않고 기존 로그인 세션을 로컬에서 재사용합니다. 공개 또는 링크 공개 재생목록은 다른 사람이 볼 수 있으므로 개인정보가 중요하면 비공개로 설정하세요.
+## Marked 대안
+
+Marked는 자동으로 가져오는 별도 진행 상태가 아닙니다. ASMR.one에서 전용 차단 재생목록을 만들고 숨길 Marked 작품을 직접 추가하세요. 확장 프로그램에 URL 또는 ID를 입력하고 “차단 재생목록의 작품 숨기기”를 켭니다. 수동 내보내기 기능은 Rated, Marked, Listening, Listened, Replay, Postponed 기록을 선택한 재생목록에 씁니다. 전용 빈 재생목록을 사용하고 실행 전에 대상을 확인하세요.
+
+## 매칭 방식
+
+- 정확한 작품 ID 매칭은 선택된 계정 기록과 활성화된 재생목록의 ID만 사용합니다.
+- RJ/VJ/BJ 소스 번호는 별도 집합에 저장하며 동일 소스 옵션을 켰을 때만 매칭됩니다.
+- 설정 스위치를 바꾸면 현재 페이지를 즉시 다시 스캔합니다.
 
 ## 검증 및 제한
-빌드 스크립트는 JavaScript 문법, Manifest JSON, 필수 파일, ZIP 무결성을 검사합니다. 모든 실제 계정에서의 엔드투엔드 테스트를 의미하지는 않습니다. ASMR.one API 또는 페이지 구조가 변경되면 유지보수가 필요할 수 있습니다.
 
-## 라이선스
-MIT License. 자세한 내용은 LICENSE를 확인하세요.
+빌드 과정에서 JavaScript 문법, Manifest JSON, 필수 파일, ZIP 무결성을 검사합니다. 모든 실제 계정과 대규모 재생목록에 대한 엔드투엔드 테스트를 보장하지는 않습니다. ASMR.one API 또는 페이지 구조가 바뀌면 유지보수가 필요할 수 있습니다.
 
-**AI 사용 고지:** 코드 정리, 문서 작성 및 일부 번역은 AI 도구의 도움을 받아 진행했습니다. 프로젝트 유지관리자가 검토·통합한 후 배포합니다.
+## 버전 기록
+
+- **v2.4.0** — 독립 상태 필터, 안전한 선택형 RJ 연동, 독립 재생목록 옵션, 다크 라운드 UI.
+- **v2.3.3** — 계정/재생목록 병렬 로딩 및 페이지 상단 진행 표시.
+- **v2.3.2** — 동일 소스 연동을 일시 제거하고 작품 ID 정확 일치로 변경.
+- **v2.3.1** — Manifest 패키징 문제 수정 및 ZIP 루트 구조 변경.
+
+MIT License. 자세한 내용은 [LICENSE](LICENSE)를 확인하세요.
+
+**AI 사용 고지:** 코드 정리, 문서 및 일부 번역은 AI 도구의 도움으로 준비했으며 프로젝트 관리자가 검토·통합했습니다.
