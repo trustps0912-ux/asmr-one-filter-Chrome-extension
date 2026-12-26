@@ -75,8 +75,8 @@
   }
 
   function isManagementRoute() {
-    const path = location.pathname.replace(/\\/+$/, '').toLowerCase() || '/';
-    return /^\\/(?:favourites|favorites|playlists|playlist)(?:\\/|$)/.test(path);
+    const path = location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+    return /^\/(?:favourites|favorites|playlists|playlist)(?:\/|$)/.test(path);
   }
 
   function restoreManagementPage() {
