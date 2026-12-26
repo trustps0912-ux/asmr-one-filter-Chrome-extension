@@ -1,6 +1,8 @@
 # Changelog
 
-## v2.5.0 — development
+## v2.5.0 — release
+- Adds Traditional Chinese (zh-TW), including browser-region detection for zh-TW, zh-HK, zh-MO, and zh-Hant.
+- The universal package now includes five built-in languages: Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
 - One universal package with built-in Chinese, English, Japanese, and Korean; automatic browser-language detection and manual language switching.
 - Added persistent multi-playlist management with add/remove controls; saved playlists are combined instead of overwriting one another.
 - Restricted automatic card hiding to the `/works` listing so work detail and management pages are left untouched.
