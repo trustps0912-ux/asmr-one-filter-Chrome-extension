@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.5.2
+
+- Renamed the same RJ/VJ/BJ edition checkbox to a hide/show quick toggle in Simplified Chinese, Traditional Chinese, English, Japanese, and Korean.
+- Enabled this option by default for new/default settings.
+- No matching algorithm, filtering logic, or other feature behavior was changed.
+
+
 ## v2.5.1 — visual asset refresh
 - Updated the Chrome action icon declaration for 16, 32, 48, and 128 pixel variants so Chrome can select the appropriate toolbar resolution and refresh cached icon metadata.
 - Bundled the canonical 32px and 128px extension icons inside the GitHub Pages `docs/assets/` directory. The website favicon, header brand, and hero product icon now reference assets that are actually deployed with the website.
