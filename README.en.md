@@ -1,4 +1,4 @@
-# ASMR.one Work Filter v2.5.1
+# ASMR.one Work Filter v2.5.2
 
 A Chrome / Edge Manifest V3 extension built on the v2.4.0 filtering pipeline.
 

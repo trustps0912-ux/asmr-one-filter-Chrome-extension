@@ -5,7 +5,7 @@ const PlaylistTools = globalThis.ASMRFilterPlaylists;
 const PLAYLISTS_KEY = "asmrFilterBlockPlaylistsV1";
 const DEFAULTS = {
   hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true,
-  hideSameRj:false, hidePlaylistWorks:true, uiLanguage:"auto"
+  hideSameRj:true, hidePlaylistWorks:true, uiLanguage:"auto"
 };
 const CHECKBOX_KEYS = [
   "hideRated","hideListening","hideListened","hideReplay","hidePostponed",
