@@ -4,7 +4,7 @@
   const MESSAGES = {
     en: {
       appTitle:"ASMR.one Work Filter", language:"Language", languageAuto:"Automatic (browser language)",
-      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      languageZh:"简体中文", languageZhTraditional:"繁體中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
       filtersTitle:"Account-history filters", filtersHint:"Choose the records that should be hidden on normal Works pages.",
       hideRated:"Rated · Rated", hideListening:"Listening · In progress", hideListened:"Listened · Finished",
       hideReplay:"Replay · Replaying", hidePostponed:"Postponed · On hold",
@@ -42,7 +42,7 @@
     },
     "zh-CN": {
       appTitle:"ASMR.one 作品过滤器", language:"界面语言", languageAuto:"自动检测浏览器语言",
-      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      languageZh:"简体中文", languageZhTraditional:"繁體中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
       filtersTitle:"账号记录过滤", filtersHint:"选择在普通 Works 作品列表中需要隐藏的记录。",
       hideRated:"Rated · 已评分", hideListening:"Listening · 正在收听", hideListened:"Listened · 已收听",
       hideReplay:"Replay · 重听", hidePostponed:"Postponed · 已搁置",
@@ -78,9 +78,47 @@
       statusNoToken:"未检测到有效的 ASMR.one 登录状态。请登录后刷新页面。",
       statusUpdated:"已更新 {count} 条记录，正在应用所选过滤条件。"
     },
+    "zh-TW": {
+      appTitle:"ASMR.one 作品篩選器", language:"介面語言", languageAuto:"自動偵測瀏覽器語言",
+      languageZh:"简体中文", languageZhTraditional:"繁體中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      filtersTitle:"帳號記錄篩選", filtersHint:"選擇要在一般 Works 作品列表中隱藏的記錄。",
+      hideRated:"Rated · 已評分", hideListening:"Listening · 正在收聽", hideListened:"Listened · 已收聽",
+      hideReplay:"Replay · 重聽", hidePostponed:"Postponed · 已擱置",
+      hideSameRj:"同時隱藏相同 RJ/VJ/BJ 編號版本", sameRjHint:"選用功能，只會影響作品卡片的顯示。",
+      playlistTitle:"自訂播放清單", hidePlaylistWorks:"隱藏已儲存播放清單中的作品",
+      playlistHint:"新增一個或多個 ASMR.one 播放清單連結或 ID。已儲存的清單會長期保留，並一併參與篩選。",
+      playlistAdd:"＋ 新增", playlistInvalid:"請輸入有效的 ASMR.one 播放清單連結或 ID。", playlistDuplicate:"這個播放清單已經新增。", playlistEmpty:"尚未新增自訂播放清單。", playlistRemove:"移除此播放清單", playlistTarget:"匯出的目標播放清單",
+      statusOtherPage:"自動篩選只會在 Works 作品列表中執行。目前頁面保持原樣。",
+      playlistPlaceholder:"https://asmr.one/playlist/…",
+      exportPlaylist:"匯出帳號記錄", enterPlaylist:"請先輸入有效的播放清單連結或 ID。",
+      exportConfirm:"此操作會將 Rated、Marked、Listening、Listened、Replay、Postponed 記錄寫入所選播放清單。是否繼續？",
+      exportRunning:"正在匯出帳號記錄…", exportDone:"匯出完成。", playlistSaved:"播放清單已新增並儲存。", playlistRemoved:"已移除播放清單。",
+      statusTitle:"執行狀態", statusWaiting:"正在等待 ASMR.one 頁面…", statusNotOnSite:"請先開啟 ASMR.one 網頁，才能使用頁面操作。",
+      accountWorks:"帳號記錄", ratedWorks:"已評分", playlistWorks:"播放清單作品", hiddenWorks:"已隱藏",
+      progressStatus:"Listening · Listened · Replay · Postponed", sourceLabel:"播放清單：",
+      refresh:"強制更新名單", rescan:"重新掃描頁面", exportNote:"匯出屬於寫入操作。請使用專用播放清單，並先確認目標內容。",
+      noContentScript:"請重新整理一次 ASMR.one 頁面，再重新開啟擴充功能。",
+      statusScan:"已掃描 {scanned} 張卡片 · 已隱藏 {hidden} 張 · ID 規則 {ids} 項 · RJ 規則 {rj} 項",
+      loadingTitle:"正在載入 ASMR.one 篩選名單…",
+      loadingDetail:"正在讀取帳號評分、收聽進度和自訂播放清單。",
+      loadingFoot:"名單讀取完成後才會套用篩選。此提示不會佔用頁面版面空間。",
+      loadingRecordsTitle:"正在讀取帳號記錄",
+      loadingRecords:"正在平行讀取評分和收聽狀態。",
+      loadingRecordsPlaylist:"正在平行讀取帳號記錄和所有已儲存的播放清單。",
+      playlistLoadingTitle:"正在讀取播放清單",
+      playlistProgress:"已讀取 {loaded} / {total} 部作品。",
+      playlistProgressPage:"已讀取 {loaded} 部作品，已檢查第 {page} 頁。",
+      playlistDone:"播放清單讀取完成，共 {count} 部作品。",
+      loadingPartial:"部分帳號記錄來源讀取失敗",
+      loadingDone:"篩選名單讀取完成",
+      loadingApplying:"正在套用所選篩選條件…",
+      loadingFailed:"未能完整讀取篩選名單",
+      statusNoToken:"未偵測到有效的 ASMR.one 登入狀態。請登入後重新整理頁面。",
+      statusUpdated:"已更新 {count} 筆記錄，正在套用所選篩選條件。"
+    },
     ja: {
       appTitle:"ASMR.one 作品フィルター", language:"表示言語", languageAuto:"ブラウザー言語に自動設定",
-      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      languageZh:"简体中文", languageZhTraditional:"繁體中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
       filtersTitle:"アカウント記録フィルター", filtersHint:"通常の Works 一覧で非表示にする記録を選択します。",
       hideRated:"Rated · 評価済み", hideListening:"Listening · 再生中", hideListened:"Listened · 再生済み",
       hideReplay:"Replay · リピート", hidePostponed:"Postponed · 保留",
@@ -118,7 +156,7 @@
     },
     ko: {
       appTitle:"ASMR.one 작품 필터", language:"표시 언어", languageAuto:"브라우저 언어 자동 감지",
-      languageZh:"简体中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
+      languageZh:"简体中文", languageZhTraditional:"繁體中文", languageEn:"English", languageJa:"日本語", languageKo:"한국어",
       filtersTitle:"계정 기록 필터", filtersHint:"일반 Works 목록에서 숨길 기록을 선택하세요.",
       hideRated:"Rated · 평가 완료", hideListening:"Listening · 재생 중", hideListened:"Listened · 감상 완료",
       hideReplay:"Replay · 다시 듣기", hidePostponed:"Postponed · 보류",
@@ -158,6 +196,8 @@
 
   function normalizeLanguage(value) {
     const raw = String(value || "").replace(/_/g, "-").toLowerCase();
+    if (raw === "zh" || raw.startsWith("zh-hant") || raw.startsWith("zh-tw") ||
+        raw.startsWith("zh-hk") || raw.startsWith("zh-mo")) return "zh-TW";
     if (raw.startsWith("zh")) return "zh-CN";
     if (raw.startsWith("ja")) return "ja";
     if (raw.startsWith("ko")) return "ko";
