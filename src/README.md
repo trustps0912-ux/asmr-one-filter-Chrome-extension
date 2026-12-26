@@ -1,14 +1,18 @@
-# Build source layout
+# Source layout
 
-The canonical extension source is assembled by the root build.py.
+This repository contains the complete source for the official ASMR.one Work Filter v2.5.3 extension.
 
-- src/content.js.part1, part2, part3: ordered chunks of the shared v2.4.0-based content script.
-- src/i18n.js: four-language runtime dictionary shared by the popup and page controls.
-- src/background.js: Manifest V3 service worker for ASMR.one API reads and explicit playlist export.
-- src/filter.css: hides the v2.4 card marker and retains compatibility with the v2.3 marker.
-- src/popup.css: shared popup styling.
-- popup.html and popup.js: one universal popup with browser-language detection and manual language selection.
-- _locales/en, zh_CN, ja, ko: Chrome-localized extension name and description.
-- icons/: toolbar and Chrome Web Store icon assets.
+- `src/content.js.part1`, `part2`, and `part3`: ordered parts assembled into the page content script.
+- `src/progress-filters.js`: the supported account progress filters, including Want to listen (Marked).
+- `src/i18n.js`: runtime translations for the popup and page status.
+- `src/background.js`: Manifest V3 service worker for API operations and explicit playlist export.
+- `src/page-bridge.js`: detects successful review/progress writes in the page context.
+- `src/page-routes.js`: identifies supported page routes.
+- `src/filter.css`: styles hidden work cards.
+- `src/popup.css`, root `popup.html`, and `popup.js`: the extension popup.
+- `_locales/`: Chrome / Edge extension name and description in five languages.
+- `icons/`: extension toolbar and store icons.
 
-Run python build.py. It validates the manifest, localization files, JavaScript syntax, hidden marker/CSS consistency, required files, and the universal ZIP.
+## Build
+
+Run `python build.py`. The build validates the manifest, all five locale files, JavaScript syntax, PNG assets, filtering markers, required files, tests, and ZIP integrity.
