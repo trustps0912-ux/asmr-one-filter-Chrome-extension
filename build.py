@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Build one universal four-language ASMR.one extension package."""
+"""Build one universal five-language ASMR.one extension package."""
 from pathlib import Path
 import json
+import binascii
+import struct
+import zlib
 import shutil
 import subprocess
 import zipfile
@@ -20,6 +23,72 @@ REQUIRED_FILES = (
     "_locales/ja/messages.json", "_locales/ko/messages.json", "_locales/zh_TW/messages.json",
     "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png",
 )
+
+
+ICON_SIZES = {"icon16.png": 16, "icon32.png": 32, "icon48.png": 48, "icon128.png": 128}
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+def validate_png_bytes(data: bytes, expected_size: int, label: str) -> None:
+    if not data.startswith(PNG_SIGNATURE):
+        raise ValueError(f"{label}: invalid PNG signature")
+
+    offset = len(PNG_SIGNATURE)
+    width = height = None
+    idat_parts = []
+    saw_idat = False
+    saw_iend = False
+
+    while offset + 12 <= len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        chunk_type = data[offset + 4:offset + 8]
+        start = offset + 8
+        end = start + length
+        crc_end = end + 4
+        if crc_end > len(data):
+            raise ValueError(f"{label}: truncated {chunk_type.decode('ascii', 'replace')} chunk")
+
+        payload = data[start:end]
+        stored_crc = struct.unpack(">I", data[end:crc_end])[0]
+        actual_crc = binascii.crc32(chunk_type + payload) & 0xFFFFFFFF
+        if stored_crc != actual_crc:
+            raise ValueError(f"{label}: CRC mismatch in {chunk_type.decode('ascii', 'replace')} chunk")
+
+        if chunk_type == b"IHDR":
+            if offset != len(PNG_SIGNATURE) or length != 13:
+                raise ValueError(f"{label}: invalid IHDR")
+            width, height, bit_depth, color_type, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+            if (width, height) != (expected_size, expected_size):
+                raise ValueError(f"{label}: expected {expected_size}x{expected_size}, got {width}x{height}")
+            if (bit_depth, color_type, compression, filtering, interlace) != (8, 6, 0, 0, 0):
+                raise ValueError(f"{label}: expected non-interlaced 8-bit RGBA PNG")
+
+        elif chunk_type == b"IDAT":
+            if saw_iend:
+                raise ValueError(f"{label}: IDAT appears after IEND")
+            saw_idat = True
+            idat_parts.append(payload)
+
+        elif chunk_type == b"IEND":
+            if length != 0 or not saw_idat:
+                raise ValueError(f"{label}: invalid or premature IEND")
+            saw_iend = True
+            offset = crc_end
+            break
+
+        offset = crc_end
+
+    if not saw_iend or offset != len(data):
+        raise ValueError(f"{label}: missing IEND or unexpected trailing bytes")
+    if width is None or height is None:
+        raise ValueError(f"{label}: missing IHDR")
+
+    decompressor = zlib.decompressobj()
+    raw = decompressor.decompress(b"".join(idat_parts)) + decompressor.flush()
+    if not decompressor.eof or decompressor.unused_data or decompressor.unconsumed_tail:
+        raise ValueError(f"{label}: invalid or incomplete compressed image data")
+    expected_raw_length = height * (1 + width * 4)
+    if len(raw) != expected_raw_length:
+        raise ValueError(f"{label}: invalid RGBA pixel data length")
 
 def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -77,6 +146,11 @@ def main() -> None:
     shutil.copytree(ROOT / "_locales", output / "_locales")
     shutil.copytree(ROOT / "icons", output / "icons")
 
+    # Chrome Web Store rejects malformed PNG chunks even when image viewers can preview them.
+    for filename, size in ICON_SIZES.items():
+        icon_path = output / "icons" / filename
+        validate_png_bytes(icon_path.read_bytes(), size, str(icon_path.relative_to(output)))
+
     for locale in ("en", "zh_CN", "zh_TW", "ja", "ko"):
         messages = load_json(output / "_locales" / locale / "messages.json")
         for key in ("extName", "extDescription"):
@@ -111,6 +185,8 @@ def main() -> None:
         missing_zip = set(REQUIRED_FILES) - names
         if missing_zip:
             raise RuntimeError("ZIP is missing: " + ", ".join(sorted(missing_zip)))
+        for filename, size in ICON_SIZES.items():
+            validate_png_bytes(archive.read("icons/" + filename), size, "ZIP icons/" + filename)
         zipped_manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
         if zipped_manifest.get("version") != VERSION:
             raise RuntimeError("Wrong version in packaged manifest")
