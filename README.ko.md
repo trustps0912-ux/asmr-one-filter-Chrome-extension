@@ -34,7 +34,7 @@ Chrome Web Store 최초 업로드는 Developer Dashboard에서 수동으로 항�
 
 ## 빌드 및 검증
 
-python build.py를 실행하세요. Manifest JSON, 네 언어 메시지, JavaScript 문법, v2.4 숨김 속성과 CSS 일치 여부, 필수 파일, ZIP CRC를 검사합니다. 정적 검사는 실제 계정의 엔드투엔드 테스트를 대신하지 않습니다.
+python build.py를 실행하세요. Manifest JSON, 다섯 언어 메시지, JavaScript 문법, v2.4 숨김 속성과 CSS 일치 여부, 필수 파일, ZIP CRC를 검사합니다. 정적 검사는 실제 계정의 엔드투엔드 테스트를 대신하지 않습니다.
 
 ## 개인정보
 
