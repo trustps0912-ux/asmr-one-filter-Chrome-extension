@@ -29,8 +29,25 @@
         "https://www.asmr-300.com/*"
       ],
       "js": [
+        "page-bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://asmr.one/*",
+        "https://www.asmr.one/*",
+        "https://asmr-100.com/*",
+        "https://www.asmr-100.com/*",
+        "https://asmr-200.com/*",
+        "https://www.asmr-200.com/*",
+        "https://asmr-300.com/*",
+        "https://www.asmr-300.com/*"
+      ],
+      "js": [
         "i18n.js",
-        "manual-rules.js",
+        "playlist-config.js",
         "page-routes.js",
         "content.js"
       ],
