@@ -2,7 +2,7 @@
   <img src="icons/icon128.png" width="112" height="112" alt="ASMR.one Work Filter icon">
 </p>
 
-<h1 align="center">ASMR.one Work Filter v2.5.2</h1>
+<h1 align="center">ASMR.one Work Filter v2.5.3</h1>
 
 <p align="center">
   <strong>保留 v2.4.0 的过滤基础，新增五语言界面、长期保存的多播放列表和更安全的页面过滤。</strong><br>
@@ -17,7 +17,7 @@
 
 简体中文 / English / 日本語 / 한국어 / 繁體中文：参见 [繁體中文說明](README.zh-TW.md)。
 
-## v2.5.2
+## v2.5.3
 
 - **单一通用安装包**：内置繁体中文、简体中文、英语、日语和韩语，不再需要下载五种不同语言的安装包。
 - **语言自动检测与手动切换**：默认读取 Chrome / Edge 浏览器语言；也可以在扩展弹窗中选择固定语言，偏好会同步保存。
@@ -29,7 +29,7 @@
 
 ## 保留的原有功能
 
-Rated、Listening、Listened、Replay、Postponed 独立开关；可选 RJ/VJ/BJ 同源卡片隐藏；自定义屏蔽歌单；手动导出账号记录；账号与歌单并行读取；本地缓存与顶部加载进度。
+Rated、想听（Marked）、Listening、Listened、Replay、Postponed 独立开关；一键显示/隐藏同源版本；自定义屏蔽歌单；手动导出账号记录；账号与歌单并行读取；本地缓存与顶部加载进度。
 
 ## 安装
 
