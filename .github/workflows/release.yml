@@ -1,21 +1,32 @@
-name: Build and publish four language packages
+name: Build and publish the universal extension
 
 on:
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-    paths:
-      - "build.py"
-      - "src/**"
-      - "locales/**"
-      - ".github/workflows/release.yml"
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      create_github_release:
+        description: "Create a GitHub Release from the current main commit"
+        required: true
+        default: false
+        type: boolean
+      publish_chrome_store:
+        description: "Upload and submit to the Chrome Web Store (requires configured secrets and an existing Store item)"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -27,27 +38,106 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Build and validate localized ZIP packages
+      - name: Read extension version
+        id: meta
+        run: |
+          VERSION=$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8"))["version"])')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match manifest version v$VERSION."
+            exit 1
+          fi
+      - name: Build and validate the universal package
         run: python build.py
+      - name: Upload universal ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: asmrone-filter-universal
+          path: dist/asmrone-filter-v${{ steps.meta.outputs.version }}-universal.zip
+          if-no-files-found: error
+
+  github-release:
+    needs: build
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.create_github_release)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the validated universal package
+        uses: actions/download-artifact@v4
+        with:
+          name: asmrone-filter-universal
+          path: dist
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.4.2
-          name: ASMR.one Work Filter v2.4.2
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', needs.build.outputs.version) }}
+          target_commitish: ${{ github.sha }}
+          name: ASMR.one Work Filter v${{ needs.build.outputs.version }}
           body: |
-            v2.4.2 adds independent filters for Rated, Listening, Listened, Replay, and Postponed records.
-            The original v2.4.0 RJ/VJ/BJ option is preserved unchanged and only controls whether matching work cards are visually hidden; it does not modify account data or API records. Marked is handled through a user-managed blacklist playlist.
-            The popup now uses a dark violet theme with rounded controls.
-
-            Four localized Chrome / Edge extension packages:
-            - Simplified Chinese (zh-CN)
-            - English (en)
-            - Japanese (ja)
-            - Korean (ko)
-
-            ZIP files contain extension files at the archive root. Extract and load that folder using
-            Chrome/Edge Developer mode.
-          files: dist/asmrone-filter-v2.4.2-*.zip
+            One universal Chrome / Edge package with built-in Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
+            The popup detects browser language regions (including zh-TW, zh-HK, zh-MO, and zh-Hant) and also supports manual language selection.
+            The v2.4.0 filtering baseline is retained. Multiple custom playlists are stored persistently and combined.
+            Automatic hiding runs only on the general /works listing; detail and personal-management pages stay untouched.
+            Successful review/progress writes trigger a refresh, with a one-minute cache interval as a fallback.
+          files: dist/asmrone-filter-v${{ needs.build.outputs.version }}-universal.zip
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: true
+
+  chrome-web-store:
+    needs: build
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && vars.CWS_AUTO_PUBLISH == 'true') || (github.event_name == 'workflow_dispatch' && inputs.publish_chrome_store)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the validated universal package
+        uses: actions/download-artifact@v4
+        with:
+          name: asmrone-filter-universal
+          path: dist
+      - name: Upload and submit to Chrome Web Store
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          EXTENSION_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          for name in CWS_CLIENT_ID CWS_CLIENT_SECRET CWS_REFRESH_TOKEN CWS_PUBLISHER_ID CWS_EXTENSION_ID; do
+            if [ -z "${!name:-}" ]; then echo "Missing GitHub secret: $name"; exit 1; fi
+          done
+
+          TOKEN_JSON=$(curl -fsS -X POST "https://oauth2.googleapis.com/token" \
+            -d "client_id=$CWS_CLIENT_ID" \
+            -d "client_secret=$CWS_CLIENT_SECRET" \
+            -d "refresh_token=$CWS_REFRESH_TOKEN" \
+            -d "grant_type=refresh_token")
+          ACCESS_TOKEN=$(echo "$TOKEN_JSON" | jq -r '.access_token')
+          test -n "$ACCESS_TOKEN" && test "$ACCESS_TOKEN" != "null"
+
+          ZIP="dist/asmrone-filter-v$EXTENSION_VERSION-universal.zip"
+          ITEM_URL="https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
+          UPLOAD_URL="https://chromewebstore.googleapis.com/upload/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:upload"
+          STATUS_URL="$ITEM_URL:fetchStatus"
+          PUBLISH_URL="$ITEM_URL:publish"
+
+          curl -fsS -X POST -H "Authorization: Bearer $ACCESS_TOKEN" -T "$ZIP" "$UPLOAD_URL" -o upload.json
+          STATE=$(jq -r '.uploadState // ""' upload.json)
+          for attempt in $(seq 1 30); do
+            if [ "$STATE" = "SUCCESS" ]; then break; fi
+            if [ "$STATE" != "IN_PROGRESS" ]; then cat upload.json; echo "Chrome Web Store upload did not succeed."; exit 1; fi
+            sleep 5
+            curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$STATUS_URL" -o upload.json
+            STATE=$(jq -r '.uploadState // ""' upload.json)
+          done
+          if [ "$STATE" != "SUCCESS" ]; then cat upload.json; echo "Upload polling timed out."; exit 1; fi
+
+          curl -fsS -X POST -H "Authorization: Bearer $ACCESS_TOKEN" "$PUBLISH_URL" -o publish.json
+          echo "Publish response:"
+          cat publish.json
+          echo
+          echo "Review status:"
+          curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$STATUS_URL" -o review-status.json
+          cat review-status.json
+          echo
+          echo "Submitted for review. Store approval and live availability are separate."

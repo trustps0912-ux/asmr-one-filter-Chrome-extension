@@ -1,82 +1,60 @@
-# ASMR.one Work Filter
+# ASMR.one Work Filter v2.5.0
 
 <p align="center">
-  <strong>Hide works with rating or progress records in your ASMR.one account.</strong><br>
-  Chrome / Edge · Manifest V3 · Free and open source
+  <strong>保留 v2.4.0 的过滤基础，新增五语言界面、长期保存的多播放列表和更安全的页面过滤。</strong><br>
+  Chrome / Edge · Manifest V3 · MIT License
 </p>
 
 <p align="center">
-  <a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">🌐 Open the multilingual homepage</a>
-  ·
-  <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest">Latest release</a>
-  ·
-  <a href="LICENSE">MIT License</a>
+  <a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">多语言主页</a> · <a href="README.zh-TW.md">繁體中文說明</a>
+  · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest">最新版本</a>
+  · <a href="LICENSE">MIT License</a>
 </p>
 
-> 多语言主页会根据访客浏览器语言自动显示简体中文、English、日本語或한국어；顶部也可以随时手动切换。GitHub 的 README 页面不支持执行自动语言检测脚本，因此交互式主页由 GitHub Pages 提供。
+简体中文 / English / 日本語 / 한국어 / 繁體中文：参见 [繁體中文說明](README.zh-TW.md)。
 
-## 语言 / Language
+## v2.5.0
 
-| 简体中文 | English | 日本語 | 한국어 |
-|---|---|---|---|
-| [打开中文主页](https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/?lang=zh-CN) | [English homepage](https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/?lang=en) | [日本語ホーム](https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/?lang=ja) | [한국어 홈](https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/?lang=ko) |
+- **单一通用安装包**：内置繁体中文、简体中文、英语、日语和韩语，不再需要下载五种不同语言的安装包。
+- **语言自动检测与手动切换**：默认读取 Chrome / Edge 浏览器语言；也可以在扩展弹窗中选择固定语言，偏好会同步保存。
+- **多播放列表长期保存**：可用“＋”添加多个自定义播放列表，单独移除不需要的列表；扩展重启后仍保存在本机浏览器配置中。
+- **合并过滤来源**：所有已保存的自定义播放列表会合并读取，不再由新列表覆盖旧列表。
+- **页面范围保护**：自动隐藏只在 `/works` 作品列表运行；作品详情、收藏、个人进度和播放列表页面不会隐藏整个页面或作品卡片。
+- **评分后自动更新**：检测到评分/进度写入成功后立即刷新名单，并有一分钟缓存更新周期作为补充。
+- **显示层修正**：CSS 与 v2.4.0 的隐藏标记保持一致。
 
-## 下载 / Downloads
+## 保留的原有功能
 
-| 语言 | 安装包 |
-|---|---|
-| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-zh-CN.zip) |
-| English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-en.zip) |
-| 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-ja.zip) |
-| 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-ko.zip) |
-
-## v2.4.2 补丁说明
-
-- 以 v2.4.0 的完整筛选逻辑为基础，只增加收藏（`favourites`）、Marked 和播放列表（`playlists` / `/playlist/{id}`）页面的显示例外：进入这些页面会清除扩展隐藏标记并暂停过滤。
-- v2.4.0 原有 RJ/VJ/BJ 选项保持不变，只控制作品卡片的界面隐藏，不修改账号记录、缓存数据或服务器作品信息；默认关闭。
-- v2.4.1 已撤回，请勿安装；请使用 v2.4.2。
-
-## 功能
-
-- 按账号记录隐藏作品：Rated、Marked、Listening、Listened、Replay、Postponed。
-- 优先使用本地缓存；账号记录与屏蔽歌单并行读取，并发分页以缩短等待。\n- 加载时在 ASMR.one 页面顶部显示进度，完成过滤后自动消失，不留下空白或占位。
-- 隐藏 Quasar 网格单元，让剩余作品自然补位。
-- 可使用专用屏蔽歌单作为 Marked 数据不完整时的备用过滤来源。
-- 设置和缓存保存在浏览器本地；扩展不会索取或保存 ASMR.one 密码。
+Rated、Listening、Listened、Replay、Postponed 独立开关；可选 RJ/VJ/BJ 同源卡片隐藏；自定义屏蔽歌单；手动导出账号记录；账号与歌单并行读取；本地缓存与顶部加载进度。
 
 ## 安装
 
-1. 下载上方对应语言的 ZIP 并解压。
-2. 打开 `chrome://extensions/`（Chrome）或 `edge://extensions/`（Edge）。
-3. 开启开发者模式。
-4. 点击“加载已解压的扩展程序”，选择解压后直接包含 `manifest.json` 的文件夹。
-5. 登录 ASMR.one 并打开 Works 作品列表。
+1. 下载一个通用 ZIP 并解压。
+2. 打开 chrome://extensions/ 或 edge://extensions/。
+3. 开启开发者模式，选择“加载已解压的扩展程序”。
+4. 选择解压后直接包含 manifest.json 的文件夹。
+5. 登录 ASMR.one 并刷新页面。
 
-## Marked 备用歌单
+## 多个自定义播放列表
 
-如果网站返回的 Marked 记录不完整，可以创建一个专用屏蔽歌单，在扩展设置中填写歌单 URL 或 ID，然后点击“保存并读取歌单”。将账号评分或进度导入歌单属于写入操作，必须由用户手动触发；请使用专用空歌单并在执行前核对目标。
+在扩展弹窗的播放列表区域输入 ASMR.one 播放列表链接或 ID，点击“＋ 添加”。每个列表都可以单独移除；所有已保存列表合并为一个过滤来源。列表配置保存在 `chrome.storage.local`，并会自动迁移旧版本中的单个播放列表设置。
 
-## 隐私与限制
+自动过滤仅在 `/works` 运行。作品详情页及收藏、个人进度、播放列表管理页保持原样，避免误隐藏页面容器。
 
-扩展使用当前 ASMR.one 登录会话读取账号记录，不会要求或保存密码。播放列表导出不会在页面加载时自动执行。静态语法、Manifest JSON 和 ZIP 完整性检查不等于覆盖所有账号及网络环境的端到端验证；ASMR.one 的 API 或页面结构变化可能需要维护。
+## 一键发布
 
-## 版本说明
+Chrome Web Store 的首次上架、OAuth 授权和一键发布配置详见 [Chrome Web Store 发布配置指南](docs/chrome-web-store-setup.md)。
 
-- **v2.3.3**：账号记录和自定义屏蔽歌单并行读取；播放列表与账号记录分页按批次并发请求，并限制最多 4 个 API 请求同时执行。ASMR.one 页面顶部会显示实时加载进度，完成最终隐藏扫描后自动从页面移除，不占用布局空间。
-- **v2.3.2**：移除失效的同源版本联动隐藏选项及其过滤逻辑；现在只按账号记录对应的作品 ID 过滤，评分/进度过滤、Marked 备用歌单和手动导出保持不变。
-- **v2.3.1**：修复 v2.3.0 安装包中 `manifest.json` 末尾多出字面量反斜杠字符、导致浏览器报告 JSON 有多余字符的问题。现在会在打包前和 ZIP 内分别解析 Manifest，并将扩展文件直接放在 ZIP 根目录。
-- **请勿安装 v2.3.0**：该版本安装包无效，现已安排从 Releases 中移除。
+- **GitHub Release**：合并到 main 后，在 Actions 中运行“Build and publish the universal extension”，即可构建并创建 Release；也可以推送 vX.Y.Z 标签触发。
+- **Chrome Web Store**：首次上架必须先在 Developer Dashboard 手动创建并上传初始版本。之后可在 GitHub 仓库配置 CWS_CLIENT_ID、CWS_CLIENT_SECRET、CWS_REFRESH_TOKEN、CWS_PUBLISHER_ID、CWS_EXTENSION_ID 等 Actions secrets，再使用同一工作流上传并提交审核。
+- Web Store 上传成功不等于审核通过或已经上架。审核状态仍以 Chrome Web Store Dashboard 为准。
 
-## 开发
+## 构建与验证
 
-源代码位于 `src/`，四种语言的弹窗资源位于 `locales/`。运行：
+本地运行 python build.py。构建会检查 Manifest JSON、五语言消息文件、JavaScript 语法、v2.4 隐藏属性与 CSS 一致性、必需文件及 ZIP CRC。静态检查不等于真实 ASMR.one 登录账号的端到端测试。
 
-```bash
-python build.py
-```
+## 隐私
 
-构建脚本会验证 Manifest JSON、JavaScript 语法和四种 ZIP 的完整性。
+扩展使用当前 ASMR.one 登录会话读取账号记录，不会请求或保存密码。播放列表配置保存在浏览器本地的 chrome.storage.local；过滤设置和语言偏好保存在 chrome.storage.sync。向播放列表导出数据仍是需要用户手动确认的写入操作。
 
----
-
-**AI 协助声明：** 本项目的代码整理、说明文档及部分翻译在 AI 工具协助下完成；项目维护者负责审核、整合与发布。
+**AI 协助声明：** 代码、文档和翻译在 AI 工具协助下完成，并由项目维护者审核与发布。

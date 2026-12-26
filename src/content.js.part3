@@ -36,11 +36,25 @@
   let linkCountCache = null;
   function directWorkLinkCount(element) {
     if (linkCountCache?.has(element)) return linkCountCache.get(element);
-    let count = 0;
-    if (element?.matches?.(WORK_LINK_SELECTOR) && routeInfo(element)) count++;
-    for (const a of element?.querySelectorAll?.(WORK_LINK_SELECTOR) || []) if (routeInfo(a)) count++;
+    const keys = new Set();
+    if (element?.matches?.(WORK_LINK_SELECTOR)) {
+      const route = routeInfo(element);
+      if (route) keys.add(route.id || route.rj || element.getAttribute("href"));
+    }
+    for (const anchor of element?.querySelectorAll?.(WORK_LINK_SELECTOR) || []) {
+      const route = routeInfo(anchor);
+      if (route) keys.add(route.id || route.rj || anchor.getAttribute("href"));
+    }
+    const count = keys.size;
     if (linkCountCache) linkCountCache.set(element, count);
     return count;
+  }
+
+  function isSafeFilterCell(element) {
+    if (!element || element === document.body || element === document.documentElement) return false;
+    if (element.matches?.("main,header,nav,aside,#app,#q-app,.q-layout,.q-page-container,.q-header,.q-drawer,[role='banner']")) return false;
+    if (element.querySelector?.(".q-header,.q-drawer,[role='banner'],nav,aside")) return false;
+    return directWorkLinkCount(element) === 1;
   }
 
   function isQuasarColumn(element) {
@@ -56,23 +70,23 @@
     for (let depth = 0; node && node !== document.body && depth < 12; depth++, node = node.parentElement) {
       const linkCount = directWorkLinkCount(node);
       if (linkCount === 0 || linkCount > 8) continue;
-      if (isQuasarColumn(node)) return node;
+      if (isQuasarColumn(node) && isSafeFilterCell(node)) return node;
       const parent = node.parentElement;
       if (!parent) continue;
       const siblings = [...parent.children].filter(child => directWorkLinkCount(child) > 0 && directWorkLinkCount(child) <= 8);
       if (siblings.length >= 3 && siblings.includes(node)) {
         const counts = siblings.map(directWorkLinkCount);
         const average = counts.reduce((a,b)=>a+b,0) / counts.length;
-        if (Math.max(...counts) <= 8 && average <= 6) best = node;
+        if (Math.max(...counts) <= 8 && average <= 6 && isSafeFilterCell(node)) best = node;
       }
     }
     const grid = inner.closest('.q-row, .row, .q-col-gutter-md, .q-col-gutter-sm, [class*="grid"], [class*="masonry"]');
     if (grid) {
       let child = inner;
       while (child.parentElement && child.parentElement !== grid) child = child.parentElement;
-      if (child.parentElement === grid && directWorkLinkCount(child) > 0 && directWorkLinkCount(child) <= 8) return child;
+      if (child.parentElement === grid && isSafeFilterCell(child)) return child;
     }
-    return best || inner;
+    return (best && isSafeFilterCell(best)) ? best : (isSafeFilterCell(inner) ? inner : anchor);
   }
 
 
@@ -85,67 +99,80 @@
     return codes.size === 1 ? [...codes] : [];
   }
 
-  // Display-only exception for library-management pages; all v2.4.0 filtering
-  // and RJ matching logic below remains unchanged.
-  function isLibraryManagementPage() {
-    const address = location.href.toLowerCase();
-    const path = location.pathname.toLowerCase();
-    return address.includes("favourites") ||
-      address.includes("favorites") ||
-      address.includes("playlists") ||
-      address.includes("marked") ||
-      /\/playlist(?:\/|$)/.test(path);
+  function tr(key) {
+    return globalThis.ASMRFilterI18n?.t(key, uiLanguage) || key;
   }
 
-  function restoreCardsOnManagementPage() {
-    document.querySelectorAll(
-      '[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]'
-    ).forEach(node => {
-      node.removeAttribute(HIDDEN_ATTR);
+  function isFilterableWorksPage() {
+    return !!globalThis.ASMRFilterRoutes?.isFilterableWorksPage(location);
+  }
+
+  function restoreHiddenCards() {
+    document.querySelectorAll('[data-asmrf-v24-hidden="1"],[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node => {
+      node.removeAttribute("data-asmrf-v24-hidden");
       node.removeAttribute("data-asmrf-v23-hidden");
       node.removeAttribute("data-asmrf-v21-hidden");
     });
-    stats.scanned = document.querySelectorAll(WORK_LINK_SELECTOR).length;
-    stats.hidden = 0;
-    status.message = "收藏/标记/播放列表页面：已暂停隐藏，显示全部作品";
-    if (finishLoadingAfterScan) {
-      finishLoadingAfterScan = false;
-      finishPageLoading();
-    }
-    publishStatus();
+  }
+
+  function removeObsoleteManualControls() {
+    document.querySelectorAll('[data-asmrf-manual-host="1"]').forEach(host => {
+      const cell = host.parentElement;
+      host.remove();
+      if (cell?.dataset.asmrfManualPosition === "1") {
+        cell.style.removeProperty("position");
+        delete cell.dataset.asmrfManualPosition;
+      }
+    });
   }
 
   function scan() {
-    if (isLibraryManagementPage()) {
-      restoreCardsOnManagementPage();
+    linkCountCache = new WeakMap();
+    restoreHiddenCards();
+    removeObsoleteManualControls();
+
+    if (!isFilterableWorksPage()) {
+      stats.scanned = 0;
+      stats.hidden = 0;
+      status.message = tr("statusOtherPage");
+      publishStatus();
+      finishLoadingAfterScan = false;
+      if (pageLoadingActive) finishPageLoading();
+      linkCountCache = null;
       return;
     }
+
     const anchors = [...document.querySelectorAll(WORK_LINK_SELECTOR)];
-    const seen = new Set(), hidden = new Set();
-    let scanned=0;
-    linkCountCache = new WeakMap();
+    const seen = new Set();
+    const hidden = new Set();
+    let scanned = 0;
     try {
       for (const anchor of anchors) {
         const route = routeInfo(anchor);
         if (!route) continue;
         const cell = findLayoutCell(anchor);
         if (!cell || seen.has(cell)) continue;
-        seen.add(cell); scanned++;
+        seen.add(cell);
+        scanned++;
         const codes = codesFromCard(anchor, route);
         const idMatch = !!route.id && blockedIds.has(route.id);
         const rjMatch = settings.hideSameRj && codes.some(code => blockedRjs.has(code));
-        const shouldHide = idMatch || rjMatch;
-        if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
-        else cell.removeAttribute(HIDDEN_ATTR);
+        if (idMatch || rjMatch) {
+          cell.setAttribute(HIDDEN_ATTR, "1");
+          hidden.add(cell);
+        }
       }
     } finally {
       linkCountCache = null;
     }
-    document.querySelectorAll('[data-asmrf-v23-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
-    document.querySelectorAll('[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v21-hidden'));
-    document.querySelectorAll('[data-asmrf-v24-hidden="1"]').forEach(node=>{ if(!hidden.has(node)) node.removeAttribute('data-asmrf-v24-hidden'); });
-    stats.scanned=scanned; stats.hidden=hidden.size;
-    status.message='扫描 ' + scanned + ' 张卡片，隐藏 ' + hidden.size + ' 张；已启用 ID 过滤 ' + blockedIds.size + ' 项、RJ 联动 ' + blockedRjs.size + ' 项';
+
+    stats.scanned = scanned;
+    stats.hidden = hidden.size;
+    status.message = tr("statusScan")
+      .replace("{scanned}", String(scanned))
+      .replace("{hidden}", String(hidden.size))
+      .replace("{ids}", String(blockedIds.size))
+      .replace("{rj}", String(blockedRjs.size));
     publishStatus();
     if (finishLoadingAfterScan) {
       finishLoadingAfterScan = false;
@@ -159,54 +186,60 @@
   }
 
   async function refreshNow(force=true) {
-    if (refreshPromise) return refreshPromise;
+    if (refreshPromise) {
+      if (force) refreshRequested = true;
+      return refreshPromise;
+    }
     const token = getToken();
     if (!token) {
-      status.message='等待登录 ASMR.one';
-      status.error='没有找到有效的 jwt-token。请在网站登录后刷新作品列表。';
+      status.message=tr("statusNoToken");
+      status.error=tr("statusNoToken");
       publishStatus();
       return;
     }
-    const retryWindow = currentCache?.complete ? TTL_MS : 60 * 1000;
-    if (!force && currentCache && Date.now()-currentCache.timestamp < retryWindow) return;
+    if (!force && currentCache && Date.now()-currentCache.timestamp < TTL_MS) return;
+    if (!force && lastRefreshAttemptAt && Date.now()-lastRefreshAttemptAt < 60 * 1000) return;
 
+    lastRefreshAttemptAt = Date.now();
+    const showPageProgress = isFilterableWorksPage();
     refreshPromise = (async()=>{
       status.error='';
-      startPageLoading(
-        "正在加载 ASMR.one 过滤名单",
-        "正在读取账号评分、收听进度和屏蔽播放列表；读取完成后才会统一隐藏作品。请勿重复点击。"
-      );
+      if (showPageProgress) startPageLoading(tr("loadingTitle"), tr("loadingDetail"));
       try {
         const data = await loadCompleteAccountLists();
         const cache = createCache(data, token);
         await chrome.storage.local.set({[CACHE_KEY]:cache});
-        finishLoadingAfterScan = true;
+        finishLoadingAfterScan = showPageProgress;
         applyCache(cache);
-        status.message = cache.complete
-          ? '更新完成：' + cache.total + ' 条记录；按所选状态过滤'
-          : '部分更新：' + cache.total + ' 条已知记录；部分来源尚未完整';
+        status.message = tr("statusUpdated").replace("{count}", String(cache.total));
         if (data.errors.length) status.error = data.errors.join('\\n');
         if (!cache.complete) status.error = [status.error, '部分记录源未成功读取；已取得的数据仍会依所选条件过滤。'].filter(Boolean).join('\\n');
         updatePageLoading(
-          data.errors.length ? "名单读取完成，正在应用可用结果" : "名单读取完成，正在隐藏匹配作品",
-          '共整理 ' + cache.total + ' 条记录；正在扫描当前页面并隐藏匹配作品。完成后提示会自动消失。',
+          data.errors.length ? tr("loadingPartial") : tr("loadingDone"),
+          tr("loadingApplying"),
           1
         );
         publishStatus();
       } catch (error) {
         status.error = String(error?.message || error);
         status.message = blockedIds.size ? '网络更新失败，继续使用上次缓存' : '账号名单读取失败';
-        finishLoadingAfterScan = true;
+        finishLoadingAfterScan = showPageProgress;
         updatePageLoading(
-          "读取未能完整完成",
-          `${blockedIds.size ? "将继续使用上次缓存并应用可用的隐藏结果。" : "本次未能取得完整名单。"}提示将在页面扫描结束后自动消失。`,
+          tr("loadingFailed"),
+          tr("loadingFoot"),
           1
         );
         queueScan();
         publishStatus();
         log('refresh failed', error);
       }
-    })().finally(()=>{ refreshPromise=null; });
+    })().finally(()=>{
+      refreshPromise = null;
+      if (refreshRequested) {
+        refreshRequested = false;
+        window.setTimeout(() => refreshNow(true), 450);
+      }
+    });
     return refreshPromise;
   }
 
@@ -225,22 +258,11 @@
     if (message?.type==='asmrf24:status') { sendResponse(status); return false; }
     if (message?.type==='asmrf24:refresh') { refreshNow(true).then(()=>sendResponse(status)); return true; }
     if (message?.type==='asmrf24:scan') { queueScan(); sendResponse({ok:true}); return false; }
-    if (message?.type==='asmrf24:setPlaylist') {
-      const id = normalizePlaylistId(message.playlistId);
-      if (!id) { sendResponse({ok:false, error:'播放列表 URL/ID 格式不正确'}); return false; }
-      settings.blockPlaylistId = id;
-      chrome.storage.sync.set({blockPlaylistId:id}, async () => {
-        try { await refreshNow(true); sendResponse({ok:true, status}); }
-        catch (error) { sendResponse({ok:false, error:String(error?.message || error)}); }
-      });
-      return true;
-    }
     if (message?.type==='asmrf24:exportPlaylist') {
-      const id = normalizePlaylistId(message.playlistId || settings.blockPlaylistId);
+      const id = normalizePlaylistId(message.playlistId);
+      if (!id) { sendResponse({ok:false,error:tr("enterPlaylist")}); return false; }
       (async()=>{
         const result = await exportAllReviewStatesToPlaylist(id);
-        settings.blockPlaylistId = id;
-        await chrome.storage.sync.set({blockPlaylistId:id});
         await refreshNow(true);
         return {ok:true, completed:result.completed, status};
       })().then(sendResponse).catch(error=>sendResponse({ok:false,error:String(error?.message || error)}));
@@ -248,6 +270,10 @@
     }
     return false;
   });
+
+  // Immediately remove stale hide markers left by older builds, before any async storage/API work.
+  restoreHiddenCards();
+  removeObsoleteManualControls();
 
   chrome.storage.sync.get(null, async stored=>{
     const legacyEnabled = stored.hideAccountWorks !== false;
@@ -269,34 +295,77 @@
     } else {
       settings = {...DEFAULTS,...stored};
     }
-    document.querySelectorAll('[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
+    await loadPlaylistConfig(stored.blockPlaylistId);
+
+    const languagePreference = await chrome.storage.sync.get({uiLanguage:"auto"});
+    uiLanguage = globalThis.ASMRFilterI18n?.resolveLanguage(languagePreference.uiLanguage) || "en";
+    activeAccountKey = getToken() ? accountKey(getToken()) : "guest";
     await loadCacheAndMaybeRefresh();
-    observer = new MutationObserver(mutations=>{
+
+    window.addEventListener("message", event => {
+      if (event.source !== window || event.data?.source !== "asmr-one-filter-bridge" ||
+          event.data?.type !== "review-mutated") return;
+      clearTimeout(mutationRefreshTimer);
+      mutationRefreshTimer = window.setTimeout(() => refreshNow(true), 550);
+    });
+
+    observer = new MutationObserver(mutations => {
       const pageChanged = mutations.some(m =>
         [...m.addedNodes, ...m.removedNodes].some(node =>
-          node.nodeType !== 1 || !node.hasAttribute?.('data-asmr-one-filter-loading')
+          node.nodeType !== 1 || !node.hasAttribute?.("data-asmr-one-filter-loading")
         )
       );
       if (pageChanged) queueScan();
     });
     observer.observe(document.documentElement,{childList:true,subtree:true});
-    // Detect client-side navigation without changing the filtering pipeline.
+
     let previousAddress = location.href;
     window.setInterval(() => {
       if (location.href !== previousAddress) {
         previousAddress = location.href;
+        restoreHiddenCards();
+        queueScan();
+        if (isFilterableWorksPage()) refreshNow(false);
+      }
+      const token = getToken();
+      const account = token ? accountKey(token) : "guest";
+      if (account !== activeAccountKey) {
+        activeAccountKey = account;
+        currentCache = null;
+        rebuildBlockedSets();
+        queueScan();
+        refreshNow(true);
+      }
+    }, 700);
+
+    // A short check interval combined with a one-minute TTL keeps lists fresh without
+    // making a full API request on every timer tick.
+    window.setInterval(() => {
+      if (isFilterableWorksPage()) refreshNow(false);
+    }, 15000);
+
+    chrome.storage.onChanged.addListener((changes,area) => {
+      if (area === "local" && changes[PLAYLISTS_KEY]) {
+        blockPlaylists = globalThis.ASMRFilterPlaylists?.normalizePlaylists(changes[PLAYLISTS_KEY].newValue) || [];
+        currentCache = null;
+        refreshNow(true);
+        return;
+      }
+      if (area !== "sync") return;
+      if (changes.uiLanguage) {
+        uiLanguage = globalThis.ASMRFilterI18n?.resolveLanguage(changes.uiLanguage.newValue) || "en";
         queueScan();
       }
-    }, 600);
-    chrome.storage.onChanged.addListener((changes,area)=>{
-      if (area!=='sync') return;
-      let changed=false, playlistChanged=false;
-      for (const key of Object.keys(DEFAULTS)) if (changes[key]) {
-        settings[key]=changes[key].newValue; changed=true;
-        if (key === 'blockPlaylistId') playlistChanged=true;
+      let changed = false;
+      for (const key of Object.keys(DEFAULTS)) {
+        if (!changes[key]) continue;
+        settings[key] = changes[key].newValue;
+        changed = true;
       }
-      if (playlistChanged) refreshNow(true);
-      else if (changed) { rebuildBlockedSets(); queueScan(); }
+      if (changed) {
+        rebuildBlockedSets();
+        queueScan();
+      }
     });
     queueScan();
   });

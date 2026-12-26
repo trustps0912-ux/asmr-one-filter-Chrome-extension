@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "2.5.0",
+  "default_locale": "en",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.asmr.one/*",
+    "https://api.asmr-100.com/*",
+    "https://api.asmr-200.com/*",
+    "https://api.asmr-300.com/*",
+    "https://asmr.one/*",
+    "https://www.asmr.one/*",
+    "https://asmr-100.com/*",
+    "https://www.asmr-100.com/*",
+    "https://asmr-200.com/*",
+    "https://www.asmr-200.com/*",
+    "https://asmr-300.com/*",
+    "https://www.asmr-300.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://asmr.one/*",
+        "https://www.asmr.one/*",
+        "https://asmr-100.com/*",
+        "https://www.asmr-100.com/*",
+        "https://asmr-200.com/*",
+        "https://www.asmr-200.com/*",
+        "https://asmr-300.com/*",
+        "https://www.asmr-300.com/*"
+      ],
+      "js": [
+        "page-bridge.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://asmr.one/*",
+        "https://www.asmr.one/*",
+        "https://asmr-100.com/*",
+        "https://www.asmr-100.com/*",
+        "https://asmr-200.com/*",
+        "https://www.asmr-200.com/*",
+        "https://asmr-300.com/*",
+        "https://www.asmr-300.com/*"
+      ],
+      "js": [
+        "i18n.js",
+        "playlist-config.js",
+        "page-routes.js",
+        "content.js"
+      ],
+      "css": [
+        "filter.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
