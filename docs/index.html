@@ -157,7 +157,8 @@
           <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
         </nav>
         <div class="langs" role="group" aria-label="Choose language">
-          <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="false">中文</button>
+          <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="false">简中</button>
+          <button class="lang-btn" type="button" data-lang="zh-TW" aria-pressed="false">繁中</button>
           <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
           <button class="lang-btn" type="button" data-lang="ja" aria-pressed="false">日本語</button>
           <button class="lang-btn" type="button" data-lang="ko" aria-pressed="false">한국어</button>
@@ -295,6 +296,44 @@
         footerText:"ASMR.one Work Filter · MIT 许可证 · 社区维护",
         footerSource:"源代码", footerReleases:"所有版本", footerLicense:"许可证"
       },
+      "zh-TW": {
+        title:"ASMR.one Work Filter — 篩選已聽過的作品",
+        navFeatures:"功能", navInstall:"安裝", navPrivacy:"隱私",
+        eyebrow:"版本 2.5.0 · CHROME / EDGE",
+        heroLine1:"讓作品列表", heroLine2:"不再重複。",
+        heroDesc:"輕量的 ASMR.one 瀏覽器擴充功能，會依據帳號記錄隱藏已評分或有收聽進度的作品。",
+        download:"下載擴充功能", source:"在 GitHub 查看原始碼",
+        compat:"支援 Chrome 與 Microsoft Edge · Manifest V3 · 免費開源",
+        previewAccountLabel:"隱藏有帳號記錄的作品",
+        previewAccountDesc:"依作品本身的 ID 篩選，包含評分以及 Marked、Listening、Listened、Replay、Postponed 等進度記錄。",
+        previewPlaylistTitle:"長期保存的自訂播放清單", previewPlaylistDesc:"可新增多個 ASMR.one 播放清單，並分別移除。",
+        previewSave:"＋ 新增播放清單", previewExport:"匯出帳號記錄至所選清單", previewPlaylistStatus:"播放清單狀態",
+        previewStatusTitle:"執行狀態", previewLoading:"讀取本機快取…", previewAccountWorks:"帳號作品",
+        previewPlaylistWorks:"播放清單作品", previewHidden:"已隱藏", previewRefresh:"強制更新名單",
+        previewScan:"只重新掃描頁面", previewNote:"所有自訂播放清單都會長期保存在本機，並合併參與篩選。自動隱藏只在一般 Works 列表執行，不會影響作品詳情與個人管理頁面。",
+        previewTitle:"你的作品列表", previewPill:"篩選已啟用", hidden:"已隱藏", matched:"已符合", visible:"顯示中",
+        featuresKicker:"功能介紹", featuresTitle:"減少重複，發掘更多新作品。",
+        featuresDesc:"依據帳號記錄與多個自訂播放清單篩選作品；自動隱藏只會作用於一般 Works 列表。",
+        features:[
+          ["◉","依帳號記錄篩選","隱藏已評分、已標記，以及 Listening、Listened、Replay、Postponed 等進度狀態的作品。"],
+          ["＋","長期保存多個播放清單","可新增多個自訂播放清單並逐一移除；清單設定保存在本機，重新啟動後仍會保留。"],
+          ["▦","列表自動補位","隱藏 Quasar 網格單元，而不只是隱藏卡片內容，讓剩餘作品自然重新排列。"],
+          ["◷","更新更即時","偵測到評分或進度修改成功後立即更新篩選名單，並以一分鐘快取週期定期檢查。"],
+          ["✓","保護作品詳情頁","自動隱藏只在一般 Works 列表執行，不會隱藏作品詳情、收藏或個人進度頁面。"],
+          ["⌂","以本機為主的隱私保護","設定與快取保存在瀏覽器本機；不會要求或儲存 ASMR.one 密碼。"]
+        ],
+        installKicker:"快速開始", installTitle:"三個步驟即可開始使用。",
+        installDesc:"不需要提供帳號密碼，擴充功能會使用你目前已登入的 ASMR.one 工作階段。",
+        steps:[
+          ["下載通用安裝包","只需下載一個通用 ZIP，內含五種語言；擴充功能會自動偵測瀏覽器語言，也可以手動切換。"],
+          ["開啟開發人員模式","開啟 chrome://extensions/ 或 edge://extensions/，並啟用開發人員模式。"],
+          ["載入擴充功能","選擇「載入未封裝項目」，並選取解壓後直接包含 manifest.json 的資料夾。"]
+        ],
+        privacyTitle:"你的帳號資料由你掌控。",
+        privacyDesc:"設定與篩選快取保存在瀏覽器本機。擴充功能不會要求或儲存 ASMR.one 密碼。匯出記錄到播放清單是明確的手動操作，不會在頁面載入時自動執行。",
+        footerText:"ASMR.one Work Filter · MIT 授權條款 · 社群維護",
+        footerSource:"原始碼", footerReleases:"所有版本", footerLicense:"授權條款"
+      },
       "en": {
         title:"ASMR.one Work Filter — Hide listened works",
         navFeatures:"Features", navInstall:"Install", navPrivacy:"Privacy",
@@ -324,7 +363,7 @@
         installKicker:"GET STARTED", installTitle:"Up and running in three steps.",
         installDesc:"No account password is needed. The extension uses your existing ASMR.one sign-in session.",
         steps:[
-          ["Download the universal package","One ZIP contains all four languages. The extension detects your browser language or lets you switch manually."],
+          ["Download the universal package","One ZIP contains all five languages. The extension detects your browser language or lets you switch manually."],
           ["Enable Developer mode","Open chrome://extensions/ or edge://extensions/ and turn on Developer mode."],
           ["Load the extension","Choose Load unpacked and select the extracted folder that directly contains manifest.json."]
         ],
@@ -362,7 +401,7 @@
         installKicker:"はじめに", installTitle:"3 ステップですぐに使えます。",
         installDesc:"アカウントのパスワードは不要です。既存の ASMR.one ログインセッションを利用します。",
         steps:[
-          ["共通パッケージをダウンロード","1 つの ZIP に 4 言語を内蔵。ブラウザー言語の自動検出と手動切り替えに対応します。"],
+          ["共通パッケージをダウンロード","1 つの ZIP に 5 言語を内蔵。ブラウザー言語の自動検出と手動切り替えに対応します。"],
           ["デベロッパーモードを有効化","chrome://extensions/ または edge://extensions/ を開き、デベロッパーモードを有効にします。"],
           ["拡張機能を読み込む","「パッケージ化されていない拡張機能を読み込む」を選び、manifest.json が直下にあるフォルダーを指定します。"]
         ],
@@ -400,7 +439,7 @@
         installKicker:"시작하기", installTitle:"세 단계로 바로 시작하세요.",
         installDesc:"계정 비밀번호가 필요하지 않습니다. 기존 ASMR.one 로그인 세션을 사용합니다.",
         steps:[
-          ["통합 패키지 다운로드","하나의 ZIP에 네 가지 언어가 포함되어 있으며 브라우저 언어 자동 감지와 수동 변경을 지원합니다."],
+          ["통합 패키지 다운로드","하나의 ZIP에 다섯 가지 언어가 포함되어 있으며 브라우저 언어 자동 감지와 수동 변경을 지원합니다."],
           ["개발자 모드 켜기","chrome://extensions/ 또는 edge://extensions/를 열고 개발자 모드를 활성화합니다."],
           ["확장 프로그램 불러오기","압축해제된 확장 프로그램 로드를 선택하고 manifest.json이 바로 들어 있는 폴더를 지정합니다."]
         ],
@@ -411,7 +450,7 @@
       }
     };
 
-    const LANGS = ["zh-CN", "en", "ja", "ko"];
+    const LANGS = ["zh-CN", "zh-TW", "en", "ja", "ko"];
     const FILES = {
       "zh-CN":"asmrone-filter-v2.5.0-universal.zip",
       "en":"asmrone-filter-v2.5.0-universal.zip",
@@ -431,6 +470,7 @@
         ? navigator.languages : [navigator.language || "en"];
       for (const raw of browserPrefs) {
         const code = String(raw).toLowerCase();
+        if (code.startsWith("zh") && (code.includes("hant") || code.includes("-tw") || code.includes("-hk") || code.includes("-mo"))) return "zh-TW";
         if (code.startsWith("zh")) return "zh-CN";
         if (code.startsWith("ja")) return "ja";
         if (code.startsWith("ko")) return "ko";
