@@ -35,6 +35,16 @@ def main() -> None:
     if manifest.get("default_locale") != "en":
         raise ValueError("Manifest default_locale must be en")
 
+    supported_site_hosts = {
+        "https://asmr.one/*", "https://www.asmr.one/*",
+        "https://asmr-100.com/*", "https://www.asmr-100.com/*",
+        "https://asmr-200.com/*", "https://www.asmr-200.com/*",
+        "https://asmr-300.com/*", "https://www.asmr-300.com/*",
+    }
+    missing_site_hosts = supported_site_hosts - set(manifest.get("host_permissions", []))
+    if missing_site_hosts:
+        raise ValueError("Missing supported site host permissions: " + ", ".join(sorted(missing_site_hosts)))
+
     output = ROOT / "build" / f"asmrone-filter-v{VERSION}-universal"
     dist = ROOT / "dist"
     if output.parent.exists():
