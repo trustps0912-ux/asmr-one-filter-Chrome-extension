@@ -136,10 +136,8 @@
       stats.hidden = 0;
       status.message = tr("statusOtherPage");
       publishStatus();
-      if (finishLoadingAfterScan) {
-        finishLoadingAfterScan = false;
-        finishPageLoading();
-      }
+      finishLoadingAfterScan = false;
+      if (pageLoadingActive) finishPageLoading();
       linkCountCache = null;
       return;
     }
@@ -273,6 +271,10 @@
     return false;
   });
 
+  // Immediately remove stale hide markers left by older builds, before any async storage/API work.
+  restoreHiddenCards();
+  removeObsoleteManualControls();
+
   chrome.storage.sync.get(null, async stored=>{
     const legacyEnabled = stored.hideAccountWorks !== false;
     if (stored.settingsSchemaVersion !== 2) {
@@ -294,8 +296,6 @@
       settings = {...DEFAULTS,...stored};
     }
     await loadPlaylistConfig(stored.blockPlaylistId);
-    restoreHiddenCards();
-    removeObsoleteManualControls();
 
     const languagePreference = await chrome.storage.sync.get({uiLanguage:"auto"});
     uiLanguage = globalThis.ASMRFilterI18n?.resolveLanguage(languagePreference.uiLanguage) || "en";
