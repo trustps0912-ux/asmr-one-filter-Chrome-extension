@@ -26,7 +26,7 @@ REQUIRED_FILES = (
 
 
 ICON_SIZES = {"icon16.png": 16, "icon32.png": 32, "icon48.png": 48, "icon128.png": 128}
-PNG_SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 def validate_png_bytes(data: bytes, expected_size: int, label: str) -> None:
     if not data.startswith(PNG_SIGNATURE):
