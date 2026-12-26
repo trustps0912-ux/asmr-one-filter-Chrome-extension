@@ -11,7 +11,15 @@
     "https://api.asmr.one/*",
     "https://api.asmr-100.com/*",
     "https://api.asmr-200.com/*",
-    "https://api.asmr-300.com/*"
+    "https://api.asmr-300.com/*",
+    "https://asmr.one/*",
+    "https://www.asmr.one/*",
+    "https://asmr-100.com/*",
+    "https://www.asmr-100.com/*",
+    "https://asmr-200.com/*",
+    "https://www.asmr-200.com/*",
+    "https://asmr-300.com/*",
+    "https://www.asmr-300.com/*"
   ],
   "background": {
     "service_worker": "background.js"
