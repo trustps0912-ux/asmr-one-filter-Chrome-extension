@@ -12,7 +12,7 @@
   const PROGRESS_FILTERS = ["listening", "listened", "replay", "postponed"];
   const PAGE_SIZE_CANDIDATES = [100, 50, 20, 10];
   const WORK_LINK_SELECTOR = 'a[href*="/work/"]';
-  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:false, hidePlaylistWorks:true, uiLanguage:"auto"};
+  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:true, hidePlaylistWorks:true, uiLanguage:"auto"};
 
   let settings = {...DEFAULTS};
   let apiHost = getApiHostForCurrentSite();
