@@ -177,7 +177,7 @@
           <h1><span data-i18n="heroLine1">Keep your library</span><br><span class="gradient" data-i18n="heroLine2">free of repeats.</span></h1>
           <p class="lead" data-i18n="heroDesc">A lightweight ASMR.one extension that hides works with rating or progress records in your account history.</p>
           <div class="actions">
-            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.5.3-en.zip" data-i18n="download">Download extension</a>
+            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.5.3/asmrone-filter-v2.5.3-universal.zip" data-i18n="download">Download extension</a>
             <a class="btn secondary" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension" data-i18n="source">View source on GitHub</a>
           </div>
           <p class="compat" data-i18n="compat">For Chrome and Microsoft Edge · Manifest V3 · Free and open source</p>
@@ -229,7 +229,7 @@
       <span data-i18n="footerText">ASMR.one Work Filter · MIT License · Community-maintained</span>
       <div class="footer-links">
         <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension" data-i18n="footerSource">Source code</a>
-        <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest" data-i18n="footerReleases">All releases</a>
+        <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.5.3" data-i18n="footerReleases">All releases</a>
         <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/blob/main/LICENSE" data-i18n="footerLicense">License</a>
       </div>
     </div>
@@ -239,10 +239,10 @@
     const COPY = {
       "zh-CN": {
         title:"ASMR.one Work Filter — 过滤已听作品",
-        navFeatures:"功能", navInstall:"安装", navPrivacy:"隐私",
+        navFeatures:"功能", navPrivacy:"隐私",
         eyebrow:"版本 2.5.3 · CHROME / EDGE",
         heroLine1:"让作品列表", heroLine2:"不再重复。",
-        heroDesc:"一款轻量的 ASMR.one 浏览器扩展，根据账号记录隐藏你已经评分或有进度记录的作品。",
+        heroDesc:"一款轻量的 ASMR.one 浏览器扩展，根据账号记录隐藏已评分、想听或有收听进度的作品。",
         download:"下载扩展", source:"在 GitHub 查看源码",
         compat:"适用于 Chrome 和 Microsoft Edge · Manifest V3 · 免费开源",
         previewRealCaption:"真实扩展图标 · 五种语言 · 多播放列表",
@@ -267,21 +267,14 @@
           ["✓","详情页安全保护","自动隐藏仅在普通 Works 列表运行，作品详情、收藏和个人进度页面不会被隐藏。"],
           ["⌂","本地隐私","设置和缓存保存在浏览器本地；不索取、不保存 ASMR.one 密码。"]
         ],
-        installKicker:"快速开始", installTitle:"三步即可开始使用。",
-        installDesc:"无需提供账号密码，扩展会使用你当前已经登录的 ASMR.one 会话。",
-        steps:[
-          ["下载统一安装包","只需下载一个通用 ZIP；扩展内置五种语言，并可自动检测或手动切换。"],
-          ["开启开发者模式","打开 chrome://extensions/ 或 edge://extensions/，启用开发者模式。"],
-          ["加载扩展","点击“加载已解压的扩展程序”，选择解压后直接包含 manifest.json 的文件夹。"]
-        ],
         privacyTitle:"你的账号数据由你掌控。",
         privacyDesc:"设置和过滤缓存保存在浏览器本地。扩展不会索取或保存 ASMR.one 密码。导出记录到播放列表属于明确的手动操作，不会在页面加载时自动执行。",
         footerText:"ASMR.one Work Filter · MIT 许可证 · 社区维护",
-        footerSource:"源代码", footerReleases:"所有版本", footerLicense:"许可证"
+        footerSource:"源代码", footerReleases:"目前唯一正式版本", footerLicense:"许可证"
       },
       "zh-TW": {
         title:"ASMR.one Work Filter — 篩選已聽過的作品",
-        navFeatures:"功能", navInstall:"安裝", navPrivacy:"隱私",
+        navFeatures:"功能", navPrivacy:"隱私",
         eyebrow:"版本 2.5.3 · CHROME / EDGE",
         heroLine1:"讓作品列表", heroLine2:"不再重複。",
         heroDesc:"輕量的 ASMR.one 瀏覽器擴充功能，會依據帳號記錄隱藏已評分、標記為想聽或有收聽進度的作品。",
@@ -305,24 +298,17 @@
           ["✓","保護作品詳情頁","自動隱藏只在一般 Works 列表執行，不會隱藏作品詳情、收藏或個人進度頁面。"],
           ["⌂","以本機為主的隱私保護","設定與快取保存在瀏覽器本機；不會要求或儲存 ASMR.one 密碼。"]
         ],
-        installKicker:"快速開始", installTitle:"三個步驟即可開始使用。",
-        installDesc:"不需要提供帳號密碼，擴充功能會使用你目前已登入的 ASMR.one 工作階段。",
-        steps:[
-          ["下載通用安裝包","只需下載一個通用 ZIP，內含五種語言；擴充功能會自動偵測瀏覽器語言，也可以手動切換。"],
-          ["開啟開發人員模式","開啟 chrome://extensions/ 或 edge://extensions/，並啟用開發人員模式。"],
-          ["載入擴充功能","選擇「載入未封裝項目」，並選取解壓後直接包含 manifest.json 的資料夾。"]
-        ],
         privacyTitle:"你的帳號資料由你掌控。",
         privacyDesc:"設定與篩選快取保存在瀏覽器本機。擴充功能不會要求或儲存 ASMR.one 密碼。匯出記錄到播放清單是明確的手動操作，不會在頁面載入時自動執行。",
         footerText:"ASMR.one Work Filter · MIT 授權條款 · 社群維護",
-        footerSource:"原始碼", footerReleases:"所有版本", footerLicense:"授權條款"
+        footerSource:"原始碼", footerReleases:"目前唯一正式版本", footerLicense:"授權條款"
       },
       "en": {
         title:"ASMR.one Work Filter — Hide listened works",
-        navFeatures:"Features", navInstall:"Install", navPrivacy:"Privacy",
+        navFeatures:"Features", navPrivacy:"Privacy",
         eyebrow:"VERSION 2.5.3 · CHROME / EDGE",
         heroLine1:"Keep your library", heroLine2:"free of repeats.",
-        heroDesc:"A lightweight ASMR.one extension that hides works with rating or progress records in your account history.",
+        heroDesc:"A lightweight ASMR.one extension that hides works marked as rated, Want to listen, or having listening progress in your account.",
         download:"Download extension", source:"View source on GitHub",
         compat:"For Chrome and Microsoft Edge · Manifest V3 · Free and open source",
         previewAccountLabel:"Hide works with account records",
@@ -343,24 +329,17 @@
           ["✓","Safe detail pages","Automatic hiding runs only on the general Works list; work details and personal pages are left untouched."],
           ["⌂","Local-first privacy","Settings and cache stay in your browser. Your ASMR.one password is never requested or stored."]
         ],
-        installKicker:"GET STARTED", installTitle:"Up and running in three steps.",
-        installDesc:"No account password is needed. The extension uses your existing ASMR.one sign-in session.",
-        steps:[
-          ["Download the universal package","One ZIP contains all five languages. The extension detects your browser language or lets you switch manually."],
-          ["Enable Developer mode","Open chrome://extensions/ or edge://extensions/ and turn on Developer mode."],
-          ["Load the extension","Choose Load unpacked and select the extracted folder that directly contains manifest.json."]
-        ],
         privacyTitle:"Your account stays yours.",
         privacyDesc:"Settings and filtering cache are stored locally in the browser. The extension does not ask for or store your ASMR.one password. Exporting history to a playlist is an explicit action and never happens automatically on page load.",
         footerText:"ASMR.one Work Filter · MIT License · Community-maintained",
-        footerSource:"Source code", footerReleases:"All releases", footerLicense:"License"
+        footerSource:"Source code", footerReleases:"Current official release", footerLicense:"License"
       },
       "ja": {
         title:"ASMR.one Work Filter — 再生済み作品を非表示",
-        navFeatures:"機能", navInstall:"インストール", navPrivacy:"プライバシー",
+        navFeatures:"機能", navPrivacy:"プライバシー",
         eyebrow:"バージョン 2.5.3 · CHROME / EDGE",
         heroLine1:"作品一覧から", heroLine2:"重複をなくそう。",
-        heroDesc:"アカウントの評価・進捗記録がある作品を ASMR.one の一覧から非表示にする軽量ブラウザー拡張機能です。",
+        heroDesc:"評価済み・聴きたい・再生進捗がある ASMR.one 作品を一覧から非表示にする軽量ブラウザー拡張機能です。",
         download:"拡張機能をダウンロード", source:"GitHub でソースを見る",
         compat:"Chrome / Microsoft Edge 対応 · Manifest V3 · 無料・オープンソース",
         previewAccountLabel:"アカウント記録のある作品を非表示",
@@ -381,24 +360,17 @@
           ["✓","詳細ページを保護","自動非表示は通常の Works 一覧だけに適用し、作品詳細や個人管理ページには影響しません。"],
           ["⌂","ローカル中心のプライバシー","設定とキャッシュはブラウザー内に保存。ASMR.one のパスワードは要求・保存しません。"]
         ],
-        installKicker:"はじめに", installTitle:"3 ステップですぐに使えます。",
-        installDesc:"アカウントのパスワードは不要です。既存の ASMR.one ログインセッションを利用します。",
-        steps:[
-          ["共通パッケージをダウンロード","1 つの ZIP に 5 言語を内蔵。ブラウザー言語の自動検出と手動切り替えに対応します。"],
-          ["デベロッパーモードを有効化","chrome://extensions/ または edge://extensions/ を開き、デベロッパーモードを有効にします。"],
-          ["拡張機能を読み込む","「パッケージ化されていない拡張機能を読み込む」を選び、manifest.json が直下にあるフォルダーを指定します。"]
-        ],
         privacyTitle:"アカウント情報はあなたの管理下に。",
         privacyDesc:"設定とフィルターキャッシュはブラウザー内に保存されます。ASMR.one のパスワードは要求・保存しません。プレイリストへの履歴エクスポートは手動操作時のみ行われ、ページ読み込み時に自動実行されません。",
         footerText:"ASMR.one Work Filter · MIT ライセンス · コミュニティメンテナンス",
-        footerSource:"ソースコード", footerReleases:"全リリース", footerLicense:"ライセンス"
+        footerSource:"ソースコード", footerReleases:"唯一の正式リリース", footerLicense:"ライセンス"
       },
       "ko": {
         title:"ASMR.one Work Filter — 이미 들은 작품 숨기기",
-        navFeatures:"기능", navInstall:"설치", navPrivacy:"개인정보",
+        navFeatures:"기능", navPrivacy:"개인정보",
         eyebrow:"버전 2.5.3 · CHROME / EDGE",
         heroLine1:"작품 목록에서", heroLine2:"중복을 줄이세요.",
-        heroDesc:"계정에 평가 또는 진행 기록이 있는 ASMR.one 작품을 숨기는 가벼운 브라우저 확장 프로그램입니다.",
+        heroDesc:"평가됨, 듣고 싶음 또는 재생 진행 기록이 있는 ASMR.one 작품을 숨기는 가벼운 브라우저 확장 프로그램입니다.",
         download:"확장 프로그램 다운로드", source:"GitHub에서 소스 보기",
         compat:"Chrome 및 Microsoft Edge 지원 · Manifest V3 · 무료 오픈 소스",
         previewAccountLabel:"계정 기록이 있는 작품 숨기기",
@@ -419,17 +391,10 @@
           ["✓","상세 페이지 보호","자동 숨김은 일반 Works 목록에서만 실행되며 작품 상세와 개인 관리 페이지에는 영향을 주지 않습니다."],
           ["⌂","로컬 중심 개인정보 보호","설정과 캐시는 브라우저에 저장되며 ASMR.one 비밀번호를 요청하거나 저장하지 않습니다."]
         ],
-        installKicker:"시작하기", installTitle:"세 단계로 바로 시작하세요.",
-        installDesc:"계정 비밀번호가 필요하지 않습니다. 기존 ASMR.one 로그인 세션을 사용합니다.",
-        steps:[
-          ["통합 패키지 다운로드","하나의 ZIP에 다섯 가지 언어가 포함되어 있으며 브라우저 언어 자동 감지와 수동 변경을 지원합니다."],
-          ["개발자 모드 켜기","chrome://extensions/ 또는 edge://extensions/를 열고 개발자 모드를 활성화합니다."],
-          ["확장 프로그램 불러오기","압축해제된 확장 프로그램 로드를 선택하고 manifest.json이 바로 들어 있는 폴더를 지정합니다."]
-        ],
         privacyTitle:"계정 데이터는 계속 사용자의 통제 아래에 있습니다.",
         privacyDesc:"설정과 필터 캐시는 브라우저 로컬에 저장됩니다. ASMR.one 비밀번호를 요청하거나 저장하지 않습니다. 재생목록으로 기록을 내보내는 작업은 사용자가 직접 실행할 때만 이루어지며 페이지 로드 시 자동 실행되지 않습니다.",
         footerText:"ASMR.one Work Filter · MIT 라이선스 · 커뮤니티 유지보수",
-        footerSource:"소스 코드", footerReleases:"모든 릴리스", footerLicense:"라이선스"
+        footerSource:"소스 코드", footerReleases:"유일한 공식 릴리스", footerLicense:"라이선스"
       }
     };
 
@@ -441,7 +406,7 @@
       "ja":"asmrone-filter-v2.5.3-universal.zip",
       "ko":"asmrone-filter-v2.5.3-universal.zip"
     };
-    const RELEASE_BASE = "https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/";
+    const RELEASE_BASE = "https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.5.3/";
 
     function detectLanguage() {
       const requested = new URLSearchParams(window.location.search).get("lang");
