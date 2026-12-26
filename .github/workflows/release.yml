@@ -2,13 +2,6 @@ name: Build and publish four language packages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "build.py"
-      - "src/**"
-      - "locales/**"
-      - ".github/workflows/release.yml"
 
 permissions:
   contents: write
@@ -35,15 +28,7 @@ jobs:
           tag_name: v2.3.3
           name: ASMR.one Work Filter v2.3.3
           body: |
-            v2.3.3 speeds up account and playlist loading with concurrent page batches, adds live page-top progress feedback that disappears after filtering, and reduces repeated DOM work. Existing filtering and playlist actions remain unchanged.
-
-            Four localized Chrome / Edge extension packages:
-            - Simplified Chinese (zh-CN)
-            - English (en)
-            - Japanese (ja)
-            - Korean (ko)
-
-            ZIP files contain extension files at the archive root. Extract and load that extracted folder using Chrome/Edge Developer mode.
+            Temporarily paused while the next feature release is prepared.
           files: dist/asmrone-filter-v2.3.3-*.zip
           fail_on_unmatched_files: true
           overwrite_files: true

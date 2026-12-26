@@ -1,16 +1,19 @@
-  function mergeRowsIntoSets(rows, ids) {
-    for (const row of rows) {
+  function collectRows(rows) {
+    const ids = new Set();
+    const rjs = new Set();
+    for (const row of rows || []) {
       const id = getWorkId(row);
+      const rj = getSourceRj(row);
       if (id) ids.add(id);
+      if (rj) rjs.add(rj);
     }
+    return {ids:[...ids], rjs:[...rjs], count:ids.size};
   }
 
   async function fetchPlaylistWorks(playlistId) {
     const normalized = normalizePlaylistId(playlistId);
     if (!normalized) throw new Error('播放列表 URL/ID 格式不正确');
-
-    // Metadata is optional; start it alongside page 1 so it never adds a full serial wait.
-    const metadataPromise = apiGet(`/api/playlist/get-playlist-metadata?id=${encodeURIComponent(normalized)}`)
+    const metadataPromise = apiGet('/api/playlist/get-playlist-metadata?id=' + encodeURIComponent(normalized))
       .then(unwrap).catch(() => null);
     const rows = await fetchPlaylistRowsPaged(normalized, [50,20,10], "自定义屏蔽歌单");
     const metadata = await metadataPromise;
@@ -30,151 +33,118 @@
     return {playlistId:id, completed};
   }
 
-  function mergePlaylistRowsIntoLists(rows, ids) {
-    for (const row of rows) {
-      const id = getWorkId(row);
-      if (id) ids.add(id);
+  function rebuildBlockedSets() {
+    const filters = currentCache?.filters;
+    const ids = new Set();
+    const rjs = new Set();
+    const enabled = [
+      ['rated', settings.hideRated],
+      ['listening', settings.hideListening],
+      ['listened', settings.hideListened],
+      ['replay', settings.hideReplay],
+      ['postponed', settings.hidePostponed],
+      ['playlist', settings.hidePlaylistWorks]
+    ];
+    for (const [name, isEnabled] of enabled) {
+      if (!isEnabled || !filters?.[name]) continue;
+      for (const id of filters[name].ids || []) ids.add(numericId(id));
+      if (settings.hideSameRj) {
+        for (const rj of filters[name].rjs || []) rjs.add(parseRj(rj));
+      }
     }
+    blockedIds = new Set([...ids].filter(Boolean));
+    blockedRjs = new Set([...rjs].filter(Boolean));
+    stats.rjCount = blockedRjs.size;
   }
 
   async function loadCompleteAccountLists() {
-    const counts = {
-      all:0, rated:0, marked:0, listening:0, listened:0, replay:0, postponed:0,
-      markedSource:'review-filter', markedVerified:false, allProgressVerified:false
-    };
     const errors = [];
-    const orderedProgress = ['marked','listening','listened','replay','postponed'];
     const configuredPlaylistId = normalizePlaylistId(settings.blockPlaylistId);
-
     updatePageLoading(
       "正在并行读取账号记录",
       configuredPlaylistId
-        ? "账号评分/进度与自定义屏蔽歌单会同时读取；系统使用最多 4 个并发请求，减少逐页等待。"
-        : "正在读取评分、Marked、Listening、Listened、Replay、Postponed；多个请求并行执行，减少逐项等待。",
+        ? "评分、四种收听进度与自定义屏蔽歌单会同时读取；并发请求最多为 4。"
+        : "正在读取评分、Listening、Listened、Replay 和 Postponed；多个请求并行执行。",
       null
     );
 
     const allPromise = fetchFilterWithPageSizeFallback(null)
       .then(rows => ({rows})).catch(error => ({error}));
-    const progressPromise = Promise.all(orderedProgress.map(async progress => {
-      let stateRows = null;
+    const progressPromise = Promise.all(PROGRESS_FILTERS.map(async progress => {
       try {
-        stateRows = await fetchFilterWithPageSizeFallback(progress);
-      } catch (primaryError) {
-        if (progress === 'marked') {
-          try {
-            stateRows = await fetchFilterWithPageSizeFallback('mark');
-            counts.markedSource = 'review-filter-alias';
-          } catch (aliasError) {
-            errors.push(`Marked Review API 失败：${primaryError.message}; mark 别名失败：${aliasError.message}`);
-          }
-        } else {
-          errors.push(`${progress} 状态读取失败：${primaryError.message}`);
-        }
+        return {progress, rows:await fetchFilterWithPageSizeFallback(progress)};
+      } catch (error) {
+        errors.push(progress + ' 状态读取失败：' + error.message);
+        return {progress, error};
       }
-
-      if (progress === 'marked' && Array.isArray(stateRows) && stateRows.length === 0) {
-        try {
-          const aliasRows = await fetchFilterWithPageSizeFallback('mark');
-          if (aliasRows.length) {
-            stateRows = aliasRows;
-            counts.markedSource = 'review-filter-alias';
-          }
-        } catch (aliasError) {
-          errors.push(`Marked 空结果，mark 别名回退失败：${aliasError.message}`);
-        }
-      }
-      return {progress, rows:stateRows};
     }));
-
     const playlistPromise = configuredPlaylistId
       ? fetchPlaylistWorks(configuredPlaylistId).then(info => ({info})).catch(error => ({error}))
-      : Promise.resolve(null);
+      : Promise.resolve({info:null});
 
     const [allResult, progressResults, playlistResult] = await Promise.all([
       allPromise, progressPromise, playlistPromise
     ]);
-
+    const filters = {};
     const allRows = allResult.rows || [];
-    if (allResult.error) errors.push(`全部评价记录读取失败：${allResult.error.message}`);
-    counts.all = allRows.length;
-    counts.rated = allRows.filter(row => reviewRating(row) > 0).length;
-    const markedInUnfiltered = allRows.filter(row => reviewProgress(row) === 'marked');
-    if (markedInUnfiltered.length) {
-      counts.marked = markedInUnfiltered.length;
-      counts.markedSource = 'unfiltered-review-progress-field';
-      counts.markedVerified = true;
-    }
-
-    const rows = [...allRows];
-    const ids = new Set();
-    mergeRowsIntoSets(allRows, ids);
-    const verified = new Set();
+    if (allResult.error) errors.push('账号评分记录读取失败：' + allResult.error.message);
+    const ratedRows = allRows.filter(row => reviewRating(row) > 0);
+    filters.rated = collectRows(ratedRows);
 
     for (const result of progressResults) {
-      if (!Array.isArray(result.rows)) continue;
-      const progress = result.progress;
-      verified.add(progress);
-      counts[progress] = progress === 'marked'
-        ? Math.max(counts.marked, result.rows.length) : result.rows.length;
-      rows.push(...result.rows);
-      mergeRowsIntoSets(result.rows, ids);
+      filters[result.progress] = collectRows(result.rows || []);
     }
 
-    if (counts.marked === 0 && !configuredPlaylistId) {
-      try {
-        updatePageLoading("正在读取 Marked 备用歌单", "账号 Marked 记录为空，正在读取网站的默认标记歌单作为备用来源…", null);
-        const markRows = await fetchDefaultMarkPlaylist();
-        counts.marked = markRows.length;
-        counts.markedSource = 'default-mark-playlist';
-        counts.markedVerified = true;
-        verified.add('marked');
-        rows.push(...markRows);
-        mergeRowsIntoSets(markRows, ids);
-      } catch (fallbackError) {
-        errors.push(`默认 Marked 文件夹回退失败：${fallbackError.message}`);
-      }
-    } else {
-      counts.markedVerified = counts.markedVerified || verified.has('marked');
-    }
-
+    let playlistInfo = null;
     if (configuredPlaylistId) {
       if (playlistResult?.info) {
-        const playlistInfo = playlistResult.info;
-        mergePlaylistRowsIntoLists(playlistInfo.rows, ids);
-        rows.push(...playlistInfo.rows);
-        counts.playlistWorks = playlistInfo.rows.length;
-        counts.playlistName = playlistInfo.name || '';
-        counts.playlistPrivacy = playlistInfo.privacy;
-        counts.playlistId = configuredPlaylistId;
-        counts.markedVerified = true;
-        counts.markedSource = 'configured-playlist';
-        verified.add('marked');
+        playlistInfo = playlistResult.info;
       } else {
-        errors.push(`屏蔽歌单读取失败：${playlistResult?.error?.message || '未知错误'}`);
-        counts.playlistWorks = 0;
-        counts.playlistId = configuredPlaylistId;
+        errors.push('屏蔽歌单读取失败：' + (playlistResult?.error?.message || '未知错误'));
       }
     }
+    filters.playlist = collectRows(playlistInfo?.rows || []);
 
-    counts.allProgressVerified = orderedProgress.every(progress => verified.has(progress)) && counts.markedVerified;
+    const accountIds = new Set();
+    for (const name of ['rated', ...PROGRESS_FILTERS]) {
+      for (const id of filters[name].ids) accountIds.add(id);
+    }
+    const counts = {
+      all:allRows.length,
+      accountWorks:accountIds.size,
+      rated:filters.rated.count,
+      listening:filters.listening.count,
+      listened:filters.listened.count,
+      replay:filters.replay.count,
+      postponed:filters.postponed.count,
+      playlistWorks:filters.playlist.count,
+      playlistName:playlistInfo?.name || '',
+      playlistPrivacy:playlistInfo?.privacy ?? null,
+      playlistId:configuredPlaylistId || ''
+    };
+    const complete = !allResult.error &&
+      progressResults.every(result => Array.isArray(result.rows)) &&
+      (!configuredPlaylistId || !!playlistInfo);
+
     updatePageLoading(
-      errors.length ? "记录读取完成，正在应用可用名单" : "全部记录读取完成，正在应用隐藏",
-      `已整理 ${ids.size} 个作品 ID；屏蔽歌单 ${counts.playlistWorks || 0} 部。现在扫描页面并隐藏匹配作品…`,
+      errors.length ? "账号记录读取完成（部分来源异常）" : "全部记录读取完成",
+      '已整理 ' + accountIds.size + ' 部账号记录作品、' + counts.playlistWorks +
+        ' 部屏蔽歌单作品；正在应用所选过滤条件…',
       1
     );
-    return {rows, ids:[...ids], counts, errors};
+    return {filters, counts, errors, complete};
   }
+
   function createCache(data, token) {
     return {
-      version:6,
+      version:7,
       account:accountKey(token),
       timestamp:Date.now(),
-      ids:data.ids,
+      filters:data.filters,
       counts:data.counts,
-      total:data.rows.length,
+      total:data.counts.accountWorks + data.counts.playlistWorks,
       sourceErrors:data.errors,
-      complete:!!data.counts.markedVerified && !!data.counts.allProgressVerified,
+      complete:!!data.complete,
       playlistId:data.counts.playlistId || '',
       playlistWorks:data.counts.playlistWorks || 0,
       playlistName:data.counts.playlistName || '',
@@ -184,27 +154,30 @@
 
   function applyCache(cache) {
     const token = getToken();
-    if (!cache || cache.version !== 6 || !Array.isArray(cache.ids) || !token || cache.account !== accountKey(token)) return false;
-    blockedIds = new Set(cache.ids.map(numericId).filter(Boolean));
+    const required = ['rated','listening','listened','replay','postponed','playlist'];
+    if (!cache || cache.version !== 7 || !cache.filters ||
+        !required.every(key => Array.isArray(cache.filters[key]?.ids) && Array.isArray(cache.filters[key]?.rjs)) ||
+        !token || cache.account !== accountKey(token)) return false;
+
     currentCache = cache;
     stats = {
       ...stats,
-      accountWorks:blockedIds.size,
-      all:cache.counts?.all ?? 0,
-      marked:cache.counts?.marked ?? 0,
+      accountWorks:cache.counts?.accountWorks ?? 0,
+      rated:cache.counts?.rated ?? 0,
       listening:cache.counts?.listening ?? 0,
       listened:cache.counts?.listened ?? 0,
       replay:cache.counts?.replay ?? 0,
       postponed:cache.counts?.postponed ?? 0,
       playlistWorks:cache.playlistWorks ?? cache.counts?.playlistWorks ?? 0,
       playlistName:cache.playlistName || cache.counts?.playlistName || '',
-      playlistPrivacy:cache.playlistPrivacy ?? cache.counts?.playlistPrivacy ?? null,
-      markedSource:cache.counts?.markedSource ?? 'unknown',
-      markedVerified:!!cache.counts?.markedVerified
+      playlistPrivacy:cache.playlistPrivacy ?? cache.counts?.playlistPrivacy ?? null
     };
-    status.message = `已应用本地名单：${blockedIds.size} 部作品；Marked ${stats.marked} 部；歌单 ${stats.playlistWorks || 0} 部`;
-    status.error = (cache.sourceErrors || []).join('\\n');
-    if (!cache.complete) status.error = [status.error, '进度/Marked 名单尚未完整验证；当前已读取的数据仍会过滤，并在冷却后重试。'].filter(Boolean).join('\\n');
+    rebuildBlockedSets();
+    status.message = '已应用本地名单：账号记录 ' + stats.accountWorks + ' 部；当前启用过滤 ' + blockedIds.size + ' 个作品 ID';
+    status.error = (cache.sourceErrors || []).join('\n');
+    if (!cache.complete) {
+      status.error = [status.error, '部分账号记录来源尚未完整读取；当前已取得的数据仍会过滤，并在冷却后重试。'].filter(Boolean).join('\n');
+    }
     status.updatedAt = cache.timestamp;
     publishStatus();
     queueScan();

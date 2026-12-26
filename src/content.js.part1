@@ -1,21 +1,22 @@
 (() => {
   "use strict";
-  if (window.__asmrFilterV23Installed) return;
+  if (window.__asmrFilterV24Installed) return;
   window.__asmrFilterV23Installed = true;
 
-  const VERSION = "2.3.3";
-  const CACHE_KEY = "asmrFilterV23Cache";
-  const STATUS_KEY = "asmrFilterV23Status";
-  const HIDDEN_ATTR = "data-asmrf-v23-hidden";
+  const VERSION = "2.4.0";
+  const CACHE_KEY = "asmrFilterV24Cache";
+  const STATUS_KEY = "asmrFilterV24Status";
+  const HIDDEN_ATTR = "data-asmrf-v24-hidden";
   const TTL_MS = 10 * 60 * 1000;
-  const PROGRESS_FILTERS = ["marked", "listening", "listened", "replay", "postponed"];
+  const PROGRESS_FILTERS = ["listening", "listened", "replay", "postponed"];
   const PAGE_SIZE_CANDIDATES = [100, 50, 20, 10];
   const WORK_LINK_SELECTOR = 'a[href*="/work/"]';
-  const DEFAULTS = {hideAccountWorks:true, blockPlaylistId:""};
+  const DEFAULTS = {hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true, hideSameRj:false, hidePlaylistWorks:true, blockPlaylistId:""};
 
   let settings = {...DEFAULTS};
   let apiHost = getApiHostForCurrentSite();
   let blockedIds = new Set();
+  let blockedRjs = new Set();
   let currentCache = null;
   let refreshPromise = null;
   let scanTimer = 0;
@@ -25,11 +26,11 @@
   let pageLoadingTimer = 0;
   let pageLoadingHost = null;
   let pageLoadingRefs = null;
-  let pageLoadingState = {title:"正在加载 ASMR.one 过滤名单…", detail:"正在读取账号记录和屏蔽歌单；完成后会自动应用隐藏。", progress:null};
+  let pageLoadingState = {title:"正在加载 ASMR.one 过滤名单…", detail:"正在读取账号评分、收听进度和自定义屏蔽歌单；完成后会自动应用隐藏。", progress:null};
   const API_MAX_CONCURRENT = 4;
   let apiActiveRequests = 0;
   const apiRequestQueue = [];
-  let stats = {accountWorks:0, ratingsOrAll:0, marked:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, scanned:0, hidden:0};
+  let stats = {accountWorks:0, rated:0, listening:0, listened:0, replay:0, postponed:0, playlistWorks:0, scanned:0, hidden:0, rjCount:0};
   let status = {message:"启动中…", error:"", stats, updatedAt:0};
 
   const log = (...args) => console.debug(`[ASMR Filter v${VERSION}]`, ...args);
@@ -291,6 +292,23 @@
   }
 
 
+  function getSourceRj(item) {
+    const work = unwrapReviewWork(item);
+    const raw = work?.source_id ?? work?.sourceId ?? work?.sourceID ??
+      item?.source_id ?? item?.sourceId ?? item?.sourceID;
+    const fromValue = parseRj(raw) || parseRj(
+      work?.source_url ?? work?.sourceUrl ?? item?.source_url ?? item?.sourceUrl
+    );
+    if (fromValue) return fromValue;
+    const type = String(
+      work?.source_type ?? work?.sourceType ?? item?.source_type ?? item?.sourceType ?? ''
+    ).toUpperCase();
+    if (raw !== null && raw !== undefined && /^\d+$/.test(String(raw)) && ['RJ','VJ','BJ'].includes(type)) {
+      return normalizeRj(type, raw);
+    }
+    return parseRj(work?.title ?? work?.name ?? item?.title ?? item?.name);
+  }
+
   function reviewProgress(item) {
     const work = unwrapReviewWork(item);
     return String(work?.progress ?? item?.progress ?? item?.user_progress ?? '').toLowerCase();
@@ -349,13 +367,6 @@
     throw lastError || new Error(`无法读取 ${filter || 'all'} 名单`);
   }
 
-  async function getDefaultMarkPlaylistId() {
-    const payload = unwrap(await apiGet('/api/playlist/get-default-mark-target-playlist'));
-    const nested = payload?.playlist && typeof payload.playlist === 'object' ? payload.playlist : payload;
-    const id = nested?.id ?? nested?.playlistId ?? nested?.playlist_id ?? nested?.uuid;
-    return id === null || id === undefined ? null : String(id);
-  }
-
   async function fetchPlaylistRowsPaged(playlistId, pageSizes, label) {
     let lastError;
     for (const size of pageSizes) {
@@ -399,8 +410,3 @@
     throw lastError || new Error(`${label}读取失败`);
   }
 
-  async function fetchDefaultMarkPlaylist() {
-    const playlistId = await getDefaultMarkPlaylistId();
-    if (!playlistId) throw new Error('默认标记文件夹接口没有返回 ID');
-    return fetchPlaylistRowsPaged(playlistId, [50,20,10], "默认 Marked 歌单");
-  }

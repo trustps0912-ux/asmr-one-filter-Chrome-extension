@@ -1,24 +1,33 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="popup.css"><title>ASMR.one 作品过滤器</title></head>
 <body>
-<header><h1>ASMR.one 作品过滤器</h1><span>v2.3.3</span></header>
+<header><h1>ASMR.one 作品过滤器</h1><span>v2.4.0</span></header>
 <section>
-<label><input id="hideAccountWorks" type="checkbox"> 隐藏账号中所有有评分或进度记录的作品</label>
-<p>包括 Marked、Listening、Listened、Replay、Postponed 等进度状态。</p>
+<h2>按作品状态选择过滤</h2>
+<div class="option-grid">
+<label><input id="hideRated" type="checkbox"> Rated · 已评分</label>
+<label><input id="hideListening" type="checkbox"> Listening · 正在收听</label>
+<label><input id="hideListened" type="checkbox"> Listened · 已收听</label>
+<label><input id="hideReplay" type="checkbox"> Replay · 重听</label>
+<label><input id="hidePostponed" type="checkbox"> Postponed · 已搁置</label>
+</div>
+<label class="single-option"><input id="hideSameRj" type="checkbox"> 同 RJ/VJ/BJ 编号联动隐藏</label>
+<p>开启后，会额外隐藏与已选记录作品拥有相同来源编号的其他版本。默认关闭；不会影响作品 ID 精确匹配。</p>
 </section>
 <section>
-<h2>Marked 曲线方案：屏蔽歌单</h2>
-<p>输入 ASMR.one 播放列表链接或 ID。建议专门创建一个空歌单，权限选「仅知道链接的人可见」或「公开」。</p>
+<h2>Marked 备用方案：自定义屏蔽歌单</h2>
+<label><input id="hidePlaylistWorks" type="checkbox"> 隐藏屏蔽歌单中的作品</label>
+<p>Marked 不作为自动读取的独立状态。需要过滤 Marked 时，可将它们手动加入专用歌单，再勾选此项。输入 ASMR.one 播放列表链接或 ID。</p>
 <input id="playlistId" type="text" placeholder="https://asmr.one/playlist/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
-<p class="note">加载提示：读取播放列表时会显示实时进度；大型歌单会分批并发读取。处理结束并隐藏匹配作品后，网页顶部提示会自动消失，不会留下空白或占位。</p>
+<p class="note">读取歌单时会显示网页顶部进度；完成隐藏后自动消失，不留空白或占位。</p>
 <div class="actions"><button id="savePlaylist">保存并读取歌单</button><button id="exportPlaylist" class="secondary">导出评分/全部进度到歌单</button></div>
 <div id="playlistStatus"></div>
 </section>
 <section>
 <h2>运行状态</h2><div id="message">读取本地缓存…</div>
-<div class="stats"><div><b id="works">—</b><small>账号作品</small></div><div><b id="marked">—</b><small>Marked</small></div><div><b id="playlistWorks">—</b><small>歌单作品</small></div><div><b id="hidden">—</b><small>隐藏</small></div></div>
+<div class="stats"><div><b id="works">—</b><small>账号记录</small></div><div><b id="rated">—</b><small>已评分</small></div><div><b id="playlistWorks">—</b><small>歌单作品</small></div><div><b id="hidden">—</b><small>隐藏</small></div></div>
 <div id="progress"></div><div id="source"></div><pre id="error"></pre>
 <button id="refresh">强制更新名单</button><button id="scan" class="secondary">仅重新扫描页面</button>
-<p class="note">歌单作为 Marked 备用屏蔽来源：即使 review 的 marked 筛选返回空，也会按歌单中的作品 ID 直接过滤。请使用专用空歌单，避免误隐藏其他收藏作品。</p>
+<p class="note">导出是手动写入操作，会将 Rated、Marked、Listening、Listened、Replay、Postponed 导出到所选歌单。请使用专用空歌单。</p>
 </section>
 <script src="popup.js"></script></body></html>
