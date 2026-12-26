@@ -7,7 +7,8 @@ for (const href of [
   "https://asmr.one/works",
   "https://asmr.one/works/",
   "https://asmr.one/works?sort=created_at",
-  "https://www.asmr.one/works?keyword=voice"
+  "https://www.asmr.one/works?keyword=voice",
+  "https://asmr.one/works?sort=popular&filter=all"
 ]) {
   test(`only the all-works listing is filterable: ${href}`, () => {
     assert.equal(Routes.isFilterableWorksPage(new URL(href)), true);
