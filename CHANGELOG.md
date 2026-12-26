@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.5.3
+
+- Added an independent, default-enabled **Want to listen (Marked)** filter using ASMR.one's `filter=marked` review list.
+- Shortened the same-source checkbox label to **One-click show/hide** across all five languages; the matching implementation is unchanged.
+- Added the marked filter to account-work counts, cache validation, cached status counts, and the popup status summary.
+
 ## v2.5.2
 
 - Renamed the same RJ/VJ/BJ edition checkbox to a hide/show quick toggle in Simplified Chinese, Traditional Chinese, English, Japanese, and Korean.
