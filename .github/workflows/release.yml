@@ -2,13 +2,6 @@ name: Build and publish four language packages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "build.py"
-      - "src/**"
-      - "locales/**"
-      - ".github/workflows/release.yml"
 
 permissions:
   contents: write
@@ -43,7 +36,7 @@ jobs:
             - Japanese (ja)
             - Korean (ko)
 
-            ZIP files contain the extension files at the archive root. Extract and load that extracted folder using Chrome/Edge Developer mode.
+            ZIP files contain extension files at the archive root. Extract and load that extracted folder using Chrome/Edge Developer mode.
           files: dist/asmrone-filter-v2.3.1-*.zip
           fail_on_unmatched_files: true
           overwrite_files: true
