@@ -43,7 +43,7 @@ jobs:
         run: |
           VERSION=$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8"))["version"])')
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
             echo "Tag $GITHUB_REF_NAME does not match manifest version v$VERSION."
             exit 1
           fi
@@ -73,8 +73,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ASMR.one Work Filter v${{ needs.build.outputs.version }}
           body: |
-            One universal Chrome / Edge package with built-in Simplified Chinese, English, Japanese, and Korean.
-            The popup detects the browser language and also supports a manual language preference.
+            One universal Chrome / Edge package with built-in Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
+            The popup detects browser language regions (including zh-TW, zh-HK, zh-MO, and zh-Hant) and also supports manual language selection.
             The v2.4.0 filtering baseline is retained. Multiple custom playlists are stored persistently and combined.
             Automatic hiding runs only on the general /works listing; detail and personal-management pages stay untouched.
             Successful review/progress writes trigger a refresh, with a one-minute cache interval as a fallback.
