@@ -1,4 +1,4 @@
-# ASMR.one Work Filter / ASMR.one 作品过滤器 / 作品フィルター / 작품 필터
+|| [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-ko.zip) ||| [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-ja.zip) ||| [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-en.zip) ||| [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-zh-CN.zip) |# ASMR.one Work Filter / ASMR.one 作品过滤器 / 作品フィルター / 작품 필터
 
 **Chrome / Edge · Manifest V3 · v2.3.0**
 
