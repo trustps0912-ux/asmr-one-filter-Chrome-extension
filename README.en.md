@@ -1,6 +1,9 @@
-# ASMR.one Work Filter v2.3.0
+# ASMR.one Work Filter v2.3.1
 
 A Chrome / Edge Manifest V3 extension for filtering works on ASMR.one.
+
+## v2.3.1 packaging fix
+This release fixes the v2.3.0 packaging bug: generated `manifest.json` files ended with literal backslash-n characters, so Chrome/Edge rejected the extension. The build now validates the Manifest as JSON before packaging and parses the Manifest again from every generated ZIP. ZIP files now contain files at the archive root; after extraction, select that extracted folder in **Load unpacked**.
 
 ## Features
 - Hide works with account rating or progress records: Rated, Marked, Listening, Listened, Replay, and Postponed.
@@ -11,24 +14,24 @@ A Chrome / Edge Manifest V3 extension for filtering works on ASMR.one.
 - Hides the relevant Quasar grid cell so remaining cards can reflow.
 
 ## Install
-1. Download the English package from the [latest release](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest).
-2. Extract the ZIP.
+1. Download [the English v2.3.1 package](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.1/asmrone-filter-v2.3.1-en.zip).
+2. Extract the ZIP. The extracted folder should directly contain `manifest.json`, `content.js`, and `popup.html`.
 3. Open chrome://extensions/ or edge://extensions/.
-4. Enable Developer mode, choose Load unpacked, and select the extracted folder.
+4. Enable Developer mode, choose **Load unpacked**, and select the extracted folder that directly contains `manifest.json`.
 5. Sign in to ASMR.one and open the Works page.
 
 ## Marked workaround
-Create a dedicated playlist such as Filter Blacklist, enter its URL or ID in the extension, and click Save and read playlist. To populate it from your account history, manually use Export ratings / all progress to playlist. This writes to the selected playlist, so use a dedicated empty playlist and verify the target first.
+Create a dedicated playlist such as Filter Blacklist, enter its URL or ID in the extension, and click **Save and read playlist**. To populate it from your account history, manually use **Export ratings / all progress to playlist**. This writes to the selected playlist, so use a dedicated empty playlist and verify the target first.
 
 ## Permissions and privacy
-- storage saves settings and the local filtering cache.
+- `storage` saves settings and the local filtering cache.
 - ASMR.one API host permissions allow access to account records and playlist contents.
 - The extension does not request or store your password; it reuses the site's existing signed-in session locally.
 - Playlist export only runs after an explicit user action.
 - Public or link-only playlists may be visible to others. Use a private playlist if privacy matters.
 
 ## Validation and limitations
-Static syntax, Manifest, and ZIP integrity checks do not replace end-to-end testing with every live account. ASMR.one API or page-layout changes may require maintenance.
+The build validates JavaScript syntax, Manifest JSON, required files, and ZIP integrity. This does not replace end-to-end testing with every live account. ASMR.one API or page-layout changes may require maintenance.
 
 ## License
 MIT License. See LICENSE.
