@@ -8,10 +8,10 @@ A personal browser extension for filtering ASMR.one works by account history, pr
 
 | Language | Install package | Full guide |
 |---|---|---|
-| 简体中文 | [dist/asmrone-filter-v2.3.0-zh-CN.zip](dist/asmrone-filter-v2.3.0-zh-CN.zip) | [README 中文版](README.md#简体中文) |
-| English | [dist/asmrone-filter-v2.3.0-en.zip](dist/asmrone-filter-v2.3.0-en.zip) | [README English](README.md#english) |
-| 日本語 | [dist/asmrone-filter-v2.3.0-ja.zip](dist/asmrone-filter-v2.3.0-ja.zip) | [README 日本語](README.md#日本語) |
-| 한국어 | [dist/asmrone-filter-v2.3.0-ko.zip](dist/asmrone-filter-v2.3.0-ko.zip) | [README 한국어](README.md#한국어) |
+| 简体中文 | [https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-zh-CN.zip) | [README 中文版](README.md#简体中文) |
+| English | [https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-en.zip) | [README English](README.md#english) |
+| 日本語 | [https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-ja.zip) | [README 日本語](README.md#日本語) |
+| 한국어 | [https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.0-ko.zip) | [README 한국어](README.md#한국어) |
 
 ## Features / 功能
 
