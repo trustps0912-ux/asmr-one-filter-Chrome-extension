@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.4.1 — 2026-12-27
+- Protected `/favourites`, `/playlists`, and `/playlist/{id}` management pages: filtering pauses there and restores any cards previously hidden by the extension.
+- Removed RJ/VJ/BJ source-code matching completely. Works are now filtered only by their exact numeric work IDs; another edition sharing an RJ number is not hidden unless its own ID matches.
+- Added a new cache namespace and cache schema version so old v2.4.0 caches cannot reintroduce source-code matching.
+- Added a four-language homepage FAQ and usage checklist, and updated all four localized popups to explain the protected management pages.
+- Kept the five independent account-state switches, the user-managed blacklist playlist, manual export, and the existing account/API loading behavior.
+
 ## v2.4.0 — 2026-12-27
 - Split Rated, Listening, Listened, Replay, and Postponed into independent user-controlled filters.
 - Restored optional RJ/VJ/BJ same-source edition matching as a separate setting, disabled by default.

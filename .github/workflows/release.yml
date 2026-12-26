@@ -32,13 +32,13 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.4.0
-          name: ASMR.one Work Filter v2.4.0
+          tag_name: v2.4.1
+          name: ASMR.one Work Filter v2.4.1
           body: |
-            v2.4.0 adds independent filters for Rated, Listening, Listened, Replay, and Postponed records.
-            RJ/VJ/BJ source-code matching is a separate opt-in setting, disabled by default, and never
-            mixed into exact work-ID matching. Marked is handled through a user-managed blacklist playlist.
-            The popup now uses a dark violet theme with rounded controls.
+            v2.4.1 protects Favorites and playlist management pages from filtering, and restores cards hidden by the extension when those routes open.
+            RJ/VJ/BJ cross-edition source matching has been removed completely. Only exact numeric work IDs are used.
+            The five independent status filters, custom blacklist playlist, and manual export remain available.
+            The homepage now includes a localized FAQ and usage checklist in Chinese, English, Japanese, and Korean.
 
             Four localized Chrome / Edge extension packages:
             - Simplified Chinese (zh-CN)
@@ -48,7 +48,7 @@ jobs:
 
             ZIP files contain extension files at the archive root. Extract and load that folder using
             Chrome/Edge Developer mode.
-          files: dist/asmrone-filter-v2.4.0-*.zip
+          files: dist/asmrone-filter-v2.4.1-*.zip
           fail_on_unmatched_files: true
           overwrite_files: true
           make_latest: true
