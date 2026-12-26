@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "version": "2.3.0",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.asmr.one/*",
+    "https://api.asmr-100.com/*",
+    "https://api.asmr-200.com/*",
+    "https://api.asmr-300.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://asmr.one/*",
+        "https://www.asmr.one/*",
+        "https://asmr-100.com/*",
+        "https://www.asmr-100.com/*",
+        "https://asmr-200.com/*",
+        "https://www.asmr-200.com/*",
+        "https://asmr-300.com/*",
+        "https://www.asmr-300.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "filter.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "name": "ASMR.one 作品フィルター",
+  "description": "Marked、Listening、Listened、Replay、Postponed を含みます。同じ RJ コードを持つ別言語版・別エディションも非表示になります。"
+}
