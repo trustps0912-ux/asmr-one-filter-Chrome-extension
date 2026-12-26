@@ -155,7 +155,11 @@
   function applyCache(cache) {
     const token = getToken();
     const required = ['rated','listening','listened','replay','postponed','playlist'];
-    if (!cache || cache.version !== 8 || !Array.isArray(cache.playlistIds) || !cache.filters ||
+    const configuredPlaylistIds = blockPlaylists.map(item => item.id);
+    if (!cache || cache.version !== 8 || !Array.isArray(cache.playlistIds) ||
+        cache.playlistIds.length !== configuredPlaylistIds.length ||
+        cache.playlistIds.some((id,index) => id !== configuredPlaylistIds[index]) ||
+        !cache.filters ||
         !required.every(key => Array.isArray(cache.filters[key]?.ids) && Array.isArray(cache.filters[key]?.rjs)) ||
         !token || cache.account !== accountKey(token)) return false;
 
