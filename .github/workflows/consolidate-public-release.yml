@@ -25,11 +25,15 @@ jobs:
         run: |
           set -euo pipefail
           release_json="$(gh api "repos/$REPOSITORY/releases/tags/$KEEP_TAG")"
-          echo "$release_json" | jq -e \
-            --arg asset "$KEEP_ASSET" \
-            --arg digest "$KEEP_DIGEST" \
-            --argjson size "$KEEP_SIZE" \
-            '.tag_name == "v2.5.3" and any(.assets[]; .name == $asset and .size == $size and .digest == $digest)' >/dev/null
+          release_tag="$(echo "$release_json" | jq -r '.tag_name')"
+          asset_size="$(echo "$release_json" | jq -r --arg asset "$KEEP_ASSET" '.assets[] | select(.name == $asset) | .size')"
+          asset_digest="$(echo "$release_json" | jq -r --arg asset "$KEEP_ASSET" '.assets[] | select(.name == $asset) | .digest')"
+          echo "Release tag: $release_tag"
+          echo "Release asset: $KEEP_ASSET ($asset_size bytes; $asset_digest)"
+          if [[ "$release_tag" != "$KEEP_TAG" || "$asset_size" != "$KEEP_SIZE" || "$asset_digest" != "$KEEP_DIGEST" ]]; then
+            echo "The v2.5.3 asset does not match the protected baseline. No cleanup will run."
+            exit 1
+          fi
           echo "Verified the existing v2.5.3 release and its exact ZIP digest. This release will not be edited."
 
       - name: Remove every other GitHub Release and release tag
