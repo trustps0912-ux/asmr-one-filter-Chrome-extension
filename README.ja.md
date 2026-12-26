@@ -1,45 +1,35 @@
-# ASMR.one 作品フィルター v2.5.3
+<p align="center"><img src="icons/icon128.png" width="112" height="112" alt="ASMR.one Work Filter icon"></p>
 
-v2.4.0 のフィルター処理を基礎にした Chrome / Edge Manifest V3 拡張機能です。
+<h1 align="center">ASMR.one Work Filter v2.5.3</h1>
 
-## v2.5.3 の新機能
+<p align="center"><strong>唯一の正式リリース · Chrome / Edge · Manifest V3</strong><br>MIT License</p>
 
-- 繁体字中国語・簡体字中国語・英語・日本語・韓国語を内蔵した共通インストールパッケージ。
-- ブラウザー言語の自動検出と、ポップアップからの手動言語切り替え。
-- ポップアップの「＋」から複数のカスタムプレイリストを追加でき、各リストを個別に削除できます。ブラウザーや拡張機能を再起動しても設定は保持されます。
-- 保存した複数のプレイリストを 1 つのフィルター元として統合します。
-- 自動非表示は `/works` 一覧でのみ実行します。作品詳細、お気に入り、個人進捗、プレイリスト管理ページは変更しません。
-- 評価や進捗の書き込み成功を検出するとフィルターリストを更新し、1 分間隔のキャッシュ更新も行います。
-- 「聴きたい（Marked）」の独立フィルターを追加し、初期状態で有効にしました。
-- 同じ作品元の表示切替ラベルを「ワンクリック表示／非表示」に簡略化しました。既存の照合処理は変更していません。
-- Listening、Listened、Replay、Postponed、手動エクスポート、キャッシュ、読み込み表示は従来どおりです。
+<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">公式サイト</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.5.3">v2.5.3 正式リリース</a> · <a href="LICENSE">ライセンス</a></p>
+
+[简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · 日本語 · [한국어](README.ko.md)
+
+## 主な機能
+
+- **アカウント履歴フィルター**：Rated、聴きたい（Marked）、Listening、Listened、Replay、Postponed を個別に非表示にできます。
+- **ワンクリック表示／非表示**：同じ RJ/VJ/BJ ソースコードを持つ別エディションの表示を切り替えます。
+- **複数プレイリストの保存**：複数のプレイリストを追加・個別削除でき、すべてを統合してフィルターに使用します。
+- **5 言語対応**：繁体字中国語、簡体字中国語、英語、日本語、韓国語。ブラウザー言語の自動検出と手動切り替えに対応します。
+- **安全な適用範囲**：自動非表示は通常の `/works` 一覧だけに適用され、作品詳細、お気に入り、個人進捗ページには影響しません。
+- **更新を迅速化**：評価・進捗の更新成功後にフィルターを再読み込みし、1 分間隔のキャッシュ更新も行います。
+- **状態表示とエクスポート**：読み込み・非表示件数を確認でき、アカウント記録を選択したプレイリストへ手動でエクスポートできます。
 
 ## インストール
 
-1. 共通 ZIP をダウンロードして解凍します。
-2. chrome://extensions/ または edge://extensions/ を開きます。
-3. デベロッパーモードを有効にし、パッケージ化されていない拡張機能を読み込みます。
-4. manifest.json が直下にあるフォルダーを指定します。
+1. [v2.5.3 共通 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.5.3/asmrone-filter-v2.5.3-universal.zip) をダウンロードして解凍します。
+2. `chrome://extensions/` または `edge://extensions/` を開きます。
+3. デベロッパーモードを有効にし、「パッケージ化されていない拡張機能を読み込む」を選択します。
+4. `manifest.json` が直下にあるフォルダーを指定します。
 5. ASMR.one にログインしてページを更新します。
-
-## カスタムプレイリスト
-
-ポップアップに ASMR.one のプレイリスト URL または ID を入力して「＋ 追加」を押します。各リストは個別に削除できます。すべての保存済みリストをフィルターに統合し、`chrome.storage.local` に保存します。旧バージョンの単一リスト設定も自動移行します。
-
-自動非表示は `/works` 一覧でのみ実行し、作品詳細、お気に入り、個人進捗、プレイリスト管理ページには適用しません。
-
-## ワンクリック公開
-
-GitHub Actions の Build and publish the universal extension を実行するか、vX.Y.Z タグを push すると GitHub Release を作成できます。
-
-Chrome Web Store への初回アップロードは Developer Dashboard で手動作成する必要があります。2 回目以降は Actions secrets に CWS_CLIENT_ID、CWS_CLIENT_SECRET、CWS_REFRESH_TOKEN、CWS_PUBLISHER_ID、CWS_EXTENSION_ID を登録し、ワークフローで Store 公開を有効にします。審査提出は即時公開を意味しません。
-
-## ビルドと検証
-
-python build.py を実行します。Manifest、5 言語メッセージ、JavaScript 構文、v2.4 の非表示属性と CSS の一致、必須ファイル、ZIP CRC を検証します。静的検証は実アカウントでの E2E テストの代わりにはなりません。
 
 ## プライバシー
 
-既存の ASMR.one ログインセッションを利用し、パスワードは要求・保存しません。カスタムプレイリスト設定は chrome.storage.local、フィルターと言語設定は chrome.storage.sync に保存されます。プレイリストへのエクスポートは確認後に実行する手動書き込みです。
+既存の ASMR.one ログインセッションを使用してアカウント記録を読み込みます。パスワードを要求・保存しません。設定、キャッシュ、カスタムプレイリストはブラウザー内に保存されます。プレイリストへのエクスポートはユーザーが手動で実行した場合のみ行われます。
 
-MIT License。コード、文書、翻訳は AI の協力を受け、プロジェクト管理者が確認しています。
+## 正式リリース
+
+リポジトリ、公式サイト、ダウンロード先は **v2.5.3** の単一正式リリースに統一しています。バージョン番号、パッケージ内容、機能はそのまま維持しています。
