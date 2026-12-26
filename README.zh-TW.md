@@ -1,35 +1,35 @@
-# ASMR.one Work Filter v2.5.3
+<p align="center"><img src="icons/icon128.png" width="112" height="112" alt="ASMR.one Work Filter icon"></p>
 
-以 v2.4.0 篩選核心為基礎的 Chrome / Edge Manifest V3 擴充功能。
+<h1 align="center">ASMR.one Work Filter v2.5.3</h1>
 
-## 主要功能
+<p align="center"><strong>目前唯一正式發行版 · Chrome / Edge · Manifest V3</strong><br>MIT License</p>
 
-- 內建繁體中文、簡體中文、英文、日文與韓文，全部整合在同一個安裝包。
-- 預設自動偵測瀏覽器語言；也可以在擴充功能彈出視窗手動切換。
-- 可新增多個自訂播放清單，並分別移除；所有清單會合併參與篩選，重新啟動瀏覽器後仍會保留。
-- 自動隱藏只在一般 `/works` 作品列表執行，不會影響作品詳情、收藏、個人進度或播放清單管理頁面。
-- 偵測到評分或進度更新成功時會立即重新整理篩選名單，並以一分鐘快取週期作為補充。
-- 新增「想聽（Marked）」獨立篩選，預設開啟。
-- 將同源版本切換選項簡化為「一鍵顯示／隱藏」，不改動原有比對邏輯。
+<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">官方網站</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.5.3">v2.5.3 正式發行版</a> · <a href="LICENSE">授權條款</a></p>
+
+[简体中文](README.md) · 繁體中文 · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+
+## 功能
+
+- **帳號記錄篩選**：可分別隱藏 Rated、想聽（Marked）、Listening、Listened、Replay、Postponed 狀態的作品。
+- **一鍵顯示／隱藏**：切換具有相同 RJ/VJ/BJ 來源編號的其他版本。
+- **多個自訂播放清單**：可新增多個清單、分別移除，並合併所有已儲存清單參與篩選。
+- **內建五種語言**：繁體中文、簡體中文、英文、日文、韓文；支援自動偵測瀏覽器語言與手動切換。
+- **安全的頁面範圍**：自動隱藏只在一般 `/works` 列表執行，不影響作品詳情、收藏及個人進度頁面。
+- **即時更新**：評分或進度修改成功後會刷新篩選名單，並以一分鐘快取週期定期檢查。
+- **狀態與匯出**：可查看讀取及隱藏統計，並手動將帳號記錄匯出至指定播放清單。
 
 ## 安裝
 
-1. 下載通用 ZIP 並解壓縮。
+1. 下載並解壓縮 [v2.5.3 通用 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.5.3/asmrone-filter-v2.5.3-universal.zip)。
 2. 開啟 `chrome://extensions/` 或 `edge://extensions/`。
-3. 開啟「開發人員模式」，選擇「載入未封裝項目」。
+3. 開啟開發人員模式，選擇「載入未封裝項目」。
 4. 選取解壓後直接包含 `manifest.json` 的資料夾。
 5. 登入 ASMR.one 並重新整理頁面。
 
-## 多個自訂播放清單
-
-在擴充功能彈出視窗的播放清單區域輸入 ASMR.one 播放清單 URL 或 ID，按下「＋ 新增」。每個清單都可以分別移除；已新增的所有清單會一起參與篩選，設定保存在瀏覽器本機。舊版單一播放清單設定也會自動遷移。
-
-## 發行與 Chrome Web Store
-
-GitHub Release 可透過 GitHub Actions 工作流程建立。Chrome Web Store 首次上架仍須先在 Developer Dashboard 手動建立項目、上傳初始版本並完成商店資料與隱私權設定；之後才能使用工作流程自動上傳。
-
 ## 隱私
 
-擴充功能使用目前 ASMR.one 登入工作階段讀取帳號記錄，不會要求或儲存密碼。播放清單設定保存在 `chrome.storage.local`；篩選設定與語言偏好保存在 `chrome.storage.sync`。匯出記錄至播放清單需要使用者手動確認。
+擴充功能透過目前已登入的 ASMR.one 瀏覽器工作階段讀取帳號記錄，不會要求或儲存密碼。設定、快取及自訂播放清單都保存在瀏覽器本機。匯出記錄至播放清單必須由使用者主動執行。
 
-MIT License。
+## 正式發行
+
+儲存庫、官方網站及下載入口統一以 **v2.5.3** 作為唯一正式發行版。版本號、安裝包內容與產品功能均完整保留。
