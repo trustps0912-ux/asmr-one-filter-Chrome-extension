@@ -4,7 +4,7 @@ A Chrome / Edge Manifest V3 extension built on the v2.4.0 filtering pipeline.
 
 ## What's new
 
-- **One universal package** with Simplified Chinese, English, Japanese, and Korean built in.
+- **One universal package** with Traditional Chinese, Simplified Chinese, English, Japanese, and Korean built in.
 - **Automatic and manual language selection**. The popup detects the browser UI language by default; you can pin a language manually.
 - **Persistent multi-playlist manager**. Add several custom playlists with the ＋ control, remove them individually, and keep the list across browser and extension restarts.
 - **Combined playlist filtering**. All saved playlists are merged as one filtering source instead of overwriting the previous playlist.
