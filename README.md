@@ -1,4 +1,8 @@
-# ASMR.one Work Filter v2.5.0
+<p align="center">
+  <img src="icons/icon128.png" width="112" height="112" alt="ASMR.one Work Filter icon">
+</p>
+
+<h1 align="center">ASMR.one Work Filter v2.5.0</h1>
 
 <p align="center">
   <strong>保留 v2.4.0 的过滤基础，新增五语言界面、长期保存的多播放列表和更安全的页面过滤。</strong><br>
