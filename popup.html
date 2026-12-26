@@ -26,7 +26,7 @@
 
   <section>
     <h2 data-i18n="filtersTitle">Account-history filters</h2>
-    <p data-i18n="filtersHint">Choose the records to hide on normal Works pages.</p>
+    <p data-i18n="filtersHint">Choose the records that should be hidden on normal Works pages.</p>
     <div class="option-grid">
       <label><input id="hideRated" type="checkbox"><span data-i18n="hideRated">Rated</span></label>
       <label><input id="hideListening" type="checkbox"><span data-i18n="hideListening">Listening</span></label>
@@ -38,27 +38,23 @@
     <p class="note" data-i18n="sameRjHint">Optional. This only changes card visibility.</p>
   </section>
 
-  <section class="manual-section">
-    <h2 data-i18n="manualTitle">One-click block / unblock</h2>
-    <label class="switch-row prominent"><input id="enableManualRules" type="checkbox"><span data-i18n="enableManualRules">Enable personal overrides</span></label>
-    <p data-i18n="manualHint">Use the button on each work card in Favorites, progress, and playlist pages.</p>
-    <div class="manual-stats">
-      <div><b id="manualBlockedCount">0</b><small data-i18n="manualBlocked">Blocked works</small></div>
-      <div><b id="manualAllowedCount">0</b><small data-i18n="manualAllowed">Allowed exceptions</small></div>
-    </div>
-    <button id="clearManualRules" class="button secondary block" type="button" data-i18n="clearManualRules">Clear all personal rules</button>
-  </section>
-
   <section>
-    <h2 data-i18n="playlistTitle">Custom blacklist playlist</h2>
-    <label class="switch-row"><input id="hidePlaylistWorks" type="checkbox"><span data-i18n="hidePlaylistWorks">Hide works from this playlist</span></label>
-    <p data-i18n="playlistHint">Optional fallback for Marked works. Enter a playlist URL or ID.</p>
-    <input id="playlistId" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="playlistPlaceholder" placeholder="https://asmr.one/playlist/…">
+    <h2 data-i18n="playlistTitle">Custom playlists</h2>
+    <label class="switch-row"><input id="hidePlaylistWorks" type="checkbox"><span data-i18n="hidePlaylistWorks">Hide works from saved playlists</span></label>
+    <p data-i18n="playlistHint">Add one or more playlist URLs or IDs. Saved playlists are kept and combined for filtering.</p>
+    <div class="playlist-add-row">
+      <input id="playlistInput" class="text-input" type="text" autocomplete="off" data-i18n-placeholder="playlistPlaceholder" placeholder="https://asmr.one/playlist/…">
+      <button id="addPlaylist" class="button add-button" type="button" data-i18n="playlistAdd">＋ Add</button>
+    </div>
+    <div id="playlistList" class="playlist-list" aria-live="polite"></div>
+    <div id="playlistStatus" class="feedback" aria-live="polite"></div>
+    <label class="export-target">
+      <span data-i18n="playlistTarget">Export target playlist</span>
+      <select id="exportPlaylistTarget"></select>
+    </label>
     <div class="actions">
-      <button id="savePlaylist" class="button" type="button" data-i18n="savePlaylist">Save and read playlist</button>
       <button id="exportPlaylist" class="button secondary" type="button" data-i18n="exportPlaylist">Export account records</button>
     </div>
-    <div id="playlistStatus" class="feedback" aria-live="polite"></div>
     <p class="note" data-i18n="exportNote">Export is a write operation. Use a dedicated playlist and verify its contents first.</p>
   </section>
 
@@ -81,6 +77,7 @@
   </section>
 
   <script src="i18n.js"></script>
+  <script src="playlist-config.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
