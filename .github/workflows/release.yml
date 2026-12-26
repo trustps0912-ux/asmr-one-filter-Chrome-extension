@@ -58,7 +58,7 @@ jobs:
 
   github-release:
     needs: build
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.create_github_release)
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && inputs.create_github_release)
     runs-on: ubuntu-latest
     steps:
       - name: Download the validated universal package
@@ -75,7 +75,7 @@ jobs:
           body: |
             One universal Chrome / Edge package with built-in Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
             The popup detects browser language regions (including zh-TW, zh-HK, zh-MO, and zh-Hant) and also supports manual language selection.
-            The v2.4.0 filtering baseline is retained. Multiple custom playlists are stored persistently and combined.
+            Current features: account-history filters including Want to listen (Marked), persistent multi-playlists, five built-in languages, and safe Works-only filtering.
             Automatic hiding runs only on the general /works listing; detail and personal-management pages stay untouched.
             Successful review/progress writes trigger a refresh, with a one-minute cache interval as a fallback.
           files: dist/asmrone-filter-v${{ needs.build.outputs.version }}-universal.zip
