@@ -291,48 +291,79 @@
     } else {
       settings = {...DEFAULTS,...stored};
     }
-    document.querySelectorAll('[data-asmrf-v23-hidden="1"],[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v23-hidden'));
+    await loadPlaylistConfig(stored.blockPlaylistId);
+    restoreHiddenCards();
+    removeObsoleteManualControls();
+
     const languagePreference = await chrome.storage.sync.get({uiLanguage:"auto"});
     uiLanguage = globalThis.ASMRFilterI18n?.resolveLanguage(languagePreference.uiLanguage) || "en";
-    await loadManualRules();
+    activeAccountKey = getToken() ? accountKey(getToken()) : "guest";
     await loadCacheAndMaybeRefresh();
-    observer = new MutationObserver(mutations=>{
+
+    window.addEventListener("message", event => {
+      if (event.source !== window || event.data?.source !== "asmr-one-filter-bridge" ||
+          event.data?.type !== "review-mutated") return;
+      clearTimeout(mutationRefreshTimer);
+      mutationRefreshTimer = window.setTimeout(() => refreshNow(true), 550);
+    });
+
+    observer = new MutationObserver(mutations => {
       const pageChanged = mutations.some(m =>
         [...m.addedNodes, ...m.removedNodes].some(node =>
-          node.nodeType !== 1 || !node.hasAttribute?.('data-asmr-one-filter-loading')
+          node.nodeType !== 1 || !node.hasAttribute?.("data-asmr-one-filter-loading")
         )
       );
       if (pageChanged) queueScan();
     });
     observer.observe(document.documentElement,{childList:true,subtree:true});
+
     let previousAddress = location.href;
     window.setInterval(() => {
       if (location.href !== previousAddress) {
         previousAddress = location.href;
+        restoreHiddenCards();
         queueScan();
+        if (isFilterableWorksPage()) refreshNow(false);
       }
-      const activeAccount = currentManualAccount();
-      if (activeAccount !== manualRulesAccount) {
+      const token = getToken();
+      const account = token ? accountKey(token) : "guest";
+      if (account !== activeAccountKey) {
+        activeAccountKey = account;
         currentCache = null;
-        activateManualRulesForAccount(activeAccount);
         rebuildBlockedSets();
         queueScan();
         refreshNow(true);
       }
     }, 700);
-    chrome.storage.onChanged.addListener((changes,area)=>{
-      if (area!=='sync') return;
+
+    // A short check interval combined with a one-minute TTL keeps lists fresh without
+    // making a full API request on every timer tick.
+    window.setInterval(() => {
+      if (isFilterableWorksPage()) refreshNow(false);
+    }, 15000);
+
+    chrome.storage.onChanged.addListener((changes,area) => {
+      if (area === "local" && changes[PLAYLISTS_KEY]) {
+        blockPlaylists = globalThis.ASMRFilterPlaylists?.normalizePlaylists(changes[PLAYLISTS_KEY].newValue) || [];
+        currentCache = null;
+        refreshNow(true);
+        return;
+      }
+      if (area !== "sync") return;
       if (changes.uiLanguage) {
         uiLanguage = globalThis.ASMRFilterI18n?.resolveLanguage(changes.uiLanguage.newValue) || "en";
         queueScan();
       }
-      let changed=false, playlistChanged=false;
-      for (const key of Object.keys(DEFAULTS)) if (changes[key]) {
-        settings[key]=changes[key].newValue; changed=true;
-        if (key === 'blockPlaylistId') playlistChanged=true;
+      let changed = false;
+      for (const key of Object.keys(DEFAULTS)) {
+        if (!changes[key]) continue;
+        settings[key] = changes[key].newValue;
+        changed = true;
       }
-      if (playlistChanged) refreshNow(true);
-      else if (changed) { rebuildBlockedSets(); queueScan(); }
+      if (changed) {
+        rebuildBlockedSets();
+        queueScan();
+      }
     });
     queueScan();
   });
