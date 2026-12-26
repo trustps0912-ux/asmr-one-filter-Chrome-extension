@@ -38,12 +38,12 @@
     const ids = new Set();
     const rjs = new Set();
     const enabled = [
-      ['rated', settings.hideRated],
-      ['listening', settings.hideListening],
-      ['listened', settings.hideListened],
-      ['replay', settings.hideReplay],
-      ['postponed', settings.hidePostponed],
-      ['playlist', settings.hidePlaylistWorks]
+      ["rated", settings.hideRated],
+      ["listening", settings.hideListening],
+      ["listened", settings.hideListened],
+      ["replay", settings.hideReplay],
+      ["postponed", settings.hidePostponed],
+      ["playlist", settings.hidePlaylistWorks]
     ];
     for (const [name, isEnabled] of enabled) {
       if (!isEnabled || !filters?.[name]) continue;
@@ -52,25 +52,17 @@
         for (const rj of filters[name].rjs || []) rjs.add(parseRj(rj));
       }
     }
-    automaticBlockedIds = new Set([...ids].filter(Boolean));
-    blockedIds = globalThis.ASMRFilterRules
-      ? globalThis.ASMRFilterRules.effectiveBlockedIds(
-          automaticBlockedIds, manualBlockedIds, manualAllowedIds,
-          !!settings.enableManualRules && manualRulesLoaded
-        )
-      : new Set(automaticBlockedIds);
+    blockedIds = new Set([...ids].filter(Boolean));
     blockedRjs = new Set([...rjs].filter(Boolean));
     stats.rjCount = blockedRjs.size;
-    stats.manualBlockCount = manualBlockedIds.size;
-    stats.manualAllowCount = manualAllowedIds.size;
   }
 
   async function loadCompleteAccountLists() {
     const errors = [];
-    const configuredPlaylistId = normalizePlaylistId(settings.blockPlaylistId);
+    const configuredPlaylists = blockPlaylists.map(item => item.id);
     updatePageLoading(
       tr("loadingRecordsTitle"),
-      configuredPlaylistId ? tr("loadingRecordsPlaylist") : tr("loadingRecords"),
+      configuredPlaylists.length ? tr("loadingRecordsPlaylist") : tr("loadingRecords"),
       null
     );
 
@@ -84,12 +76,13 @@
         return {progress, error};
       }
     }));
-    const playlistPromise = configuredPlaylistId
-      ? fetchPlaylistWorks(configuredPlaylistId).then(info => ({info})).catch(error => ({error}))
-      : Promise.resolve({info:null});
+    const playlistsPromise = Promise.all(configuredPlaylists.map(async id => {
+      try { return {id, info:await fetchPlaylistWorks(id)}; }
+      catch (error) { return {id, error}; }
+    }));
 
-    const [allResult, progressResults, playlistResult] = await Promise.all([
-      allPromise, progressPromise, playlistPromise
+    const [allResult, progressResults, playlistResults] = await Promise.all([
+      allPromise, progressPromise, playlistsPromise
     ]);
     const filters = {};
     const allRows = allResult.rows || [];
@@ -101,15 +94,17 @@
       filters[result.progress] = collectRows(result.rows || []);
     }
 
-    let playlistInfo = null;
-    if (configuredPlaylistId) {
-      if (playlistResult?.info) {
-        playlistInfo = playlistResult.info;
+    const playlistRows = [];
+    const playlistNames = [];
+    for (const result of playlistResults) {
+      if (result.info) {
+        playlistRows.push(...result.info.rows);
+        playlistNames.push(result.info.name || result.id);
       } else {
-        errors.push('屏蔽歌单读取失败：' + (playlistResult?.error?.message || '未知错误'));
+        errors.push('播放列表 ' + result.id + ' 读取失败：' + (result.error?.message || '未知错误'));
       }
     }
-    filters.playlist = collectRows(playlistInfo?.rows || []);
+    filters.playlist = collectRows(playlistRows);
 
     const accountIds = new Set();
     for (const name of ['rated', ...PROGRESS_FILTERS]) {
@@ -124,13 +119,12 @@
       replay:filters.replay.count,
       postponed:filters.postponed.count,
       playlistWorks:filters.playlist.count,
-      playlistName:playlistInfo?.name || '',
-      playlistPrivacy:playlistInfo?.privacy ?? null,
-      playlistId:configuredPlaylistId || ''
+      playlistName:playlistNames.join("、"),
+      playlistIds:configuredPlaylists
     };
     const complete = !allResult.error &&
       progressResults.every(result => Array.isArray(result.rows)) &&
-      (!configuredPlaylistId || !!playlistInfo);
+      playlistResults.every(result => !!result.info);
 
     updatePageLoading(
       errors.length ? tr("loadingPartial") : tr("loadingDone"),
@@ -142,7 +136,7 @@
 
   function createCache(data, token) {
     return {
-      version:7,
+      version:8,
       account:accountKey(token),
       timestamp:Date.now(),
       filters:data.filters,
@@ -153,14 +147,15 @@
       playlistId:data.counts.playlistId || '',
       playlistWorks:data.counts.playlistWorks || 0,
       playlistName:data.counts.playlistName || '',
-      playlistPrivacy:data.counts.playlistPrivacy ?? null
+      playlistPrivacy:data.counts.playlistPrivacy ?? null,
+      playlistIds:data.counts.playlistIds || []
     };
   }
 
   function applyCache(cache) {
     const token = getToken();
     const required = ['rated','listening','listened','replay','postponed','playlist'];
-    if (!cache || cache.version !== 7 || !cache.filters ||
+    if (!cache || cache.version !== 8 || !Array.isArray(cache.playlistIds) || !cache.filters ||
         !required.every(key => Array.isArray(cache.filters[key]?.ids) && Array.isArray(cache.filters[key]?.rjs)) ||
         !token || cache.account !== accountKey(token)) return false;
 
@@ -175,7 +170,8 @@
       postponed:cache.counts?.postponed ?? 0,
       playlistWorks:cache.playlistWorks ?? cache.counts?.playlistWorks ?? 0,
       playlistName:cache.playlistName || cache.counts?.playlistName || '',
-      playlistPrivacy:cache.playlistPrivacy ?? cache.counts?.playlistPrivacy ?? null
+      playlistPrivacy:cache.playlistPrivacy ?? cache.counts?.playlistPrivacy ?? null,
+      playlistName:cache.counts?.playlistName || ""
     };
     rebuildBlockedSets();
     status.message = '已应用本地名单：账号记录 ' + stats.accountWorks + ' 部；当前启用过滤 ' + blockedIds.size + ' 个作品 ID';
