@@ -1,35 +1,66 @@
 "use strict";
 
 const I18N = globalThis.ASMRFilterI18n;
+const PlaylistTools = globalThis.ASMRFilterPlaylists;
+const PLAYLISTS_KEY = "asmrFilterBlockPlaylistsV1";
 const DEFAULTS = {
   hideRated:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true,
-  hideSameRj:false, enableManualRules:true, hidePlaylistWorks:true, blockPlaylistId:"", uiLanguage:"auto"
+  hideSameRj:false, hidePlaylistWorks:true, uiLanguage:"auto"
 };
 const CHECKBOX_KEYS = [
   "hideRated","hideListening","hideListened","hideReplay","hidePostponed",
-  "hideSameRj","enableManualRules","hidePlaylistWorks"
+  "hideSameRj","hidePlaylistWorks"
+];
+const SITE_PATTERNS = [
+  "https://asmr.one/*","https://www.asmr.one/*",
+  "https://asmr-100.com/*","https://www.asmr-100.com/*",
+  "https://asmr-200.com/*","https://www.asmr-200.com/*",
+  "https://asmr-300.com/*","https://www.asmr-300.com/*"
 ];
 const $ = id => document.getElementById(id);
 let language = "en";
 let statusSnapshot = null;
+let playlistEntries = [];
 
-function t(key) {
-  return I18N.t(key, language);
+function t(key) { return I18N.t(key, language); }
+
+function isAsmrUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      ["asmr.one","www.asmr.one","asmr-100.com","www.asmr-100.com","asmr-200.com","www.asmr-200.com","asmr-300.com","www.asmr-300.com"].includes(url.hostname.toLowerCase());
+  } catch (_) { return false; }
+}
+
+function sendToTab(tab, type, payload, callback) {
+  if (!tab?.id) { callback?.({error:t("statusNotOnSite")}); return; }
+  chrome.tabs.sendMessage(tab.id, {type, ...payload}, response => {
+    if (chrome.runtime.lastError) {
+      callback?.({error:t("noContentScript")});
+      return;
+    }
+    callback?.(response || {});
+  });
 }
 
 function send(type, payload = {}, callback) {
-  chrome.tabs.query({active:true,currentWindow:true}, tabs => {
-    const tab = tabs[0];
-    if (!tab?.id || !/^https?:\/\/(?:www\.)?(?:asmr\.one|asmr-(?:100|200|300)\.com)(?:\/|$)/i.test(tab.url || "")) {
-      callback?.({error:t("statusNotOnSite")});
+  chrome.tabs.query({active:true,lastFocusedWindow:true}, tabs => {
+    const active = (tabs || []).find(tab => tab.active);
+    if (active && isAsmrUrl(active.url || "")) {
+      sendToTab(active,type,payload,callback);
       return;
     }
-    chrome.tabs.sendMessage(tab.id, {type, ...payload}, response => {
-      if (chrome.runtime.lastError) {
-        callback?.({error:t("noContentScript")});
+    // The popup can be opened while another tab is active. Reuse an existing ASMR.one tab
+    // rather than incorrectly claiming the site is not open.
+    chrome.tabs.query({url:SITE_PATTERNS}, matches => {
+      const siteTabs = (matches || []).filter(tab => isAsmrUrl(tab.url || ""));
+      siteTabs.sort((a,b) => (Number(b.lastAccessed)||0) - (Number(a.lastAccessed)||0));
+      const target = siteTabs.find(tab => tab.active) || siteTabs[0];
+      if (!target) {
+        callback?.({error:t("statusNotOnSite")});
         return;
       }
-      callback?.(response || {});
+      sendToTab(target,type,payload,callback);
     });
   });
 }
@@ -39,13 +70,12 @@ function applyLanguage(preference) {
   document.documentElement.lang = language;
   document.title = t("appTitle");
   document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.getAttribute("data-i18n");
-    element.textContent = t(key);
+    element.textContent = t(element.getAttribute("data-i18n"));
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
     element.placeholder = t(element.getAttribute("data-i18n-placeholder"));
   });
-  $("languagePreference").setAttribute("aria-label", t("language"));
+  $("languagePreference").setAttribute("aria-label",t("language"));
 }
 
 function renderStatus(data) {
@@ -57,8 +87,6 @@ function renderStatus(data) {
   $("rated").textContent = stats.rated ?? "—";
   $("playlistWorks").textContent = stats.playlistWorks ?? "—";
   $("hidden").textContent = stats.hidden ?? "—";
-  $("manualBlockedCount").textContent = stats.manualBlockCount ?? 0;
-  $("manualAllowedCount").textContent = stats.manualAllowCount ?? 0;
   $("progress").textContent =
     `Listening ${stats.listening ?? "—"} · Listened ${stats.listened ?? "—"} · Replay ${stats.replay ?? "—"} · Postponed ${stats.postponed ?? "—"}`;
   $("source").textContent = stats.playlistName ? t("sourceLabel") + stats.playlistName : "";
@@ -66,20 +94,92 @@ function renderStatus(data) {
   $("message").classList.toggle("loading", /loading|reading|fetching|updating|正在|読み込み|읽는 중/i.test($("message").textContent));
 }
 
-function loadSettings() {
+function renderPlaylistEntries(entries) {
+  playlistEntries = PlaylistTools.normalizePlaylists(entries);
+  const host = $("playlistList");
+  const select = $("exportPlaylistTarget");
+  host.replaceChildren();
+  select.replaceChildren();
+
+  if (!playlistEntries.length) {
+    const empty = document.createElement("div");
+    empty.className = "playlist-empty";
+    empty.textContent = t("playlistEmpty");
+    host.appendChild(empty);
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = t("playlistEmpty");
+    select.appendChild(option);
+    select.disabled = true;
+    $("exportPlaylist").disabled = true;
+    return;
+  }
+
+  select.disabled = false;
+  $("exportPlaylist").disabled = false;
+  for (const item of playlistEntries) {
+    const row = document.createElement("div");
+    row.className = "playlist-row";
+
+    const label = document.createElement("span");
+    label.className = "playlist-id";
+    label.textContent = item.name || item.id;
+    label.title = item.id;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-playlist";
+    remove.dataset.removeId = item.id;
+    remove.textContent = "×";
+    remove.title = t("playlistRemove");
+    remove.setAttribute("aria-label",t("playlistRemove"));
+
+    row.append(label,remove);
+    host.appendChild(row);
+
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.name || item.id;
+    select.appendChild(option);
+  }
+}
+
+function loadPlaylists() {
+  chrome.storage.local.get(PLAYLISTS_KEY, stored => {
+    renderPlaylistEntries(stored?.[PLAYLISTS_KEY] || []);
+  });
+}
+
+function savePlaylistEntries(entries, feedbackKey) {
+  const normalized = PlaylistTools.normalizePlaylists(entries);
+  chrome.storage.local.set({[PLAYLISTS_KEY]:normalized}, () => {
+    renderPlaylistEntries(normalized);
+    $("playlistStatus").textContent = feedbackKey ? t(feedbackKey) : "";
+  });
+}
+
+function addPlaylist() {
+  const result = PlaylistTools.addPlaylist(playlistEntries,$("playlistInput").value);
+  if (!result.ok) {
+    $("playlistStatus").textContent = t(result.reason === "duplicate" ? "playlistDuplicate" : "playlistInvalid");
+    return;
+  }
+  savePlaylistEntries(result.playlists,"playlistSaved");
+  $("playlistInput").value = "";
+  $("playlistInput").focus();
+}
+
+function applySettings() {
   chrome.storage.sync.get(DEFAULTS, values => {
     CHECKBOX_KEYS.forEach(key => {
       $(key).checked = !!values[key];
       $(key).addEventListener("change", () => {
-        chrome.storage.sync.set({[key]:$(key).checked}, () => {
-          send("asmrf24:scan", {}, renderStatus);
-        });
+        chrome.storage.sync.set({[key]:$(key).checked}, () => send("asmrf24:scan",{},renderStatus));
       });
     });
-    $("playlistId").value = values.blockPlaylistId || "";
     $("languagePreference").value = values.uiLanguage || "auto";
     applyLanguage(values.uiLanguage || "auto");
-    send("asmrf24:status", {}, response => {
+    send("asmrf24:status",{},response => {
       renderStatus(response);
       if (response?.error) $("error").textContent = response.error;
     });
@@ -88,54 +188,47 @@ function loadSettings() {
 
 $("languagePreference").addEventListener("change", () => {
   const preference = $("languagePreference").value;
-  chrome.storage.sync.set({uiLanguage:preference}, () => {
+  chrome.storage.sync.set({uiLanguage:preference},() => {
     applyLanguage(preference);
     if (statusSnapshot) renderStatus(statusSnapshot);
     send("asmrf24:scan");
   });
 });
 
-$("savePlaylist").addEventListener("click", () => {
-  $("playlistStatus").textContent = t("loadingDetail");
-  send("asmrf24:setPlaylist", {playlistId:$("playlistId").value}, response => {
-    $("playlistStatus").textContent = response.error || t("playlistSaved");
-    if (response.status) renderStatus(response.status);
-  });
+$("addPlaylist").addEventListener("click",addPlaylist);
+$("playlistInput").addEventListener("keydown",event => {
+  if (event.key === "Enter") { event.preventDefault(); addPlaylist(); }
+});
+$("playlistList").addEventListener("click",event => {
+  const button = event.target.closest("[data-remove-id]");
+  if (!button) return;
+  const updated = PlaylistTools.removePlaylist(playlistEntries,button.dataset.removeId);
+  savePlaylistEntries(updated,"playlistRemoved");
 });
 
-$("exportPlaylist").addEventListener("click", () => {
-  const id = $("playlistId").value.trim();
+$("exportPlaylist").addEventListener("click",() => {
+  const id = $("exportPlaylistTarget").value;
   if (!id) {
-    $("playlistStatus").textContent = t("enterPlaylist");
+    $("playlistStatus").textContent = t("playlistEmpty");
     return;
   }
   if (!confirm(t("exportConfirm"))) return;
   $("playlistStatus").textContent = t("exportRunning");
-  send("asmrf24:exportPlaylist", {playlistId:id}, response => {
+  send("asmrf24:exportPlaylist",{playlistId:id},response => {
     $("playlistStatus").textContent = response.error || t("exportDone");
     if (response.status) renderStatus(response.status);
   });
 });
 
-$("clearManualRules").addEventListener("click", () => {
-  if (!confirm(t("clearConfirm"))) return;
-  send("asmrf24:clearManualRules", {}, response => {
-    $("playlistStatus").textContent = response.error || t("clearDone");
-    if (response.status) renderStatus(response.status);
-    else send("asmrf24:status", {}, renderStatus);
-  });
-});
-
-$("refresh").addEventListener("click", () => {
+$("refresh").addEventListener("click",() => {
   $("message").textContent = t("loadingTitle");
-  send("asmrf24:refresh", {}, renderStatus);
+  send("asmrf24:refresh",{},renderStatus);
 });
-$("scan").addEventListener("click", () => send("asmrf24:scan", {}, renderStatus));
+$("scan").addEventListener("click",() => send("asmrf24:scan",{},renderStatus));
 
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.asmrFilterV24Status) {
-    renderStatus(changes.asmrFilterV24Status.newValue);
-  }
+chrome.storage.onChanged.addListener((changes,area) => {
+  if (area === "local" && changes.asmrFilterV24Status) renderStatus(changes.asmrFilterV24Status.newValue);
+  if (area === "local" && changes[PLAYLISTS_KEY]) renderPlaylistEntries(changes[PLAYLISTS_KEY].newValue || []);
   if (area === "sync" && changes.uiLanguage) {
     $("languagePreference").value = changes.uiLanguage.newValue || "auto";
     applyLanguage(changes.uiLanguage.newValue || "auto");
@@ -143,4 +236,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 
-loadSettings();
+applySettings();
+loadPlaylists();
