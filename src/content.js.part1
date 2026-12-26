@@ -24,6 +24,7 @@
   let currentCache = null;
   let refreshPromise = null;
   let refreshRequested = false;
+  let lastRefreshAttemptAt = 0;
   let mutationRefreshTimer = 0;
   let scanTimer = 0;
   let observer = null;
