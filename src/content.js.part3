@@ -1,0 +1,210 @@
+  function publishStatus() {
+    status.stats = {
+      ...stats,
+      rjCount:blockedRjs.size,
+      cacheAgeMinutes:currentCache ? Math.floor((Date.now()-currentCache.timestamp)/60000) : null,
+      apiHost,
+      markedSource:stats.markedSource ?? currentCache?.counts?.markedSource ?? 'unknown',
+      markedVerified:!!currentCache?.counts?.markedVerified,
+      playlistWorks:stats.playlistWorks ?? currentCache?.playlistWorks ?? 0,
+      playlistName:stats.playlistName ?? currentCache?.playlistName ?? '',
+      playlistPrivacy:stats.playlistPrivacy ?? currentCache?.playlistPrivacy ?? null
+    };
+    chrome.storage.local.set({[STATUS_KEY]:status});
+  }
+
+  function routeInfo(anchor) {
+    const href = anchor?.getAttribute('href') || '';
+    const m = href.match(/\/work\/((?:RJ|VJ|BJ)[\s*_ -]?\d{4,}|\d+)(?:[/?#]|$)/i);
+    if (!m) return null;
+    const code = parseRj(m[1]);
+    const id = code ? rjNumericId(code) : numericId(m[1]);
+    return {id, rj:code};
+  }
+
+  function getWorkLinks(element) {
+    const anchors = [];
+    if (element?.matches?.(WORK_LINK_SELECTOR)) anchors.push(element);
+    anchors.push(...(element?.querySelectorAll?.(WORK_LINK_SELECTOR) || []));
+    return anchors;
+  }
+
+  function findInnerCard(anchor) {
+    return anchor.closest(
+      '.work-card-intersection, .q-card, article, li, [class*="work-card"], [class*="WorkCard"], [class*="work-item"], [class*="WorkItem"]'
+    ) || anchor.parentElement?.parentElement || anchor.parentElement || anchor;
+  }
+
+  function directWorkLinkCount(element) {
+    let count = 0;
+    if (element?.matches?.(WORK_LINK_SELECTOR) && routeInfo(element)) count++;
+    for (const a of element?.querySelectorAll?.(WORK_LINK_SELECTOR) || []) if (routeInfo(a)) count++;
+    return count;
+  }
+
+  function isQuasarColumn(element) {
+    const className = typeof element?.className === 'string' ? element.className : '';
+    return /(?:^|\s)col(?:-(?:xs|sm|md|lg|xl)-(?:\d+|auto))?(?:\s|$)/.test(className);
+  }
+
+  // v1.8 layout strategy: select the outer Quasar column/grid cell, not the inner card.
+  function findLayoutCell(anchor) {
+    const inner = findInnerCard(anchor);
+    let node = inner;
+    let best = inner;
+    for (let depth = 0; node && node !== document.body && depth < 12; depth++, node = node.parentElement) {
+      const linkCount = directWorkLinkCount(node);
+      if (linkCount === 0 || linkCount > 8) continue;
+      if (isQuasarColumn(node)) return node;
+      const parent = node.parentElement;
+      if (!parent) continue;
+      const siblings = [...parent.children].filter(child => directWorkLinkCount(child) > 0 && directWorkLinkCount(child) <= 8);
+      if (siblings.length >= 3 && siblings.includes(node)) {
+        const counts = siblings.map(directWorkLinkCount);
+        const average = counts.reduce((a,b)=>a+b,0) / counts.length;
+        if (Math.max(...counts) <= 8 && average <= 6) best = node;
+      }
+    }
+    const grid = inner.closest('.q-row, .row, .q-col-gutter-md, .q-col-gutter-sm, [class*="grid"], [class*="masonry"]');
+    if (grid) {
+      let child = inner;
+      while (child.parentElement && child.parentElement !== grid) child = child.parentElement;
+      if (child.parentElement === grid && directWorkLinkCount(child) > 0 && directWorkLinkCount(child) <= 8) return child;
+    }
+    return best || inner;
+  }
+
+  function codesFromCard(card, anchor, route) {
+    const text = \`\${anchor?.getAttribute('href') || ''} \${card?.textContent || ''}\`;
+    const matches = text.match(/(?:^|[^A-Z0-9])(?:RJ|VJ|BJ)[\s*_ -]?\d{4,}(?!\d)/gi) || [];
+    const result = new Set(matches.map(parseRj).filter(Boolean));
+    if (route?.rj) result.add(route.rj);
+    return result;
+  }
+
+  function scan() {
+    const anchors = [...document.querySelectorAll(WORK_LINK_SELECTOR)];
+    const seen = new Set(), hidden = new Set();
+    let scanned=0;
+    for (const anchor of anchors) {
+      const route = routeInfo(anchor);
+      if (!route) continue;
+      const innerCard = findInnerCard(anchor);
+      const cell = findLayoutCell(anchor);
+      if (!cell || seen.has(cell)) continue;
+      seen.add(cell); scanned++;
+      const codes = codesFromCard(innerCard || cell, anchor, route);
+      const shouldHide = settings.hideAccountWorks && (
+        (route.id && blockedIds.has(route.id)) ||
+        (settings.hideSameRj && [...codes].some(code=>blockedRjs.has(code)))
+      );
+      if (shouldHide) { cell.setAttribute(HIDDEN_ATTR,'1'); hidden.add(cell); }
+      else cell.removeAttribute(HIDDEN_ATTR);
+    }
+    document.querySelectorAll(\`[\${HIDDEN_ATTR}="1"]\`).forEach(node=>{ if(!hidden.has(node)) node.removeAttribute(HIDDEN_ATTR); });
+    stats.scanned=scanned; stats.hidden=hidden.size;
+    status.message=\`扫描 \${scanned} 张卡片，隐藏 \${hidden.size} 张；名单 \${blockedIds.size} 部，Marked \${stats.marked || 0} 部\`;
+    publishStatus();
+  }
+
+  function queueScan() {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(scan, 100);
+  }
+
+  async function refreshNow(force=true) {
+    if (refreshPromise) return refreshPromise;
+    const token = getToken();
+    if (!token) {
+      status.message='等待登录 ASMR.one';
+      status.error='没有找到有效的 jwt-token。请在网站登录后刷新作品列表。';
+      publishStatus();
+      return;
+    }
+    const retryWindow = currentCache?.complete ? TTL_MS : 60 * 1000;
+    if (!force && currentCache && Date.now()-currentCache.timestamp < retryWindow) return;
+
+    refreshPromise = (async()=>{
+      status.message='正在读取评分与进度名单…';
+      status.error=''; publishStatus();
+      try {
+        const data = await loadCompleteAccountLists();
+        const cache = createCache(data, token);
+        await chrome.storage.local.set({[CACHE_KEY]:cache});
+        applyCache(cache);
+        status.message = cache.complete
+          ? \`更新完成：\${cache.total} 条记录；Marked \${cache.counts.marked} 条\`
+          : \`部分更新：\${cache.total} 条已知记录；进度/Marked 数据尚未完整\`;
+        if (data.errors.length) status.error = data.errors.join('\\n');
+        if (!cache.complete) status.error = [status.error, 'Marked 数据源未成功验证；已读取的评分与其他进度仍会过滤。'].filter(Boolean).join('\\n');
+        publishStatus();
+      } catch (error) {
+        status.message = blockedIds.size ? '网络更新失败，继续使用上次缓存' : '账号名单读取失败';
+        status.error = String(error?.message || error);
+        publishStatus();
+        log('refresh failed', error);
+      }
+    })().finally(()=>{ refreshPromise=null; });
+    return refreshPromise;
+  }
+
+  async function loadCacheAndMaybeRefresh() {
+    const stored = await chrome.storage.local.get(CACHE_KEY);
+    const cache = stored?.[CACHE_KEY];
+    if (applyCache(cache)) {
+      const age = Date.now() - cache.timestamp;
+      if (!cache.complete || age >= TTL_MS) refreshNow(false);
+    } else {
+      refreshNow(true);
+    }
+  }
+
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse)=>{
+    if (message?.type==='asmrf23:status') { sendResponse(status); return false; }
+    if (message?.type==='asmrf23:refresh') { refreshNow(true).then(()=>sendResponse(status)); return true; }
+    if (message?.type==='asmrf23:scan') { queueScan(); sendResponse({ok:true}); return false; }
+    if (message?.type==='asmrf23:setPlaylist') {
+      const id = normalizePlaylistId(message.playlistId);
+      if (!id) { sendResponse({ok:false, error:'播放列表 URL/ID 格式不正确'}); return false; }
+      settings.blockPlaylistId = id;
+      chrome.storage.sync.set({blockPlaylistId:id}, async () => {
+        try { await refreshNow(true); sendResponse({ok:true, status}); }
+        catch (error) { sendResponse({ok:false, error:String(error?.message || error)}); }
+      });
+      return true;
+    }
+    if (message?.type==='asmrf23:exportPlaylist') {
+      const id = normalizePlaylistId(message.playlistId || settings.blockPlaylistId);
+      (async()=>{
+        const result = await exportAllReviewStatesToPlaylist(id);
+        settings.blockPlaylistId = id;
+        await chrome.storage.sync.set({blockPlaylistId:id});
+        await refreshNow(true);
+        return {ok:true, completed:result.completed, status};
+      })().then(sendResponse).catch(error=>sendResponse({ok:false,error:String(error?.message || error)}));
+      return true;
+    }
+    return false;
+  });
+
+  chrome.storage.sync.get(DEFAULTS, async stored=>{
+    settings={...DEFAULTS,...stored};
+    document.querySelectorAll('[data-asmrf-v21-hidden="1"]').forEach(node=>node.removeAttribute('data-asmrf-v21-hidden'));
+    await loadCacheAndMaybeRefresh();
+    observer = new MutationObserver(mutations=>{
+      if (mutations.some(m=>m.addedNodes.length || m.removedNodes.length)) queueScan();
+    });
+    observer.observe(document.documentElement,{childList:true,subtree:true});
+    chrome.storage.onChanged.addListener((changes,area)=>{
+      if (area!=='sync') return;
+      let changed=false, playlistChanged=false;
+      for (const key of Object.keys(DEFAULTS)) if (changes[key]) {
+        settings[key]=changes[key].newValue; changed=true;
+        if (key === 'blockPlaylistId') playlistChanged=true;
+      }
+      if (playlistChanged) refreshNow(true);
+      else if (changed) queueScan();
+    });
+    queueScan();
+  });
+})();
