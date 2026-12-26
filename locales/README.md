@@ -1,9 +1,15 @@
-# Localization sources
+# Localization
 
-The extension is shipped as one universal package.
+The official extension package contains five languages:
 
-- src/i18n.js is the single runtime translation dictionary for popup labels, status text, page progress, and one-click card controls. Add or edit translations here.
-- _locales/en/messages.json, zh_CN/messages.json, ja/messages.json, and ko/messages.json localize the extension name and description shown by Chrome / Edge.
-- The popup stores uiLanguage in chrome.storage.sync. The default value auto follows the browser UI language; a manually selected language is synchronized.
+- Simplified Chinese: `zh-CN`
+- Traditional Chinese: `zh-TW`
+- English: `en`
+- Japanese: `ja`
+- Korean: `ko`
 
-Run python build.py to produce one asmrone-filter-v2.5.0-universal.zip file.
+Edit `src/i18n.js` to update popup labels, status text, page progress, and feature descriptions. Edit `_locales/{locale}/messages.json` to update the extension name and description shown by Chrome and Edge.
+
+The popup follows the browser UI language by default. Users can also choose a language manually; the preference is saved in `chrome.storage.sync`.
+
+Run `python build.py` from the repository root to validate the translations and build the universal package.
