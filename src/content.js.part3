@@ -94,7 +94,7 @@
       address.includes("favorites") ||
       address.includes("playlists") ||
       address.includes("marked") ||
-      /\\/playlist(?:\\/|$)/.test(path);
+      /\/playlist(?:\/|$)/.test(path);
   }
 
   function restoreCardsOnManagementPage() {
