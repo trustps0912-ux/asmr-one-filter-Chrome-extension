@@ -8,7 +8,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 LANGUAGES = ("zh-CN", "en", "ja", "ko")
-VERSION = "2.3.3"
+VERSION = "2.4.0"
 SOURCE_PARTS = (
     ROOT / "src" / "content.js.part1",
     ROOT / "src" / "content.js.part2",

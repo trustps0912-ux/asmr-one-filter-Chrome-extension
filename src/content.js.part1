@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   if (window.__asmrFilterV24Installed) return;
-  window.__asmrFilterV23Installed = true;
+  window.__asmrFilterV24Installed = true;
 
   const VERSION = "2.4.0";
   const CACHE_KEY = "asmrFilterV24Cache";
