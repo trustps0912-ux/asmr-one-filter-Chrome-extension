@@ -25,10 +25,16 @@
 
 | 语言 | 安装包 |
 |---|---|
-| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-zh-CN.zip) |
-| English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-en.zip) |
-| 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-ja.zip) |
-| 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.3-ko.zip) |
+| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-zh-CN.zip) |
+| English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-en.zip) |
+| 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-ja.zip) |
+| 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.4.2-ko.zip) |
+
+## v2.4.2 补丁说明
+
+- 以 v2.4.0 的完整筛选逻辑为基础，只增加收藏（`favourites`）、Marked 和播放列表（`playlists` / `/playlist/{id}`）页面的显示例外：进入这些页面会清除扩展隐藏标记并暂停过滤。
+- v2.4.0 原有 RJ/VJ/BJ 选项保持不变，只控制作品卡片的界面隐藏，不修改账号记录、缓存数据或服务器作品信息；默认关闭。
+- v2.4.1 已撤回，请勿安装；请使用 v2.4.2。
 
 ## 功能
 

@@ -1,6 +1,11 @@
-# ASMR.one Work Filter v2.3.3
+# ASMR.one Work Filter v2.4.2
 
 A Chrome / Edge Manifest V3 extension for filtering works on ASMR.one.
+
+## v2.4.2 patch
+- Restores the complete v2.4.0 filtering pipeline and adds only a display-layer bypass for Favorites, Marked, and playlist management URLs. Hidden cards are restored and filtering is skipped on those pages.
+- Preserves the original optional RJ/VJ/BJ setting exactly as a card-visibility rule. It does not modify account records, cache data, or server work data; the option remains off by default.
+- v2.4.1 has been withdrawn. Do not install it; use v2.4.2 instead.
 
 ## v2.3.3 performance and progress feedback\n- Reads account history and a configured blacklist playlist concurrently. Review and playlist pages are fetched in parallel batches, with a shared four-request API limit.\n- Shows a live progress banner at the top of ASMR.one while loading, including playlist counts when available. The fixed-position banner is removed after the final filtering scan and never reserves page space.\n- Caches repeated DOM work-item counts during a scan.\n\n## v2.3.2 changes
 - Removed the nonfunctional same-source edition matching option and its filtering logic. Filtering now matches only work IDs in your account records.
@@ -17,7 +22,7 @@ This release fixes the v2.3.0 packaging bug: generated `manifest.json` files end
 - Hides the relevant Quasar grid cell so remaining cards can reflow.
 
 ## Install
-1. Download [the English v2.3.3 package](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.3/asmrone-filter-v2.3.3-en.zip).
+1. Download [the English v2.4.2 package](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.3.3/asmrone-filter-v2.4.2-en.zip).
 2. Extract the ZIP. The extracted folder should directly contain `manifest.json`, `content.js`, and `popup.html`.
 3. Open chrome://extensions/ or edge://extensions/.
 4. Enable Developer mode, choose **Load unpacked**, and select the extracted folder that directly contains `manifest.json`.

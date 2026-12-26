@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.4.2 — 2026-12-27
+- Restored the complete v2.4.0 filtering implementation, cache keys, settings migration, message protocol, and RJ card-visibility behavior.
+- Added one display-only exception: Favorites, Marked, and playlist management URLs restore hidden cards and pause filtering.
+- RJ/VJ/BJ source matching affects only the card's hidden display attribute; it does not alter account records or server data.
+- v2.4.1 has been withdrawn and its release/tag deleted.
+
+## v2.4.1 — withdrawn
+- Unusable release withdrawn; do not install. Use v2.4.2.
+
+
 ## v2.3.3 — 2026-12-27
 - Read account review states and a configured blacklist playlist concurrently, with a shared four-request API limit.
 - Fetch playlist and review pages in parallel batches instead of waiting for each page sequentially.
