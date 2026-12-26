@@ -7,8 +7,7 @@
     if (["GET","HEAD","OPTIONS"].includes(verb)) return false;
     try {
       const path = new URL(rawUrl, location.href).pathname.toLowerCase();
-      const roots = ["/api/review","/api/reviews","/api/rating","/api/ratings","/api/progress","/api/work-progress","/api/user-progress"];
-      return roots.some(root => path === root || path.startsWith(root + "/"));
+      return /review|rating|progress/i.test(path);
     } catch (_) { return false; }
   }
   function notify(method, status) {
