@@ -25,7 +25,7 @@
 
 | 语言 | 安装包 |
 |---|---|
-| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-zh-CN.zip) |
+| 简体中文 | [下载 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.2-zh-CN.zip) |
 | English | [Download ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-en.zip) |
 | 日本語 | [ZIP をダウンロード](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-ja.zip) |
 | 한국어 | [ZIP 다운로드](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-ko.zip) |
@@ -33,7 +33,6 @@
 ## 功能
 
 - 按账号记录隐藏作品：Rated、Marked、Listening、Listened、Replay、Postponed。
-- 根据相同 RJ/VJ/BJ 来源编号，隐藏其他语言版本和同源版本。
 - 优先使用本地缓存，减少每次打开作品列表时重新读取账号记录的等待。
 - 隐藏 Quasar 网格单元，让剩余作品自然补位。
 - 可使用专用屏蔽歌单作为 Marked 数据不完整时的备用过滤来源。
@@ -57,6 +56,7 @@
 
 ## 版本说明
 
+- **v2.3.2**：移除失效的同源版本联动隐藏选项及其过滤逻辑；现在只按账号记录对应的作品 ID 过滤，评分/进度过滤、Marked 备用歌单和手动导出保持不变。
 - **v2.3.1**：修复 v2.3.0 安装包中 `manifest.json` 末尾多出字面量反斜杠字符、导致浏览器报告 JSON 有多余字符的问题。现在会在打包前和 ZIP 内分别解析 Manifest，并将扩展文件直接放在 ZIP 根目录。
 - **请勿安装 v2.3.0**：该版本安装包无效，现已安排从 Releases 中移除。
 

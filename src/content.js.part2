@@ -19,16 +19,10 @@
     throw lastError || new Error('无法读取默认标记文件夹');
   }
 
-  function mergeRowsIntoSets(rows, ids, rjs) {
+  function mergeRowsIntoSets(rows, ids) {
     for (const row of rows) {
       const id = getWorkId(row);
-      const rj = getSourceRj(row);
       if (id) ids.add(id);
-      if (rj) rjs.add(rj);
-      if (!id && rj) {
-        const fromCode = rjNumericId(rj);
-        if (fromCode) ids.add(fromCode);
-      }
     }
   }
 
@@ -77,16 +71,10 @@
     return {playlistId:id, completed};
   }
 
-  function mergePlaylistRowsIntoLists(rows, ids, rjs) {
+  function mergePlaylistRowsIntoLists(rows, ids) {
     for (const row of rows) {
       const id = getWorkId(row);
-      const rj = getSourceRj(row);
       if (id) ids.add(id);
-      if (rj) rjs.add(rj);
-      if (!id && rj) {
-        const derived = rjNumericId(rj);
-        if (derived) ids.add(derived);
-      }
     }
   }
 
@@ -112,8 +100,8 @@
     }
 
     const rows = [...allRows];
-    const ids = new Set(), rjs = new Set();
-    mergeRowsIntoSets(allRows, ids, rjs);
+    const ids = new Set();
+    mergeRowsIntoSets(allRows, ids);
 
     const verified = new Set();
     const orderedProgress = ['marked','listening','listened','replay','postponed'];
@@ -147,7 +135,7 @@
       verified.add(progress);
       counts[progress] = progress === 'marked' ? Math.max(counts.marked, stateRows.length) : stateRows.length;
       rows.push(...stateRows);
-      mergeRowsIntoSets(stateRows, ids, rjs);
+      mergeRowsIntoSets(stateRows, ids);
       await new Promise(resolve => setTimeout(resolve, 160));
     }
 
@@ -160,7 +148,7 @@
         counts.markedVerified = true;
         verified.add('marked');
         rows.push(...markRows);
-        mergeRowsIntoSets(markRows, ids, rjs);
+        mergeRowsIntoSets(markRows, ids);
       } catch (fallbackError) { errors.push(`默认 Marked 文件夹回退失败：${fallbackError.message}`); }
     } else {
       counts.markedVerified = true;
@@ -171,7 +159,7 @@
     if (configuredPlaylistId) {
       try {
         playlistInfo = await fetchPlaylistWorks(configuredPlaylistId);
-        mergePlaylistRowsIntoLists(playlistInfo.rows, ids, rjs);
+        mergePlaylistRowsIntoLists(playlistInfo.rows, ids);
         rows.push(...playlistInfo.rows);
         counts.playlistWorks = playlistInfo.rows.length;
         counts.playlistName = playlistInfo.name || '';
@@ -188,15 +176,14 @@
     }
 
     counts.allProgressVerified = orderedProgress.every(progress => verified.has(progress)) && counts.markedVerified;
-    return {rows, ids:[...ids], rjs:[...rjs], counts, errors};
+    return {rows, ids:[...ids], counts, errors};
   }
   function createCache(data, token) {
     return {
-      version:5,
+      version:6,
       account:accountKey(token),
       timestamp:Date.now(),
       ids:data.ids,
-      rjs:data.rjs,
       counts:data.counts,
       total:data.rows.length,
       sourceErrors:data.errors,
@@ -210,9 +197,8 @@
 
   function applyCache(cache) {
     const token = getToken();
-    if (!cache || cache.version !== 5 || !Array.isArray(cache.ids) || !Array.isArray(cache.rjs) || !token || cache.account !== accountKey(token)) return false;
+    if (!cache || cache.version !== 6 || !Array.isArray(cache.ids) || !token || cache.account !== accountKey(token)) return false;
     blockedIds = new Set(cache.ids.map(numericId).filter(Boolean));
-    blockedRjs = new Set(cache.rjs.map(parseRj).filter(Boolean));
     currentCache = cache;
     stats = {
       ...stats,

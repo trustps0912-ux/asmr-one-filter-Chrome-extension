@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "version": "2.3.1",
+  "version": "2.3.2",
   "permissions": [
     "storage"
   ],
@@ -38,5 +38,5 @@
     "default_popup": "popup.html"
   },
   "name": "ASMR.one 作品过滤器",
-  "description": "包括 Marked、Listening、Listened、Replay、Postponed；同一 RJ 号的其他语言版本也会一起隐藏。"
+  "description": "隐藏 ASMR.one 账号中有评分或进度记录的作品。"
 }

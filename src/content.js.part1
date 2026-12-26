@@ -3,7 +3,7 @@
   if (window.__asmrFilterV23Installed) return;
   window.__asmrFilterV23Installed = true;
 
-  const VERSION = "2.3.0";
+  const VERSION = "2.3.2";
   const CACHE_KEY = "asmrFilterV23Cache";
   const STATUS_KEY = "asmrFilterV23Status";
   const HIDDEN_ATTR = "data-asmrf-v23-hidden";
@@ -11,12 +11,11 @@
   const PROGRESS_FILTERS = ["marked", "listening", "listened", "replay", "postponed"];
   const PAGE_SIZE_CANDIDATES = [100, 50, 20, 10];
   const WORK_LINK_SELECTOR = 'a[href*="/work/"]';
-  const DEFAULTS = {hideAccountWorks:true, hideSameRj:true, blockPlaylistId:""};
+  const DEFAULTS = {hideAccountWorks:true, blockPlaylistId:""};
 
   let settings = {...DEFAULTS};
   let apiHost = getApiHostForCurrentSite();
   let blockedIds = new Set();
-  let blockedRjs = new Set();
   let currentCache = null;
   let refreshPromise = null;
   let scanTimer = 0;
@@ -166,18 +165,6 @@
     return numericId(raw);
   }
 
-  function getSourceRj(item) {
-    const work = unwrapReviewWork(item);
-    const raw = work?.source_id ?? work?.sourceId ?? work?.sourceID ??
-      item?.source_id ?? item?.sourceId ?? item?.sourceID;
-    const fromValue = parseRj(raw) || parseRj(work?.source_url ?? work?.sourceUrl ?? item?.source_url ?? item?.sourceUrl);
-    if (fromValue) return fromValue;
-    const type = String(work?.source_type ?? work?.sourceType ?? item?.source_type ?? item?.sourceType ?? '').toUpperCase();
-    if (raw !== null && raw !== undefined && /^\d+$/.test(String(raw)) && ['RJ','VJ','BJ'].includes(type)) {
-      return normalizeRj(type, raw);
-    }
-    return parseRj(work?.title ?? work?.name ?? item?.title ?? item?.name);
-  }
 
   function reviewProgress(item) {
     const work = unwrapReviewWork(item);

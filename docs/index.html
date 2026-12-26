@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10101b">
-  <meta name="description" content="ASMR.one Work Filter — hide works you've already rated or listened to, with support for matching editions and translations.">
+  <meta name="description" content="ASMR.one Work Filter — hide works with rating or progress records in your account history.">
   <title>ASMR.one Work Filter</title>
   <style>
     :root {
@@ -74,21 +74,30 @@
     .btn.primary { color:#171326; background:var(--accent); border-color:transparent; box-shadow:0 10px 28px rgba(139,92,246,.24); }
     .btn.secondary { background:rgba(255,255,255,.045); color:var(--text); }
     .compat { margin-top:20px; color:#9690aa; font-size:13px; }
-    .mock {
-      position:relative; padding:22px; border:1px solid rgba(226,220,255,.16); border-radius:25px;
-      background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
-      box-shadow:0 28px 90px rgba(0,0,0,.34); transform:rotate(1.4deg);
+    .extension-preview {
+      width:100%; max-width:410px; padding:16px; border:1px solid #d8dce1; border-radius:15px;
+      background:#fff; color:#202124; box-shadow:0 24px 70px rgba(0,0,0,.32);
+      font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     }
-    .mock-head { display:flex; justify-content:space-between; align-items:center; padding-bottom:16px; border-bottom:1px solid var(--line); color:#d8d2e9; font-size:13px; }
-    .mock-pill { border-radius:999px; background:rgba(167,139,250,.16); color:#d9ccff; padding:4px 9px; font-size:11px; }
-    .mock-list { display:grid; gap:10px; padding-top:16px; }
-    .mock-row { display:flex; gap:12px; align-items:center; padding:11px; border:1px solid rgba(255,255,255,.07); border-radius:14px; background:rgba(12,12,22,.48); }
-    .cover { width:43px; height:43px; flex:0 0 auto; border-radius:10px; background:linear-gradient(135deg,#6052a5,#262b52); }
-    .cover.c2 { background:linear-gradient(135deg,#a35e83,#49365f); }
-    .cover.c3 { background:linear-gradient(135deg,#438b91,#253d63); }
-    .mock-title { font-size:12px; font-weight:700; color:#f0edfa; }
-    .mock-sub { font-size:11px; color:#9992ac; }
-    .mock-state { margin-left:auto; color:#c4b5fd; font-size:11px; white-space:nowrap; }
+    .extension-header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .extension-header strong { font-size:15px; font-weight:700; }
+    .extension-version { color:#777; font-size:11px; white-space:nowrap; }
+    .ext-section { border-top:1px solid #e5e5e5; margin-top:11px; padding-top:11px; }
+    .ext-section h3 { margin:0 0 7px; font-size:12px; font-weight:700; color:#202124; }
+    .ext-copy { margin:4px 0 8px; color:#666; font-size:10px; line-height:1.45; }
+    .ext-toggle { display:flex; align-items:center; gap:8px; font-weight:600; }
+    .ext-toggle input { accent-color:#167b47; }
+    .ext-input { width:100%; border:1px solid #cbd0d5; border-radius:6px; padding:8px; color:#555; font-size:10px; background:#fff; }
+    .ext-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+    .ext-button { border:0; border-radius:6px; padding:7px 9px; color:#fff; background:#2563a6; font-size:10px; font-weight:600; }
+    .ext-button.secondary { background:#58616b; }
+    .ext-status { margin-top:7px; color:#555; font-size:10px; }
+    .ext-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:7px; }
+    .ext-stats div { padding:6px 2px; border-radius:6px; background:#f1f3f4; text-align:center; }
+    .ext-stats b { display:block; font-size:15px; }
+    .ext-stats small { display:block; color:#666; font-size:9px; }
+    .ext-progress { margin-top:7px; color:#555; font-size:9px; }
+    .ext-note { margin:8px 0 0; color:#777; font-size:9px; line-height:1.4; }
     section { padding:64px 0; }
     .section-head { max-width:690px; margin-bottom:28px; }
     .kicker { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
@@ -114,7 +123,7 @@
     .footer-links a:hover { color:var(--text); }
     @media (max-width:850px) {
       .hero-grid { grid-template-columns:1fr; gap:34px; }
-      .mock { max-width:560px; transform:none; }
+      .extension-preview { max-width:560px; }
       .cards { grid-template-columns:repeat(2,1fr); }
       .nav-links { display:none; }
     }
@@ -130,8 +139,7 @@
       .lead { font-size:16px; }
       section { padding:45px 0; }
       .cards,.steps { grid-template-columns:1fr; }
-      .mock { padding:15px; }
-      .mock-state { font-size:10px; }
+      .extension-preview { padding:14px; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .btn { transition:none; } }
   </style>
@@ -164,19 +172,38 @@
         <div>
           <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">VERSION 2.3.1 · CHROME / EDGE</span></div>
           <h1><span data-i18n="heroLine1">Keep your library</span><br><span class="gradient" data-i18n="heroLine2">free of repeats.</span></h1>
-          <p class="lead" data-i18n="heroDesc">A lightweight ASMR.one extension that hides works you've already rated or listened to — including other editions that share the same source code.</p>
+          <p class="lead" data-i18n="heroDesc">A lightweight ASMR.one extension that hides works with rating or progress records in your account history.</p>
           <div class="actions">
-            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.1-en.zip" data-i18n="download">Download extension</a>
+            <a class="btn primary" id="downloadBtn" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/asmrone-filter-v2.3.2-en.zip" data-i18n="download">Download extension</a>
             <a class="btn secondary" href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension" data-i18n="source">View source on GitHub</a>
           </div>
           <p class="compat" data-i18n="compat">For Chrome and Microsoft Edge · Manifest V3 · Free and open source</p>
         </div>
-        <div class="mock" aria-hidden="true">
-          <div class="mock-head"><span data-i18n="previewTitle">Your works list</span><span class="mock-pill" data-i18n="previewPill">Filtering enabled</span></div>
-          <div class="mock-list">
-            <div class="mock-row"><div class="cover"></div><div><div class="mock-title">ASMR Work #01</div><div class="mock-sub">RJ01000001 · Original</div></div><span class="mock-state" data-i18n="hidden">Hidden</span></div>
-            <div class="mock-row"><div class="cover c2"></div><div><div class="mock-title">ASMR Work #02</div><div class="mock-sub">RJ01000002 · Translation</div></div><span class="mock-state" data-i18n="matched">Matched</span></div>
-            <div class="mock-row"><div class="cover c3"></div><div><div class="mock-title">ASMR Work #03</div><div class="mock-sub">RJ01000003 · New work</div></div><span class="mock-state" data-i18n="visible">Visible</span></div>
+        <div class="extension-preview" aria-hidden="true">
+          <div class="extension-header"><strong>ASMR.one Work Filter</strong><span class="extension-version">v2.3.2</span></div>
+          <div class="ext-section">
+            <label class="ext-toggle"><input type="checkbox" checked disabled><span data-i18n="previewAccountLabel">Hide works with account records</span></label>
+            <p class="ext-copy" data-i18n="previewAccountDesc">Filter works by their own IDs, using account rating and progress records.</p>
+          </div>
+          <div class="ext-section">
+            <h3 data-i18n="previewPlaylistTitle">Marked workaround: blacklist playlist</h3>
+            <p class="ext-copy" data-i18n="previewPlaylistDesc">Enter an ASMR.one playlist URL or ID.</p>
+            <div class="ext-input">https://asmr.one/playlist/…</div>
+            <div class="ext-actions"><span class="ext-button" data-i18n="previewSave">Save and read playlist</span><span class="ext-button secondary" data-i18n="previewExport">Export records to playlist</span></div>
+            <div class="ext-status" data-i18n="previewPlaylistStatus">Playlist status</div>
+          </div>
+          <div class="ext-section">
+            <h3 data-i18n="previewStatusTitle">Status</h3>
+            <div class="ext-status" data-i18n="previewLoading">Loading local cache…</div>
+            <div class="ext-stats">
+              <div><b>—</b><small data-i18n="previewAccountWorks">Account works</small></div>
+              <div><b>—</b><small>Marked</small></div>
+              <div><b>—</b><small data-i18n="previewPlaylistWorks">Playlist works</small></div>
+              <div><b>—</b><small data-i18n="previewHidden">Hidden</small></div>
+            </div>
+            <div class="ext-progress">Listening · Listened · Replay · Postponed</div>
+            <div class="ext-actions"><span class="ext-button" data-i18n="previewRefresh">Force refresh list</span><span class="ext-button secondary" data-i18n="previewScan">Rescan page only</span></div>
+            <p class="ext-note" data-i18n="previewNote">The playlist is a fallback Marked source.</p>
           </div>
         </div>
       </div>
@@ -235,15 +262,21 @@
         navFeatures:"功能", navInstall:"安装", navPrivacy:"隐私",
         eyebrow:"版本 2.3.1 · CHROME / EDGE",
         heroLine1:"让作品列表", heroLine2:"不再重复。",
-        heroDesc:"一款轻量的 ASMR.one 浏览器扩展，自动隐藏你已经评分或听过的作品，也能识别共享同一来源编号的其他语言版本。",
+        heroDesc:"一款轻量的 ASMR.one 浏览器扩展，根据账号记录隐藏你已经评分或有进度记录的作品。",
         download:"下载扩展", source:"在 GitHub 查看源码",
         compat:"适用于 Chrome 和 Microsoft Edge · Manifest V3 · 免费开源",
+        previewAccountLabel:"隐藏有账号记录的作品",
+        previewAccountDesc:"按作品自身 ID 过滤；包括评分以及 Marked、Listening、Listened、Replay、Postponed 等进度记录。",
+        previewPlaylistTitle:"Marked 备用方案：屏蔽歌单", previewPlaylistDesc:"输入 ASMR.one 播放列表链接或 ID。",
+        previewSave:"保存并读取歌单", previewExport:"导出评分/全部进度到歌单", previewPlaylistStatus:"歌单状态",
+        previewStatusTitle:"运行状态", previewLoading:"读取本地缓存…", previewAccountWorks:"账号作品",
+        previewPlaylistWorks:"歌单作品", previewHidden:"隐藏", previewRefresh:"强制更新名单",
+        previewScan:"仅重新扫描页面", previewNote:"歌单作为 Marked 备用屏蔽来源。导出仅在手动确认后执行。",
         previewTitle:"你的作品列表", previewPill:"过滤已启用", hidden:"已隐藏", matched:"已匹配", visible:"显示中",
         featuresKicker:"功能介绍", featuresTitle:"少一些重复，多一些新发现。",
         featuresDesc:"根据你自己的 ASMR.one 账号记录过滤作品列表，不会误隐藏无关作品。",
         features:[
           ["◉","按账号记录过滤","隐藏已评分、已标记，以及 Listening、Listened、Replay、Postponed 等进度状态的作品。"],
-          ["⇄","同步隐藏其他版本","根据相同 RJ/VJ/BJ 来源编号识别简体、繁体、日文等其他版本。"],
           ["▦","列表自动补位","隐藏 Quasar 网格单元，而不只是隐藏卡片内容，让剩余作品自然重排。"],
           ["⚡","缓存优先","优先使用本地缓存，减少每次打开作品列表时重复读取账号记录的等待。"],
           ["☷","Marked 备用方案","账号 Marked 数据不完整时，可指定专用屏蔽歌单作为额外过滤来源。"],
@@ -266,15 +299,21 @@
         navFeatures:"Features", navInstall:"Install", navPrivacy:"Privacy",
         eyebrow:"VERSION 2.3.1 · CHROME / EDGE",
         heroLine1:"Keep your library", heroLine2:"free of repeats.",
-        heroDesc:"A lightweight ASMR.one extension that hides works you've already rated or listened to — including other editions that share the same source code.",
+        heroDesc:"A lightweight ASMR.one extension that hides works with rating or progress records in your account history.",
         download:"Download extension", source:"View source on GitHub",
         compat:"For Chrome and Microsoft Edge · Manifest V3 · Free and open source",
+        previewAccountLabel:"Hide works with account records",
+        previewAccountDesc:"Filter by each work's own ID, using account rating and progress records.",
+        previewPlaylistTitle:"Marked workaround: blacklist playlist", previewPlaylistDesc:"Enter an ASMR.one playlist URL or ID.",
+        previewSave:"Save and read playlist", previewExport:"Export records to playlist", previewPlaylistStatus:"Playlist status",
+        previewStatusTitle:"Status", previewLoading:"Loading local cache…", previewAccountWorks:"Account works",
+        previewPlaylistWorks:"Playlist works", previewHidden:"Hidden", previewRefresh:"Force refresh list",
+        previewScan:"Rescan page only", previewNote:"The playlist is a fallback Marked source. Exports require manual confirmation.",
         previewTitle:"Your works list", previewPill:"Filtering enabled", hidden:"Hidden", matched:"Matched", visible:"Visible",
         featuresKicker:"WHAT IT DOES", featuresTitle:"Less repetition. More discovery.",
         featuresDesc:"Filter your ASMR.one works list using your own account history, without hiding unrelated works.",
         features:[
           ["◉","Account-history filtering","Hide rated, marked, and progress states such as Listening, Listened, Replay, and Postponed."],
-          ["⇄","Match other editions","Identify translations and editions sharing the same RJ/VJ/BJ source code."],
           ["▦","Natural grid reflow","Hide the relevant Quasar grid cell, not just the card contents, so remaining works move up naturally."],
           ["⚡","Cache-first loading","Use the local cache first to reduce repeated account-history loading on each visit."],
           ["☷","Marked playlist fallback","Use a dedicated blacklist playlist as an additional source when account Marked data is incomplete."],
@@ -297,15 +336,21 @@
         navFeatures:"機能", navInstall:"インストール", navPrivacy:"プライバシー",
         eyebrow:"バージョン 2.3.1 · CHROME / EDGE",
         heroLine1:"作品一覧から", heroLine2:"重複をなくそう。",
-        heroDesc:"評価済み・再生済みの作品を ASMR.one の一覧から非表示にする軽量ブラウザー拡張機能です。同じソースコードを持つ別言語版も検出できます。",
+        heroDesc:"アカウントの評価・進捗記録がある作品を ASMR.one の一覧から非表示にする軽量ブラウザー拡張機能です。",
         download:"拡張機能をダウンロード", source:"GitHub でソースを見る",
         compat:"Chrome / Microsoft Edge 対応 · Manifest V3 · 無料・オープンソース",
+        previewAccountLabel:"アカウント記録のある作品を非表示",
+        previewAccountDesc:"作品ごとの ID で照合し、アカウントの評価・進捗記録を使ってフィルタリングします。",
+        previewPlaylistTitle:"Marked 対策：ブロックリスト用プレイリスト", previewPlaylistDesc:"ASMR.one のプレイリスト URL または ID を入力します。",
+        previewSave:"保存してプレイリストを読み込む", previewExport:"記録をプレイリストにエクスポート", previewPlaylistStatus:"プレイリスト状態",
+        previewStatusTitle:"動作状態", previewLoading:"ローカルキャッシュを読み込み中…", previewAccountWorks:"アカウント作品",
+        previewPlaylistWorks:"プレイリスト作品", previewHidden:"非表示", previewRefresh:"リストを強制更新",
+        previewScan:"ページのみ再スキャン", previewNote:"プレイリストは Marked の代替ソースです。エクスポートは手動確認後に実行されます。",
         previewTitle:"作品一覧", previewPill:"フィルター有効", hidden:"非表示", matched:"一致", visible:"表示",
         featuresKicker:"機能", featuresTitle:"重複を減らして、新しい作品を見つけよう。",
         featuresDesc:"ASMR.one のアカウント履歴を使って作品を絞り込み、関係のない作品はそのまま表示します。",
         features:[
           ["◉","アカウント履歴で絞り込み","評価済み・Marked・Listening・Listened・Replay・Postponed などの進捗状態を非表示にします。"],
-          ["⇄","別エディションも判定","同じ RJ/VJ/BJ ソースコードを共有する翻訳版・別エディションを判定します。"],
           ["▦","グリッドを自然に再配置","カードの中身だけでなく Quasar のグリッドセルを非表示にし、残りの作品を詰めて表示します。"],
           ["⚡","キャッシュ優先","ローカルキャッシュを先に使い、ページを開くたびに履歴を読み直す待ち時間を減らします。"],
           ["☷","Marked 用プレイリスト","Marked の取得が不完全な場合、専用ブロックリスト用プレイリストを追加のフィルター元にできます。"],
@@ -328,15 +373,21 @@
         navFeatures:"기능", navInstall:"설치", navPrivacy:"개인정보",
         eyebrow:"버전 2.3.1 · CHROME / EDGE",
         heroLine1:"작품 목록에서", heroLine2:"중복을 줄이세요.",
-        heroDesc:"이미 평가했거나 들은 ASMR.one 작품을 숨기는 가벼운 브라우저 확장 프로그램입니다. 동일한 소스 코드를 공유하는 다른 에디션도 함께 찾아냅니다.",
+        heroDesc:"계정에 평가 또는 진행 기록이 있는 ASMR.one 작품을 숨기는 가벼운 브라우저 확장 프로그램입니다.",
         download:"확장 프로그램 다운로드", source:"GitHub에서 소스 보기",
         compat:"Chrome 및 Microsoft Edge 지원 · Manifest V3 · 무료 오픈 소스",
+        previewAccountLabel:"계정 기록이 있는 작품 숨기기",
+        previewAccountDesc:"작품별 ID를 기준으로 계정 평가 및 진행 기록을 사용해 필터링합니다.",
+        previewPlaylistTitle:"Marked 대안: 차단 재생목록", previewPlaylistDesc:"ASMR.one 재생목록 URL 또는 ID를 입력하세요.",
+        previewSave:"저장 후 재생목록 읽기", previewExport:"기록을 재생목록으로 내보내기", previewPlaylistStatus:"재생목록 상태",
+        previewStatusTitle:"작동 상태", previewLoading:"로컬 캐시 읽는 중…", previewAccountWorks:"계정 작품",
+        previewPlaylistWorks:"재생목록 작품", previewHidden:"숨김", previewRefresh:"목록 강제 새로고침",
+        previewScan:"페이지 다시 스캔만", previewNote:"재생목록은 Marked 대체 소스입니다. 내보내기는 직접 확인한 후 실행됩니다.",
         previewTitle:"작품 목록", previewPill:"필터 사용 중", hidden:"숨김", matched:"일치", visible:"표시",
         featuresKicker:"주요 기능", featuresTitle:"반복은 줄이고 새로운 작품을 더 많이 발견하세요.",
         featuresDesc:"ASMR.one 계정 기록을 기준으로 작품을 필터링하며 관련 없는 작품은 그대로 표시합니다.",
         features:[
           ["◉","계정 기록 기반 필터링","평가됨, Marked, Listening, Listened, Replay, Postponed 등의 진행 상태가 있는 작품을 숨깁니다."],
-          ["⇄","다른 에디션도 함께 처리","동일한 RJ/VJ/BJ 소스 코드를 공유하는 번역판과 다른 에디션을 찾아냅니다."],
           ["▦","그리드 자동 재배치","카드 내용만 숨기는 대신 Quasar 그리드 셀을 숨겨 남은 작품이 자연스럽게 채워집니다."],
           ["⚡","캐시 우선 로딩","로컬 캐시를 먼저 사용해 페이지를 열 때마다 계정 기록을 다시 불러오는 시간을 줄입니다."],
           ["☷","Marked 재생목록 대안","계정의 Marked 데이터가 불완전하면 전용 차단 재생목록을 추가 필터 소스로 사용할 수 있습니다."],
@@ -358,10 +409,10 @@
 
     const LANGS = ["zh-CN", "en", "ja", "ko"];
     const FILES = {
-      "zh-CN":"asmrone-filter-v2.3.1-zh-CN.zip",
-      "en":"asmrone-filter-v2.3.1-en.zip",
-      "ja":"asmrone-filter-v2.3.1-ja.zip",
-      "ko":"asmrone-filter-v2.3.1-ko.zip"
+      "zh-CN":"asmrone-filter-v2.3.2-zh-CN.zip",
+      "en":"asmrone-filter-v2.3.2-en.zip",
+      "ja":"asmrone-filter-v2.3.2-ja.zip",
+      "ko":"asmrone-filter-v2.3.2-ko.zip"
     };
     const RELEASE_BASE = "https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/latest/download/";
 

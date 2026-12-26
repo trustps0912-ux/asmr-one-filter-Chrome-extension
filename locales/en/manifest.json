@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "version": "2.3.1",
+  "version": "2.3.2",
   "permissions": [
     "storage"
   ],
@@ -38,5 +38,5 @@
     "default_popup": "popup.html"
   },
   "name": "ASMR.one Work Filter",
-  "description": "Includes Marked, Listening, Listened, Replay, and Postponed. Other editions/translations sharing the same RJ code are hidden too."
+  "description": "Hide ASMR.one works with account rating or progress records."
 }

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "version": "2.3.1",
+  "version": "2.3.2",
   "permissions": [
     "storage"
   ],
@@ -38,5 +38,5 @@
     "default_popup": "popup.html"
   },
   "name": "ASMR.one 作品フィルター",
-  "description": "Marked、Listening、Listened、Replay、Postponed を含みます。同じ RJ コードを持つ別言語版・別エディションも非表示になります。"
+  "description": "ASMR.one アカウントに評価または進捗記録がある作品を非表示にします。"
 }
