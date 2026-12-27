@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "2.5.3",
+  "version": "2.6.2",
   "default_locale": "en",
   "permissions": [
     "storage"
@@ -58,6 +58,7 @@
         "playlist-config.js",
         "page-routes.js",
         "progress-filters.js",
+        "realtime-review.js",
         "content.js"
       ],
       "css": [
@@ -80,5 +81,21 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
+  },
+  "commands": {
+    "force-refresh-filter-list": {
+      "suggested_key": {
+        "default": "Alt+Shift+R",
+        "mac": "Alt+Shift+R"
+      },
+      "description": "__MSG_commandForceRefresh__"
+    },
+    "toggle-same-rj": {
+      "suggested_key": {
+        "default": "Alt+Shift+H",
+        "mac": "Alt+Shift+H"
+      },
+      "description": "__MSG_commandToggleSameRj__"
+    }
   }
 }

@@ -5,7 +5,7 @@ const PlaylistTools = globalThis.ASMRFilterPlaylists;
 const PLAYLISTS_KEY = "asmrFilterBlockPlaylistsV1";
 const DEFAULTS = {
   hideRated:true, hideMarked:true, hideListening:true, hideListened:true, hideReplay:true, hidePostponed:true,
-  hideSameRj:true, hidePlaylistWorks:true, uiLanguage:"auto"
+  hideSameRj:true, hidePlaylistWorks:true, uiLanguage:"auto", filterMode:"realtime"
 };
 const CHECKBOX_KEYS = [
   "hideRated","hideMarked","hideListening","hideListened","hideReplay","hidePostponed",
@@ -17,12 +17,35 @@ const SITE_PATTERNS = [
   "https://asmr-200.com/*","https://www.asmr-200.com/*",
   "https://asmr-300.com/*","https://www.asmr-300.com/*"
 ];
+const MODE_LABELS = {
+  "zh-CN": {label:"过滤模式",refresh:"仅在刷新时过滤",realtime:"实时过滤"},
+  "zh-TW": {label:"篩選模式",refresh:"僅在重新整理時篩選",realtime:"即時篩選"},
+  en: {label:"Filtering mode",refresh:"On page refresh",realtime:"Real-time filtering"},
+  ja: {label:"フィルターモード",refresh:"ページ更新時のみ",realtime:"リアルタイム"},
+  ko: {label:"필터링 모드",refresh:"새로고침할 때만",realtime:"실시간 필터링"}
+};
 const $ = id => document.getElementById(id);
 let language = "en";
+let filterMode = "realtime";
 let statusSnapshot = null;
 let playlistEntries = [];
 
 function t(key) { return I18N.t(key, language); }
+
+function updateFilterModeUI(mode = filterMode) {
+  filterMode = mode === "refresh" ? "refresh" : "realtime";
+  $("modeRefresh").classList.toggle("active",filterMode === "refresh");
+  $("modeRealtime").classList.toggle("active",filterMode === "realtime");
+  $("modeRefresh").setAttribute("aria-pressed",String(filterMode === "refresh"));
+  $("modeRealtime").setAttribute("aria-pressed",String(filterMode === "realtime"));
+}
+
+function applyModeLanguage() {
+  const labels = MODE_LABELS[language] || MODE_LABELS.en;
+  $("filterMode").setAttribute("aria-label",labels.label);
+  $("modeRefresh").textContent = labels.refresh;
+  $("modeRealtime").textContent = labels.realtime;
+}
 
 function isAsmrUrl(value) {
   try {
@@ -50,8 +73,6 @@ function send(type, payload = {}, callback) {
       sendToTab(active,type,payload,callback);
       return;
     }
-    // The popup can be opened while another tab is active. Reuse an existing ASMR.one tab
-    // rather than incorrectly claiming the site is not open.
     chrome.tabs.query({url:SITE_PATTERNS}, matches => {
       const siteTabs = (matches || []).filter(tab => isAsmrUrl(tab.url || ""));
       siteTabs.sort((a,b) => (Number(b.lastAccessed)||0) - (Number(a.lastAccessed)||0));
@@ -65,6 +86,22 @@ function send(type, payload = {}, callback) {
   });
 }
 
+
+function openShortcutSettings(event) {
+  event.preventDefault();
+  const ua = navigator.userAgent || "";
+  if (/Firefox\//.test(ua) && globalThis.browser?.commands?.openShortcutSettings) {
+    globalThis.browser.commands.openShortcutSettings();
+    return;
+  }
+  let url = "chrome://extensions/shortcuts";
+  if (/Edg\//.test(ua)) url = "edge://extensions/shortcuts";
+  else if (/OPR\//.test(ua)) url = "opera://settings/keyboardShortcuts";
+  else if (/Vivaldi\//.test(ua)) url = "vivaldi://extensions/shortcuts";
+  else if (/Brave\//.test(ua)) url = "brave://extensions/shortcuts";
+  chrome.tabs.create({url});
+}
+
 function applyLanguage(preference) {
   language = I18N.resolveLanguage(preference);
   document.documentElement.lang = language;
@@ -76,6 +113,7 @@ function applyLanguage(preference) {
     element.placeholder = t(element.getAttribute("data-i18n-placeholder"));
   });
   $("languagePreference").setAttribute("aria-label",t("language"));
+  applyModeLanguage();
 }
 
 function renderStatus(data) {
@@ -177,6 +215,8 @@ function applySettings() {
         chrome.storage.sync.set({[key]:$(key).checked}, () => send("asmrf24:scan",{},renderStatus));
       });
     });
+    filterMode = values.filterMode === "refresh" ? "refresh" : "realtime";
+    updateFilterModeUI(filterMode);
     $("languagePreference").value = values.uiLanguage || "auto";
     applyLanguage(values.uiLanguage || "auto");
     send("asmrf24:status",{},response => {
@@ -186,6 +226,14 @@ function applySettings() {
   });
 }
 
+$("filterMode").addEventListener("click",event => {
+  const button = event.target.closest("[data-filter-mode]");
+  if (!button) return;
+  const nextMode = button.dataset.filterMode === "refresh" ? "refresh" : "realtime";
+  updateFilterModeUI(nextMode);
+  chrome.storage.sync.set({filterMode:nextMode},() => send("asmrf24:scan"));
+});
+
 $("languagePreference").addEventListener("change", () => {
   const preference = $("languagePreference").value;
   chrome.storage.sync.set({uiLanguage:preference},() => {
@@ -194,6 +242,9 @@ $("languagePreference").addEventListener("change", () => {
     send("asmrf24:scan");
   });
 });
+
+$("shortcutToggleRj").addEventListener("click",openShortcutSettings);
+$("shortcutRefresh").addEventListener("click",openShortcutSettings);
 
 $("addPlaylist").addEventListener("click",addPlaylist);
 $("playlistInput").addEventListener("keydown",event => {
@@ -234,6 +285,7 @@ chrome.storage.onChanged.addListener((changes,area) => {
     applyLanguage(changes.uiLanguage.newValue || "auto");
     if (statusSnapshot) renderStatus(statusSnapshot);
   }
+  if (area === "sync" && changes.filterMode) updateFilterModeUI(changes.filterMode.newValue);
 });
 
 applySettings();

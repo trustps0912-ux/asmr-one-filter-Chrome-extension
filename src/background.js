@@ -99,3 +99,46 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   })().then(sendResponse).catch(error => sendResponse({ok:false, error:String(error?.message || error)}));
   return true;
 });
+
+
+// Native browser keyboard shortcuts are configured by the user in the browser's
+// extension-shortcuts page. Route the selected command to the active site tab.
+chrome.commands.onCommand.addListener((command) => {
+  const action = command === 'force-refresh-filter-list' ? 'refresh'
+    : command === 'toggle-same-rj' ? 'toggleSameRj' : '';
+  if (!action) return;
+
+  chrome.tabs.query({active:true,lastFocusedWindow:true}, (tabs) => {
+    const activeTab = (tabs || []).find(tab => tab.active);
+    const send = (tabId) => {
+      if (!tabId) return;
+      chrome.tabs.sendMessage(tabId, {type:'asmrf24:shortcut', action}, () => {
+        // A non-ASMR tab simply has no receiver; do not surface an error.
+        void chrome.runtime.lastError;
+      });
+    };
+    if (activeTab?.id && isSiteUrl(activeTab.url || '')) {
+      send(activeTab.id);
+      return;
+    }
+    chrome.tabs.query({url:[
+      'https://asmr.one/*','https://www.asmr.one/*',
+      'https://asmr-100.com/*','https://www.asmr-100.com/*',
+      'https://asmr-200.com/*','https://www.asmr-200.com/*',
+      'https://asmr-300.com/*','https://www.asmr-300.com/*'
+    ]}, (matches) => {
+      const target = (matches || []).sort((a,b) => (Number(b.lastAccessed)||0) - (Number(a.lastAccessed)||0))[0];
+      send(target?.id);
+    });
+  });
+});
+
+function isSiteUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && [
+      'asmr.one','www.asmr.one','asmr-100.com','www.asmr-100.com',
+      'asmr-200.com','www.asmr-200.com','asmr-300.com'
+    ].includes(url.hostname.toLowerCase());
+  } catch (_) { return false; }
+}

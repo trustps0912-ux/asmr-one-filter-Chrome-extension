@@ -4,5 +4,11 @@
   },
   "extDescription": {
     "message": "依據帳號評分、收聽進度與已儲存的播放清單篩選 ASMR.one 作品。"
+  },
+  "commandForceRefresh": {
+    "message": "强制更新 ASMR.one 过滤名单"
+  },
+  "commandToggleSameRj": {
+    "message": "切换相同 RJ/VJ/BJ 编号作品的显示/隐藏"
   }
 }

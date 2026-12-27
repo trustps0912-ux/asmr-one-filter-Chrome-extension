@@ -2,43 +2,44 @@
   <img src="icons/icon128.png" width="112" height="112" alt="ASMR.one Work Filter icon">
 </p>
 
-<h1 align="center">ASMR.one Work Filter v2.5.3</h1>
+<h1 align="center">ASMR.one Work Filter v2.6.2</h1>
 
-<p align="center">
-  <strong>当前唯一正式发行版 · Chrome / Edge · Manifest V3</strong><br>
-  MIT License
-</p>
+<p align="center"><strong>正式发行版 · Chrome / Edge · Manifest V3</strong><br>MIT License</p>
 
-<p align="center">
-  <a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">官方网站</a> ·
-  <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.5.3">v2.5.3 正式发行版</a> ·
-  <a href="LICENSE">许可证</a>
-</p>
+<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">官方网站</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.6.2">v2.6.2 正式发行版</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">下载源码包</a> · <a href="LICENSE">许可证</a></p>
 
 简体中文 · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 ## 功能
 
 - **账号记录过滤**：分别隐藏 Rated、想听（Marked）、Listening、Listened、Replay、Postponed 状态的作品。
-- **一键显示/隐藏**：切换相同 RJ/VJ/BJ 来源版本的显示状态。
-- **多个自定义播放列表**：可添加多个播放列表、分别移除，并长期保存在本机；所有已保存列表会合并参与过滤。
+- **两种过滤模式**：仅在刷新时过滤，或启用实时过滤。
+- **实时增量过滤**：首次载入完整账号名单和自定义歌单；评分及想听标记成功变更后，只更新对应作品，不必重新读取整份名单。
+- **刷新时强制更新**：重新载入普通 Works 页面时自动完整更新名单；也可以手动强制更新。
+- **多个自定义播放列表**：可添加多个播放列表、分别移除，并长期保存在本机；所有已保存列表合并参与过滤。
+- **浏览器快捷键**：在浏览器扩展快捷键设置中配置强制更新名单，以及一键显示/隐藏。
 - **五种内置语言**：简体中文、繁体中文、英语、日语、韩语；自动检测浏览器语言，也可手动切换。
 - **安全的页面范围**：自动隐藏只在普通 `/works` 列表执行，不影响作品详情、收藏和个人进度管理页面。
-- **及时更新**：成功修改评分或进度后刷新过滤名单，并以一分钟缓存周期定期检查。
-- **运行状态与导出**：显示名单读取及隐藏统计，可手动将账号记录导出到指定播放列表。
+- **运行状态与导出**：查看名单读取及隐藏统计，可手动将账号记录导出到指定播放列表。
+
+源码归档：[v2.6.2 完整源码包（含构建脚本、测试、官网与多语言文档）](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip)。
 
 ## 安装
 
-1. 下载 [v2.5.3 通用 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.5.3/asmrone-filter-v2.5.3-universal.zip) 并解压。
+1. 下载并解压 [v2.6.2 通用 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-universal.zip)。
 2. 打开 `chrome://extensions/` 或 `edge://extensions/`。
 3. 开启开发者模式，选择「加载已解压的扩展程序」。
 4. 选择解压后直接包含 `manifest.json` 的文件夹。
-5. 登录 ASMR.one 并刷新页面。
+5. 登录 ASMR.one 并刷新 Works 页面。
+
+## 快捷键
+
+默认建议组合为 `Alt + Shift + R`（强制更新名单）和 `Alt + Shift + H`（一键显示/隐藏）。可在浏览器的扩展程序快捷键页面修改。
 
 ## 隐私
 
-扩展使用当前浏览器中已经登录的 ASMR.one 会话读取账号记录，不会要求或保存账号密码。过滤设置和缓存保存在浏览器本机；自定义播放列表配置保存在本机存储。向播放列表导出账号记录必须由用户主动操作。
+扩展使用当前浏览器中已经登录的 ASMR.one 会话读取账号记录，不会要求或保存账号密码。过滤设置和缓存保存在浏览器本机；自定义播放列表配置也保存在本机。实时模式处理 ASMR.one 的评分与播放列表成员变更。向播放列表导出账号记录必须由用户主动操作。
 
 ## 正式发行
 
-本仓库的公开产品说明、官网和正式下载入口统一对应 **v2.5.3**。此整理版以当前正式产品状态作为唯一公开发行基线，保留版本号、安装包内容与功能。后续版本只在确有新版本发行时再更新公开资料。
+本仓库、官方网站和正式下载入口统一对应 **v2.6.2**。

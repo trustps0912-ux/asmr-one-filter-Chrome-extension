@@ -1,19 +1,22 @@
 # Official release
 
-## v2.5.3 — Current official release
+## v2.6.2 — Current official release
 
-The repository and website present v2.5.3 as the single official public release. The extension version number and universal package are retained.
+### Filtering and performance
+- Added mutually exclusive refresh-only and real-time filtering modes.
+- Real-time mode loads complete account history and custom playlists once, then updates only the affected work after successful rating or Marked playlist membership changes.
+- Added focused delta checks and a recent-record polling fallback while retaining the last complete rule set.
+- Reloading the general Works page now forces a complete list refresh.
+- Manual force-refresh remains available.
 
-### Included functionality
+### Interface and shortcuts
+- Added browser-native commands for force-refreshing filter lists and toggling same-source RJ/VJ/BJ works.
+- Added shortcut-settings links beside both controls.
+- Removed obsolete loading footer text while retaining the loading title, details, and progress bar.
+- Linked the popup brand icon and title to the official website.
+- Unified popup outer section corner radius and ensured a consistent bottom scroll margin.
 
-- Independent filters for Rated, Want to listen (Marked), Listening, Listened, Replay, and Postponed.
-- One-click show/hide for alternate editions sharing an RJ/VJ/BJ source.
-- Persistent custom multi-playlist management.
-- Five built-in languages with browser-language detection and manual selection.
-- Automatic hiding restricted to the regular Works listing.
-- Refresh after successful rating/progress changes, with a one-minute cache interval.
-- Runtime status, progress display, and explicit account-record export to a selected playlist.
-
-### Package
-
-`asmrone-filter-v2.5.3-universal.zip` — Chrome / Edge · Manifest V3
+### Website and documentation
+- Replaced the homepage text-only preview with an actual screenshot of the extension popup.
+- Added an explicit automatic-language preference based on browser language preferences.
+- Updated documentation, privacy pages, and all five built-in locales.

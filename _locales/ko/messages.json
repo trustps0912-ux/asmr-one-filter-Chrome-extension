@@ -4,5 +4,11 @@
   },
   "extDescription": {
     "message": "계정 기록과 개인 규칙으로 ASMR.one 작품을 필터링합니다."
+  },
+  "commandForceRefresh": {
+    "message": "ASMR.one 필터 목록 강제 새로고침"
+  },
+  "commandToggleSameRj": {
+    "message": "같은 RJ/VJ/BJ 코드를 가진 작품의 표시/숨기기 전환"
   }
 }

@@ -4,5 +4,11 @@
   },
   "extDescription": {
     "message": "Filter ASMR.one works using account ratings, listening progress, and saved playlists."
+  },
+  "commandForceRefresh": {
+    "message": "Force refresh ASMR.one filter lists"
+  },
+  "commandToggleSameRj": {
+    "message": "Toggle hide works sharing the same RJ/VJ/BJ code"
   }
 }

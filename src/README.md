@@ -1,18 +1,18 @@
 # Source layout
 
-This repository contains the complete source for the official ASMR.one Work Filter v2.5.3 extension.
+Complete source for ASMR.one Work Filter v2.6.2.
 
-- `src/content.js.part1`, `part2`, and `part3`: ordered parts assembled into the page content script.
-- `src/progress-filters.js`: the supported account progress filters, including Want to listen (Marked).
-- `src/i18n.js`: runtime translations for the popup and page status.
-- `src/background.js`: Manifest V3 service worker for API operations and explicit playlist export.
-- `src/page-bridge.js`: detects successful review/progress writes in the page context.
-- `src/page-routes.js`: identifies supported page routes.
-- `src/filter.css`: styles hidden work cards.
-- `src/popup.css`, root `popup.html`, and `popup.js`: the extension popup.
-- `_locales/`: Chrome / Edge extension name and description in five languages.
-- `icons/`: extension toolbar and store icons.
+- `src/content.js`: page filtering, cache management, refresh flow, and loading UI.
+- `src/realtime-review.js`: normalization and incremental application of rating, progress, and playlist membership changes.
+- `src/page-bridge.js`: detects successful rating/progress writes and playlist add/remove operations in the page context.
+- `src/background.js`: Manifest V3 service worker for API operations, playlist export, and native extension commands.
+- `src/progress-filters.js`: account progress filters including Want to listen (Marked).
+- `src/i18n.js`: five-language popup and page-status translations.
+- `src/playlist-config.js`, `src/page-routes.js`: playlist normalization and safe page-route selection.
+- `src/filter.css`, `src/popup.css`, root `popup.html` and `popup.js`: UI.
+- `_locales/`: extension metadata and command labels for five languages.
+- `docs/`: multilingual website, real popup preview, and privacy pages.
 
 ## Build
 
-Run `python build.py`. The build validates the manifest, all five locale files, JavaScript syntax, PNG assets, filtering markers, required files, tests, and ZIP integrity.
+Run `python build.py`. The build validates the Manifest V3 version, supported hosts, command definitions, locale resources, JavaScript syntax, filter markers, required package files, regression tests, and ZIP integrity.
