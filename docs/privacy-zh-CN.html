@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#10101b">
+<meta name="description" content="隐私权政策 — ASMR.one Work Filter. 本政策说明 ASMR.one Work Filter 会访问哪些信息、如何使用这些信息、信息保存在哪里，以及在什么情况下会进行传输。">
+<title>隐私权政策 | ASMR.one Work Filter</title>
+<style>
+:root{color-scheme:dark;--bg:#10101b;--panel:#211d37;--text:#f5f3ff;--muted:#c4bfd5;--accent:#c4b5fd;--line:rgba(226,220,255,.16);--soft:#aaa3c1}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 0%,rgba(139,92,246,.18),transparent 34rem),var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(900px,calc(100% - 32px));margin:38px auto 72px}
+header,.policy{border:1px solid var(--line);border-radius:20px;background:rgba(33,29,55,.78);padding:28px}
+header{margin-bottom:18px}
+.language-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.language-link{display:inline-flex;align-items:center;min-height:34px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;text-decoration:none;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.language-link:hover,.language-link:focus-visible{color:var(--text);border-color:rgba(196,181,253,.48);background:rgba(167,139,250,.10)}
+.language-link.current{color:#171326;background:var(--accent);border-color:transparent;font-weight:700}
+h1{margin:0 0 7px;font-size:clamp(28px,5vw,40px);line-height:1.22;letter-spacing:-.025em}
+h2{margin:30px 0 10px;font-size:21px;line-height:1.4;color:#e8ddff}
+.meta{font-size:13px;color:var(--soft)}
+.intro{margin:16px 0 0;color:var(--muted)}
+.policy-section:first-child h2{margin-top:0}
+p,li{color:var(--muted)}
+ul{padding-left:1.35rem;margin:10px 0 0}
+li+li{margin-top:9px}
+strong{color:#eee9ff}
+a{color:var(--accent);overflow-wrap:anywhere}
+code{padding:2px 5px;border:1px solid rgba(226,220,255,.12);border-radius:5px;background:rgba(0,0,0,.18);font-size:.9em}
+.policy-section+.policy-section{margin-top:8px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;padding:8px 4px;color:#938ca9;font-size:13px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+@media(max-width:600px){main{margin:20px auto 48px}header,.policy{padding:20px}.language-nav{gap:6px}.language-link{font-size:12px;padding:4px 9px}h2{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.language-link{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav class="language-nav" aria-label="Privacy policy language">
+<a class="language-link" href="privacy.html">English</a>
+      <a class="language-link current" href="privacy-zh-CN.html" aria-current="page">简体中文</a>
+      <a class="language-link" href="privacy.zh-TW.html">繁體中文</a>
+      <a class="language-link" href="privacy-ja.html">日本語</a>
+      <a class="language-link" href="privacy-ko.html">한국어</a>
+</nav>
+<h1>隐私权政策</h1>
+<div class="meta">ASMR.one Work Filter · Version 2.6.2 · 最后更新: 2026-12-27</div>
+<p class="intro">本政策说明 ASMR.one Work Filter 会访问哪些信息、如何使用这些信息、信息保存在哪里，以及在什么情况下会进行传输。</p>
+</header>
+<article class="policy">
+<section class="policy-section"><h2>1. 扩展会访问哪些信息</h2><ul>
+<li><strong>账号评分与收听状态：</strong>作品评分记录，以及 Rated、想听（Marked）、Listening、Listened、Replay、Postponed 等状态。</li>
+<li><strong>作品信息：</strong>用于识别 Works 列表作品的作品 ID 和必要的页面/卡片信息；匹配同一来源的不同版本时，可能处理 RJ/VJ/BJ 来源编号。</li>
+<li><strong>你指定的播放列表：</strong>你输入的播放列表网址或 ID、ASMR.one 返回的相关列表元数据，以及列表中的作品 ID。</li>
+<li><strong>扩展偏好与缓存：</strong>过滤开关、过滤模式、界面语言偏好、已保存的播放列表配置、缓存的作品 ID/状态及过滤状态信息。</li>
+<li><strong>现有网站会话：</strong>需要请求接口时，扩展会读取 ASMR.one 网站自身本地存储中已有的登录会话令牌，不会向你索取 ASMR.one 密码。</li>
+</ul></section>
+<section class="policy-section"><h2>2. 信息如何被访问和使用</h2><ul>
+<li>在受支持的 ASMR.one 域名下，扩展会读取过滤所需的 Works 页面信息，并从 ASMR.one 官方接口请求账号评分/进度记录和你配置的播放列表数据。</li>
+<li>首次加载或完整刷新时，扩展会读取账号评分记录、支持的收听进度状态列表，以及每个已配置播放列表的分页作品内容和元数据，以便将作品与所选过滤条件进行匹配。</li>
+<li>启用实时过滤后，页面桥接脚本只监测与评分/进度变更、播放列表添加/移除有关且成功完成的请求，并将相关作品 ID 和状态字段交给扩展，以更新受影响作品的本地过滤规则。</li>
+<li>当普通 Works 列表处于可见状态时，实时模式还会大约每 2.2 秒检查一次最新的最多 50 条评分记录。这是小范围增量检查，不会反复完整下载全部账号记录和播放列表。</li>
+<li>自动隐藏只作用于普通 <code>/works</code> 列表，不会在作品详情页或个人管理页面隐藏作品卡片。</li>
+<li>浏览器快捷键只会触发你设置的名单刷新或同来源作品显示/隐藏操作。</li>
+</ul></section>
+<section class="policy-section"><h2>3. 数据存储</h2><ul>
+<li><strong>Chrome 同步存储：</strong>过滤偏好、过滤模式、语言偏好和相关扩展设置保存在 <code>chrome.storage.sync</code>。启用 Chrome 同步后，这些设置可能按照你的 Chrome 同步配置，在关联的浏览器个人资料/设备之间同步。</li>
+<li><strong>扩展本地存储：</strong>播放列表 ID 配置、过滤缓存、缓存的作品/状态标识和扩展状态保存在当前浏览器个人资料的 <code>chrome.storage.local</code> 中。</li>
+<li>会话令牌仅在需要请求时从 ASMR.one 网站自身存储读取；扩展不会将该令牌写入自己的扩展存储。</li>
+</ul></section>
+<section class="policy-section"><h2>4. 网络请求与信息共享</h2><ul>
+<li>读取账号记录和播放列表信息时，扩展会通过 HTTPS 向你当前使用的受支持 ASMR.one 站点对应的官方 API 主机发送请求，并使用你已有的 ASMR.one 登录会话凭证。</li>
+<li>ASMR.one 会接收并处理这些请求，以及返回所需记录的账号/播放列表信息。</li>
+<li>扩展不会将你的账号记录、作品 ID、播放列表内容或会话令牌发送到扩展维护者运营的服务器，也不包含广告、分析或数据经纪服务。</li>
+<li>启用 Chrome 同步后，保存在 <code>chrome.storage.sync</code> 的扩展偏好可能由 Google 的 Chrome 同步服务进行同步；项目维护者不会收到这些设置。</li>
+<li>播放列表导出是由用户主动发起的独立写入操作。只有在你选择目标播放列表并确认导出后，扩展才会把支持的账号记录类别发送给 ASMR.one 并写入该列表。扩展不会在后台自行导出记录。</li>
+</ul></section>
+<section class="policy-section"><h2>5. 身份验证与安全</h2><p>扩展不会索取、收集或保存你的 ASMR.one 密码。需要请求接口时，扩展会读取 ASMR.one 网站已经维护的会话令牌，将其传递给扩展后台服务工作线程用于该次请求，并通过 HTTPS Authorization 请求头发送至允许访问的 ASMR.one 官方 API 主机。扩展不会将令牌持久化到 <code>chrome.storage</code>。请求使用 HTTPS 传输。</p></section>
+<section class="policy-section"><h2>6. 数据保留与删除</h2><ul>
+<li>播放列表配置和过滤缓存会保留在扩展本地存储中，直到你移除相应播放列表、清除扩展存储数据，或通过浏览器移除扩展数据。</li>
+<li>保存在 Chrome 同步存储中的过滤偏好，受浏览器扩展同步及账号设置管理。</li>
+<li>通过导出功能提交到 ASMR.one 播放列表的信息由 ASMR.one 保存，需要通过 ASMR.one 管理。</li>
+<li>扩展维护者不会在服务器端保存你的账号记录或播放列表内容副本。</li>
+</ul></section>
+<section class="policy-section"><h2>7. 网站访问范围</h2><p>扩展仅配置用于 ASMR.one 及其受支持的区域域名（<code>asmr.one</code>、<code>asmr-100.com</code>、<code>asmr-200.com</code>、<code>asmr-300.com</code>，以及对应受支持的 <code>www</code> 主机）。自动隐藏功能仅作用于普通 Works 列表。页面桥接脚本只监测上文所述的特定评分/进度和播放列表成员变更请求。扩展不会收集一般浏览历史，也不会监测无关网站。</p></section>
+<section class="policy-section"><h2>8. 儿童隐私与政策变更</h2><p>本扩展并非为儿童设计，也不会有意收集儿童个人信息。如果扩展的数据处理方式发生变化，本政策将更新并说明新的处理方式。</p></section>
+<section class="policy-section"><h2>9. Chrome Web Store Limited Use 与联系方式</h2><p>通过 Chrome API 和 ASMR.one 获取的信息，仅用于实现扩展的单一用途——筛选 ASMR.one 作品，以及你选择使用的相关功能。我们对通过 Chrome API 获取的信息的使用遵循 Chrome Web Store 用户数据政策，包括 Limited Use（有限使用）要求。</p><p>隐私问题或请求：<a href="mailto:trustps0912@gmail.com">trustps0912@gmail.com</a>，或通过 <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/issues">GitHub Issues</a> 联系。请勿在公开 Issue 中发布密码、会话令牌或私人账号数据。</p></section>
+</article>
+<footer>
+<a href="index.html">返回首页</a>
+<a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension">项目仓库</a>
+</footer>
+</main>
+</body>
+</html>
