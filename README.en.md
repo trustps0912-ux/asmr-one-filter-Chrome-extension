@@ -10,7 +10,7 @@ trustps0912@gmail.com
 
 <p align="center"><strong>Official release · Chrome / Edge · Manifest V3</strong><br>MIT License</p>
 
-<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">Website</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.6.2">Official v2.6.2 release</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">Download source archive</a> · <a href="LICENSE">License</a></p>
+<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">Website</a> · <a href="https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=en">Chrome Web Store</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">Download source archive</a> · <a href="LICENSE">License</a></p>
 
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · English · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -30,11 +30,8 @@ Source archive: [v2.6.2 complete source package (build scripts, tests, website, 
 
 ## Install
 
-1. Download and extract the [v2.6.2 universal ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-universal.zip).
-2. Open `chrome://extensions/` or `edge://extensions/`.
-3. Enable Developer mode and choose **Load unpacked**.
-4. Select the extracted folder that directly contains `manifest.json`.
-5. Sign in to ASMR.one and refresh the Works page.
+1. Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=en), select **Add to Chrome**, and confirm the installation.
+2. After installation, sign in to ASMR.one and refresh the Works page.
 
 ## Keyboard shortcuts
 
@@ -46,4 +43,4 @@ The extension reads account records through your existing ASMR.one browser sessi
 
 ## Official release
 
-The repository, website, and official download links are consolidated around **v2.6.2**.
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=en). GitHub Releases remain available for source archives and optional manual-install packages.

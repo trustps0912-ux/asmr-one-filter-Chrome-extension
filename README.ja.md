@@ -10,7 +10,7 @@ trustps0912@gmail.com
 
 <p align="center"><strong>正式リリース · Chrome / Edge · Manifest V3</strong><br>MIT License</p>
 
-<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">公式サイト</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.6.2">v2.6.2 正式リリース</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">ソースコードアーカイブ</a> · <a href="LICENSE">ライセンス</a></p>
+<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">公式サイト</a> · <a href="https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=ja">Chrome ウェブストア</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">ソースコードアーカイブ</a> · <a href="LICENSE">ライセンス</a></p>
 
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · 日本語 · [한국어](README.ko.md)
 
@@ -30,11 +30,8 @@ trustps0912@gmail.com
 
 ## インストール
 
-1. [v2.6.2 共通 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-universal.zip) をダウンロードして解凍します。
-2. `chrome://extensions/` または `edge://extensions/` を開きます。
-3. デベロッパーモードを有効にし、「パッケージ化されていない拡張機能を読み込む」を選択します。
-4. `manifest.json` が直下にあるフォルダーを指定します。
-5. ASMR.one にログインして Works ページを更新します。
+1. [Chrome ウェブストア](https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=ja) を開き、「Chrome に追加」をクリックしてインストールします。
+2. インストール後、ASMR.one にログインして Works ページを再読み込みします。
 
 ## ショートカット
 
@@ -46,4 +43,4 @@ trustps0912@gmail.com
 
 ## 正式リリース
 
-リポジトリ、公式サイト、ダウンロード先は **v2.6.2** に統一しています。
+インストールは [Chrome ウェブストア](https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=ja) から行えます。GitHub Release にはソースアーカイブと手動インストール用ファイルを引き続き掲載します。

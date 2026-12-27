@@ -10,7 +10,7 @@ trustps0912@gmail.com
 
 <p align="center"><strong>正式發行版 · Chrome / Edge · Manifest V3</strong><br>MIT License</p>
 
-<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">官方網站</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.6.2">v2.6.2 正式發行版</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">下載原始碼包</a> · <a href="LICENSE">授權條款</a></p>
+<p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">官方網站</a> · <a href="https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=zh-TW">Chrome 線上應用程式商店</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">下載原始碼包</a> · <a href="LICENSE">授權條款</a></p>
 
 [简体中文](README.md) · 繁體中文 · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -30,11 +30,8 @@ trustps0912@gmail.com
 
 ## 安裝
 
-1. 下載並解壓縮 [v2.6.2 通用 ZIP](https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-universal.zip)。
-2. 開啟 `chrome://extensions/` 或 `edge://extensions/`。
-3. 開啟開發人員模式，選擇「載入未封裝項目」。
-4. 選取解壓後直接包含 `manifest.json` 的資料夾。
-5. 登入 ASMR.one 並重新整理 Works 頁面。
+1. 開啟 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=zh-TW)，點擊「加到 Chrome」並確認安裝。
+2. 安裝完成後，登入 ASMR.one 並重新整理 Works 頁面。
 
 ## 快速鍵
 
@@ -46,4 +43,4 @@ trustps0912@gmail.com
 
 ## 正式發行
 
-儲存庫、官方網站及下載入口統一對應 **v2.6.2**。
+安裝請前往 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/asmrone-work-filter/ngemjmcpkppidpibhcbblpackmolbkjm?hl=zh-TW)。GitHub Release 仍保留原始碼封存與備用手動安裝檔案。
