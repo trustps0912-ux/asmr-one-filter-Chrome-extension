@@ -122,15 +122,17 @@ jobs:
           PUBLISH_URL="$ITEM_URL:publish"
 
           curl -fsS -X POST -H "Authorization: Bearer $ACCESS_TOKEN" -T "$ZIP" "$UPLOAD_URL" -o upload.json
-          STATE=$(jq -r '.uploadState // ""' upload.json)
+          # Chrome Web Store API v2 uses SUCCEEDED (not the v1 SUCCESS value).
+          # An asynchronous upload is completed through fetchStatus.lastAsyncUploadState.
+          STATE=$(jq -r '.uploadState // .lastAsyncUploadState // ""' upload.json)
           for attempt in $(seq 1 30); do
-            if [ "$STATE" = "SUCCESS" ]; then break; fi
-            if [ "$STATE" != "IN_PROGRESS" ]; then cat upload.json; echo "Chrome Web Store upload did not succeed."; exit 1; fi
+            if [ "$STATE" = "SUCCEEDED" ] || [ "$STATE" = "SUCCESS" ]; then break; fi
+            if [ "$STATE" != "IN_PROGRESS" ]; then cat upload.json; echo "Chrome Web Store upload did not succeed (state: $STATE)."; exit 1; fi
             sleep 5
             curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$STATUS_URL" -o upload.json
-            STATE=$(jq -r '.uploadState // ""' upload.json)
+            STATE=$(jq -r '.lastAsyncUploadState // .uploadState // ""' upload.json)
           done
-          if [ "$STATE" != "SUCCESS" ]; then cat upload.json; echo "Upload polling timed out."; exit 1; fi
+          if [ "$STATE" != "SUCCEEDED" ] && [ "$STATE" != "SUCCESS" ]; then cat upload.json; echo "Upload polling timed out (last state: $STATE)."; exit 1; fi
 
           curl -fsS -X POST -H "Authorization: Bearer $ACCESS_TOKEN" "$PUBLISH_URL" -o publish.json
           echo "Publish response:"
