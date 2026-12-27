@@ -20,3 +20,10 @@
 - Replaced the homepage text-only preview with an actual screenshot of the extension popup.
 - Added an explicit automatic-language preference based on browser language preferences.
 - Updated documentation, privacy pages, and all five built-in locales.
+
+### v2.6.2 maintenance refresh (no version change)
+- Rounded the actual popup surface by moving its background into a clipped shell; the HTML and body remain transparent.
+- Consolidated popup scrolling into one bounded scroll container to prevent nested scroll behavior.
+- Made the contact-copy confirmation visible in the popup and website footer.
+- Fixed the initial language/playlists loading race and refreshes the two empty-playlist labels when the UI language changes.
+- Kept the extension version at 2.6.2 and preserved all filtering behavior.

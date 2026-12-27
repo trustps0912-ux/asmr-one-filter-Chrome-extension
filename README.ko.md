@@ -2,6 +2,12 @@
 
 <h1 align="center">ASMR.one Work Filter v2.6.2</h1>
 
+**문제 제보 및 의견 (코드 블록의 복사 버튼을 누르세요):**
+
+```text
+trustps0912@gmail.com
+```
+
 <p align="center"><strong>공식 릴리스 · Chrome / Edge · Manifest V3</strong><br>MIT License</p>
 
 <p align="center"><a href="https://trustps0912-ux.github.io/asmr-one-filter-Chrome-extension/">공식 웹사이트</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/tag/v2.6.2">v2.6.2 공식 릴리스</a> · <a href="https://github.com/trustps0912-ux/asmr-one-filter-Chrome-extension/releases/download/v2.6.2/asmrone-filter-v2.6.2-source-public.zip">소스 코드 아카이브</a> · <a href="LICENSE">라이선스</a></p>

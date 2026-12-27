@@ -29,6 +29,7 @@ let language = "en";
 let filterMode = "realtime";
 let statusSnapshot = null;
 let playlistEntries = [];
+let copyFeedbackTimer = null;
 
 function t(key) { return I18N.t(key, language); }
 
@@ -113,6 +114,7 @@ function applyLanguage(preference) {
     element.placeholder = t(element.getAttribute("data-i18n-placeholder"));
   });
   $("languagePreference").setAttribute("aria-label",t("language"));
+  $("contactEmail").setAttribute("aria-label",t("contactCopyLabel"));
   applyModeLanguage();
 }
 
@@ -219,6 +221,7 @@ function applySettings() {
     updateFilterModeUI(filterMode);
     $("languagePreference").value = values.uiLanguage || "auto";
     applyLanguage(values.uiLanguage || "auto");
+    loadPlaylists();
     send("asmrf24:status",{},response => {
       renderStatus(response);
       if (response?.error) $("error").textContent = response.error;
@@ -238,10 +241,42 @@ $("languagePreference").addEventListener("change", () => {
   const preference = $("languagePreference").value;
   chrome.storage.sync.set({uiLanguage:preference},() => {
     applyLanguage(preference);
+    if (!playlistEntries.length) renderPlaylistEntries([]);
     if (statusSnapshot) renderStatus(statusSnapshot);
     send("asmrf24:scan");
   });
 });
+
+async function copyContactEmail() {
+  const email = "trustps0912@gmail.com";
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(email);
+      copied = true;
+    }
+  } catch (_) {}
+  if (!copied) {
+    const field = document.createElement("textarea");
+    field.value = email;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    try { copied = document.execCommand("copy"); } catch (_) {}
+    field.remove();
+  }
+  const feedback = $("contactCopyStatus");
+  feedback.textContent = t(copied ? "contactCopied" : "contactCopyFailed");
+  if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+  copyFeedbackTimer = setTimeout(() => {
+    feedback.textContent = "";
+    copyFeedbackTimer = null;
+  },1800);
+}
+
+$("contactEmail").addEventListener("click",copyContactEmail);
 
 $("shortcutToggleRj").addEventListener("click",openShortcutSettings);
 $("shortcutRefresh").addEventListener("click",openShortcutSettings);
@@ -283,10 +318,10 @@ chrome.storage.onChanged.addListener((changes,area) => {
   if (area === "sync" && changes.uiLanguage) {
     $("languagePreference").value = changes.uiLanguage.newValue || "auto";
     applyLanguage(changes.uiLanguage.newValue || "auto");
+    if (!playlistEntries.length) renderPlaylistEntries([]);
     if (statusSnapshot) renderStatus(statusSnapshot);
   }
   if (area === "sync" && changes.filterMode) updateFilterModeUI(changes.filterMode.newValue);
 });
 
 applySettings();
-loadPlaylists();
