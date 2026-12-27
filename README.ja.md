@@ -14,6 +14,10 @@ trustps0912@gmail.com
 
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · 日本語 · [한국어](README.ko.md)
 
+## インターフェースのスクリーンショット
+
+<p align="center"><img src="docs/assets/screenshots/02_Japanese.webp" width="900" alt="ASMR.one Work Filter 日本語画面"></p>
+
 ## 主な機能
 
 - **アカウント履歴フィルター**：Rated、聴きたい（Marked）、Listening、Listened、Replay、Postponed を個別に非表示にできます。

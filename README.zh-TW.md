@@ -14,6 +14,10 @@ trustps0912@gmail.com
 
 [简体中文](README.md) · 繁體中文 · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+## 介面截圖
+
+<p align="center"><img src="docs/assets/screenshots/04_Traditional_Chinese.webp" width="900" alt="ASMR.one Work Filter 繁體中文介面"></p>
+
 ## 功能
 
 - **帳號記錄篩選**：可分別隱藏 Rated、想聽（Marked）、Listening、Listened、Replay、Postponed 狀態的作品。

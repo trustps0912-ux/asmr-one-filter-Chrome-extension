@@ -14,6 +14,10 @@ trustps0912@gmail.com
 
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · English · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+## Interface screenshot
+
+<p align="center"><img src="docs/assets/screenshots/03_English.webp" width="900" alt="ASMR.one Work Filter English interface"></p>
+
 ## Features
 
 - **Account-history filters**: independently hide Rated, Want to listen (Marked), Listening, Listened, Replay, and Postponed works.

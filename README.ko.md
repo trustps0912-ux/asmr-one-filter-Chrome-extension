@@ -14,6 +14,10 @@ trustps0912@gmail.com
 
 [简体中文](README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [日本語](README.ja.md) · 한국어
 
+## 인터페이스 스크린샷
+
+<p align="center"><img src="docs/assets/screenshots/01_Korean.webp" width="900" alt="ASMR.one Work Filter 한국어 화면"></p>
+
 ## 주요 기능
 
 - **계정 기록 필터**: Rated, 듣고 싶음(Marked), Listening, Listened, Replay, Postponed 작품을 각각 숨길 수 있습니다.
