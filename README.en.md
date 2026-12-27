@@ -16,7 +16,7 @@ trustps0912@gmail.com
 
 ## Interface screenshot
 
-<p align="center"><img src="docs/assets/screenshots/03_English.webp" width="900" alt="ASMR.one Work Filter English interface"></p>
+<p align="center"><img src="docs/assets/screenshots/03_English.png" width="900" alt="ASMR.one Work Filter English interface"></p>
 
 ## Features
 

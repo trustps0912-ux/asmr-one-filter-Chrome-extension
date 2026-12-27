@@ -16,7 +16,7 @@ trustps0912@gmail.com
 
 ## インターフェースのスクリーンショット
 
-<p align="center"><img src="docs/assets/screenshots/02_Japanese.webp" width="900" alt="ASMR.one Work Filter 日本語画面"></p>
+<p align="center"><img src="docs/assets/screenshots/02_Japanese.png" width="900" alt="ASMR.one Work Filter 日本語画面"></p>
 
 ## 主な機能
 

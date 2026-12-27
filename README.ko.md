@@ -16,7 +16,7 @@ trustps0912@gmail.com
 
 ## 인터페이스 스크린샷
 
-<p align="center"><img src="docs/assets/screenshots/01_Korean.webp" width="900" alt="ASMR.one Work Filter 한국어 화면"></p>
+<p align="center"><img src="docs/assets/screenshots/01_Korean.png" width="900" alt="ASMR.one Work Filter 한국어 화면"></p>
 
 ## 주요 기능
 

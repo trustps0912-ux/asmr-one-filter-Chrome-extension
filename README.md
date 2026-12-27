@@ -20,15 +20,15 @@ trustps0912@gmail.com
 
 <table>
   <tr>
-    <td align="center"><strong>简体中文</strong><br><img src="docs/assets/screenshots/05_Simplified_Chinese.webp" width="460" alt="ASMR.one Work Filter 简体中文界面"></td>
-    <td align="center"><strong>繁體中文</strong><br><img src="docs/assets/screenshots/04_Traditional_Chinese.webp" width="460" alt="ASMR.one Work Filter 繁體中文介面"></td>
+    <td align="center"><strong>简体中文</strong><br><img src="docs/assets/screenshots/05_Simplified_Chinese.png" width="460" alt="ASMR.one Work Filter 简体中文界面"></td>
+    <td align="center"><strong>繁體中文</strong><br><img src="docs/assets/screenshots/04_Traditional_Chinese.png" width="460" alt="ASMR.one Work Filter 繁體中文介面"></td>
   </tr>
   <tr>
-    <td align="center"><strong>English</strong><br><img src="docs/assets/screenshots/03_English.webp" width="460" alt="ASMR.one Work Filter English interface"></td>
-    <td align="center"><strong>日本語</strong><br><img src="docs/assets/screenshots/02_Japanese.webp" width="460" alt="ASMR.one Work Filter 日本語画面"></td>
+    <td align="center"><strong>English</strong><br><img src="docs/assets/screenshots/03_English.png" width="460" alt="ASMR.one Work Filter English interface"></td>
+    <td align="center"><strong>日本語</strong><br><img src="docs/assets/screenshots/02_Japanese.png" width="460" alt="ASMR.one Work Filter 日本語画面"></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><strong>한국어</strong><br><img src="docs/assets/screenshots/01_Korean.webp" width="460" alt="ASMR.one Work Filter 한국어 화면"></td>
+    <td colspan="2" align="center"><strong>한국어</strong><br><img src="docs/assets/screenshots/01_Korean.png" width="460" alt="ASMR.one Work Filter 한국어 화면"></td>
   </tr>
 </table>
 

@@ -16,7 +16,7 @@ trustps0912@gmail.com
 
 ## 介面截圖
 
-<p align="center"><img src="docs/assets/screenshots/04_Traditional_Chinese.webp" width="900" alt="ASMR.one Work Filter 繁體中文介面"></p>
+<p align="center"><img src="docs/assets/screenshots/04_Traditional_Chinese.png" width="900" alt="ASMR.one Work Filter 繁體中文介面"></p>
 
 ## 功能
 
